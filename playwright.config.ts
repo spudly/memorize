@@ -62,7 +62,10 @@ export default defineConfig({
         // with VITE_USE_GOSPEL_PROXY=1 (the documented local setup) must
         // not leak into the offline demo project.
         "VITE_USE_GOSPEL_PROXY=0 npx vite build --outDir dist-e2e-demo && " +
-        `npx vite preview --host 127.0.0.1 --port ${DEMO_PORT} --strictPort --outDir dist-e2e-demo`,
+        // --bypass-lock: Vite 8.4 locks a project root to one preview
+        // process; the demo and proxy previews share this root on
+        // different ports, so the second would refuse to start.
+        `npx vite preview --bypass-lock --host 127.0.0.1 --port ${DEMO_PORT} --strictPort --outDir dist-e2e-demo`,
       port: DEMO_PORT,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
@@ -71,7 +74,7 @@ export default defineConfig({
       cwd: "./packages/web",
       command:
         "VITE_USE_GOSPEL_PROXY=1 npx vite build --outDir dist-e2e-proxy && " +
-        `npx vite preview --host 127.0.0.1 --port ${PROXY_PORT} --strictPort --outDir dist-e2e-proxy`,
+        `npx vite preview --bypass-lock --host 127.0.0.1 --port ${PROXY_PORT} --strictPort --outDir dist-e2e-proxy`,
       port: PROXY_PORT,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
