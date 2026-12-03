@@ -1,4 +1,5 @@
 import { base, jest, react, reactNative, typescript } from "@spudly/eslint-config";
+import { noPageStyling } from "@spudly/eslint-config/no-page-styling";
 import { reactPending } from "@spudly/eslint-config/react-pending";
 
 // Shared config: @spudly/eslint-config (ported from Eciperay's
@@ -106,6 +107,29 @@ export default [
     files: ["packages/core/src/storage.ts"],
     rules: {
       "no-restricted-syntax": "off",
+    },
+  },
+  // noPageStyling adoption (issue #132): all styling lives in
+  // @spudly/ui, so app source must not import Tamagui directly, set
+  // className, or use the inline style prop. The shared export is
+  // rules-only; this repo attaches its app-source paths and raises
+  // the severity to 'error' (the issue's directive — a warn does not
+  // stop anything in CI).
+  ...noPageStyling.map((block) => ({
+    ...block,
+    files: ["packages/app/src/**/*.{ts,tsx}", "packages/web/src/**/*.{ts,tsx}"],
+    rules: {
+      ...block.rules,
+      "no-page-styling/no-page-styling": "error",
+    },
+  })),
+  {
+    // Entry-point carve-out (the documented exception in the shared
+    // config): the two App.tsx entry points own the Tamagui
+    // provider/theme bootstrap, so the ban does not apply to them.
+    files: ["packages/app/src/App.tsx", "packages/web/src/App.tsx"],
+    rules: {
+      "no-page-styling/no-page-styling": "off",
     },
   },
 ];
