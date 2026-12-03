@@ -4,7 +4,8 @@ import { Linking, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
-import { Spinner, TamaguiProvider, Text, XStack, YStack } from "tamagui";
+import { Spinner, TamaguiProvider, YStack } from "tamagui";
+import { TabbedShellPage } from "@spudly/ui";
 import { createMemorizeStore, type MemorizeStore } from "@memorize/core";
 import { I18nProvider } from "@lingui/react";
 import { getLocales } from "expo-localization";
@@ -16,11 +17,8 @@ import { appStorage, dataSourceFor } from "./lib";
 import { appTamaguiConfig } from "./tamaguiConfig";
 import { activateForDevice, i18n, LOCALE_STORAGE_KEY } from "./locales/i18n";
 import DrillScreen from "./screens/DrillScreen";
-import ReviewScreen from "./screens/ReviewScreen";
-import SearchScreen from "./screens/SearchScreen";
-import SettingsScreen from "./screens/SettingsScreen";
-import VersesScreen from "./screens/VersesScreen";
-import TabButton, { TABS, type Tab } from "./screens/TabButton";
+import { shellTabs } from "./shellTabs";
+import { isTab, type Tab } from "./tabs";
 
 const styles = StyleSheet.create({ safeArea: { flex: 1 } });
 
@@ -133,33 +131,34 @@ export default function App() {
     );
   }
 
+  // The shell frame is the DS TabbedShellPage (web host: #100; the
+  // native host adopts it here as the #132 noPageStyling burn-down —
+  // the hand-rolled TabButton's Tamagui import and inline styles
+  // were the rule's only in-scope violations). Screens pass in as
+  // tab content; the drill screen is the override surface.
+  const tabs = shellTabs(store, dataSource);
+
+  const handleTabSelect = (tabId: string): void => {
+    if (!isTab(tabId)) {
+      return;
+    }
+    setTab(tabId);
+    setDrillingId(null);
+  };
+
   return (
     <I18nProvider i18n={i18n}>
       <TamaguiProvider config={appTamaguiConfig} defaultTheme="light">
         <SafeAreaView style={styles.safeArea}>
           <StatusBar style="auto" />
-          <YStack flex={1} padding="$4" gap="$3" backgroundColor="$background">
-            <Text fontSize="$8" fontWeight="700" color="$color">
-              {i18n._({ id: "app.title", message: "Memorize" })}
-            </Text>
-            <XStack
-              gap="$2"
-              flexWrap="wrap"
-              accessibilityRole="tablist"
-              aria-label={i18n._({ id: "app.tabsLabel", message: "Memorize sections" })}
-            >
-              {TABS.map((t) => (
-                <TabButton
-                  key={t.value}
-                  label={t.label()}
-                  selected={!drillingId && tab === t.value}
-                  onPress={() => {
-                    setTab(t.value);
-                    setDrillingId(null);
-                  }}
-                />
-              ))}
-            </XStack>
+          <TabbedShellPage
+            title={i18n._({ id: "app.title", message: "Memorize" })}
+            tabsLabel={i18n._({ id: "app.tabsLabel", message: "Memorize sections" })}
+            tabs={tabs}
+            activeTabId={drillingId ? null : tab}
+            onTabSelect={handleTabSelect}
+            contentKey={drillingId ?? tab}
+          >
             {drillingId ? (
               // Keyed by the verse id: a warm drill link for a different
               // verse must remount the screen, not carry the previous
@@ -170,16 +169,8 @@ export default function App() {
                 verseId={drillingId}
                 onBack={() => { setDrillingId(null); }}
               />
-            ) : tab === "verses" ? (
-              <VersesScreen store={store} />
-            ) : tab === "search" ? (
-              <SearchScreen store={store} dataSource={dataSource} usingDemo />
-            ) : tab === "review" ? (
-              <ReviewScreen store={store} />
-            ) : (
-              <SettingsScreen />
-            )}
-          </YStack>
+            ) : undefined}
+          </TabbedShellPage>
         </SafeAreaView>
       </TamaguiProvider>
     </I18nProvider>
