@@ -1,0 +1,33 @@
+import { dueVerses, type MemorizeStore } from "@memorize/core";
+import type { MemorizeReviewPageVerse } from "@spudly/ui";
+
+/**
+ * Compose the review page's due list from the store: the
+ * spaced-repetition due computation stays app-side, and only the
+ * fields the page renders cross the boundary as view-models.
+ */
+export function toReviewPageVerses(store: MemorizeStore, now: Date): MemorizeReviewPageVerse[] {
+  return dueVerses(store.getState().data.verses, now).map((item) => ({
+    id: item.verse.id,
+    reference: item.verse.reference,
+    text: item.verse.text,
+  }));
+}
+
+/**
+ * The full prop set ReviewScreen hands MemorizeReviewPage: the due
+ * list plus the two outcome callbacks, each recording the app's
+ * corresponding review outcome against the reported verse id.
+ * The screen renders nothing of its own beyond the page.
+ */
+export function reviewPageProps(store: MemorizeStore, now: Date) {
+  return {
+    verses: toReviewPageVerses(store, now),
+    onRememberedPress: (verseId: string): void => {
+      void store.actions.recordReview(verseId, "remembered");
+    },
+    onForgotPress: (verseId: string): void => {
+      void store.actions.recordReview(verseId, "forgot");
+    },
+  };
+}

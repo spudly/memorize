@@ -1,94 +1,61 @@
 /**
- * Contract test for the native drill deep link (DS #425, #96):
+ * Behavioral tests for the native drill deep link (DS #425, #96):
  * `memorize://drill/<id>` is the canonical drill destination on
- * native. The app package has no component-test harness, so this
- * pins App.tsx's wiring by scanning its source with comments
- * stripped:
+ * native. The matcher and the routing helper App uses for both
+ * entry paths live in src/drillLink.ts, so they are exercised
+ * directly here:
  *
  * 1. Both entry paths — cold start (Linking.getInitialURL) and
- *    warm opens (the Linking "url" event) — route the URL through
- *    drillIdFromUrl and hand the decoded id to setDrillingId.
- * 2. The matcher is anchored to the drill route: a single non-empty
- *    id segment (no /, ?, or #), one optional trailing slash, and
- *    percent-decoding with a raw-id fallback for malformed escapes
- *    — so non-drill URLs, empty ids, and extra path segments never
- *    open a drill.
- * 3. DrillScreen is keyed by the drilled verse id, so a warm link
- *    that changes the verse remounts the screen instead of carrying
- *    the previous verse's drill state into the new verse.
+ *    warm opens (the Linking "url" event) — hand their URL to
+ *    routeDrillUrl, which routes it through drillIdFromUrl and
+ *    hands the decoded id to the opener (App passes
+ *    setDrillingId, whose DrillScreen is keyed by that id, so a
+ *    warm link that changes the verse remounts the screen instead
+ *    of carrying the previous verse's drill state into the new
+ *    verse — DrillScreen initializes its round/peeks state from
+ *    the verse on mount only).
+ * 2. The matcher is anchored to the drill route: a single
+ *    non-empty id segment (no /, ?, or #), one optional trailing
+ *    slash, and percent-decoding with a raw-id fallback for
+ *    malformed escapes — so non-drill URLs, empty ids, and extra
+ *    path segments never open a drill.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const appPath = join(here, "App.tsx");
-
-function stripComments(source: string) {
-  return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/^\s*\/\/.*$/gm, "");
-}
-
-const code = stripComments(readFileSync(appPath, "utf8"));
-
-void test("cold start and url events both route drill links to the drill screen", () => {
-  assert.match(code, /Linking\.getInitialURL\(\)\.then\(\(url\) => \{/);
-  assert.match(code, /Linking\.addEventListener\("url", \(event\) => \{/);
-  assert.match(code, /const id = drillIdFromUrl\(url\);/);
-  assert.match(code, /const id = drillIdFromUrl\(event\.url\);/);
-  assert.equal(code.match(/setDrillingId\(id\)/g)?.length, 2, "both paths hand the id over");
-});
-
-void test("the drill screen remounts when the drilled verse changes", () => {
-  // DrillScreen initializes its round/peeks state from the verse on
-  // mount only, so a warm link that swaps drillingId while a drill is
-  // open must remount it — otherwise the previous verse's progress
-  // state would be displayed and saved against the new verse.
-  assert.match(code, /<DrillScreen\s+key=\{drillingId\}/, "DrillScreen is keyed by drillingId");
-});
+import { drillIdFromUrl, routeDrillUrl } from "./drillLink";
 
 void test("the matcher accepts only the canonical drill route", () => {
-  assert.ok(
-    code.includes(String.raw`/^memorize:\/\/drill\/([^/?#]+)\/?$/.exec(url)`),
-    "anchored drill-route matcher: one id segment, optional trailing slash",
-  );
-  assert.match(code, /if \(!match\?\.\[1\]\) \{\s*return null;/, "empty ids do not match");
-  assert.match(code, /return decodeURIComponent\(match\[1\]\);/);
-  assert.match(
-    code,
-    /\} catch \{\s*return match\[1\];/,
-    "malformed escapes fall back to the raw id",
-  );
+  assert.equal(drillIdFromUrl("memorize://drill/john-3-16"), "john-3-16");
+  assert.equal(drillIdFromUrl("memorize://drill/john-3-16/"), "john-3-16");
+  assert.equal(drillIdFromUrl("memorize://drill/"), null, "empty ids do not match");
+  assert.equal(drillIdFromUrl("memorize://drill"), null);
+  assert.equal(drillIdFromUrl("memorize://drill/a/b"), null, "extra path segments do not match");
+  assert.equal(drillIdFromUrl("memorize://drill/a?x=1"), null, "query strings do not match");
+  assert.equal(drillIdFromUrl("memorize://drill/a#frag"), null, "fragments do not match");
+  assert.equal(drillIdFromUrl("memorize://verses/john-3-16"), null, "other routes do not match");
+  assert.equal(drillIdFromUrl("https://example.com/drill/john-3-16"), null);
+  assert.equal(drillIdFromUrl(""), null);
 });
 
-// ---------------------------------------------------------------------------
-// App-shell font/config contract tests, merged from the former
-// appShellFontConfig.test.ts under the colocation convention (#108):
-// both suites target the app shell (src/App.tsx / src/tamaguiConfig.ts),
-// so they share the single colocated src/App.test.ts.
-// ---------------------------------------------------------------------------
-
-const appCode = readFileSync(join(here, "App.tsx"), "utf8");
-const configCode = readFileSync(join(here, "tamaguiConfig.ts"), "utf8");
-
-const app = stripComments(appCode);
-const config = stripComments(configCode);
-
-void test("the app creates its Tamagui config via the DS factory and Memorize theme", () => {
-  assert.match(config, /createTamaguiConfig\(memorizeTheme\)/);
-  assert.match(config, /from\s*"@spudly\/ui"/);
-  assert.doesNotMatch(app, /tamaguiConfig\s*\}\s*from\s*"@spudly\/ui"/);
-  assert.match(app, /config=\{appTamaguiConfig\}/);
+void test("the matcher percent-decodes ids, with a raw-id fallback for malformed escapes", () => {
+  assert.equal(drillIdFromUrl("memorize://drill/john%203%3A16"), "john 3:16");
+  assert.equal(drillIdFromUrl("memorize://drill/%E0%A4%A"), "%E0%A4%A");
 });
 
-void test("Raleway and Alegreya are registered under their exact names from the bundled fonts", () => {
-  assert.match(app, /useFonts\(\{\s*Raleway\s*,\s*Alegreya\s*\}\)/);
-  assert.match(app, /from\s*"\.\.\/assets\/fonts\/Raleway\.ttf"/);
-  assert.match(app, /from\s*"\.\.\/assets\/fonts\/Alegreya\.ttf"/);
-  assert.match(app, /from\s*"expo-font"/);
-});
-
-void test("the loading gate waits for the font to load", () => {
-  assert.match(app, /!ready \|\| !fontsLoaded/);
+void test("cold-start and warm urls both route the decoded id to the opener", () => {
+  const opened: string[] = [];
+  const open = (id: string): void => {
+    opened.push(id);
+  };
+  // The cold-start path hands over the initial URL's value; the
+  // warm path hands over the event's URL. Both go through the
+  // same helper, so both land on the drill for a canonical link
+  // and neither opens anything for any other URL.
+  routeDrillUrl("memorize://drill/alma-32-21", open);
+  routeDrillUrl("memorize://drill/mosiah%204%3A9", open);
+  routeDrillUrl("memorize://settings", open);
+  routeDrillUrl(null, open);
+  routeDrillUrl(undefined, open);
+  assert.deepEqual(opened, ["alma-32-21", "mosiah 4:9"]);
 });

@@ -30,6 +30,22 @@ export function toSessionWords(
 }
 
 /**
+ * Await one drill-progress save (#91): the save must land before
+ * the drill moves on, and a rejection surfaces through `onError`
+ * (the screen's message channel) instead of being dropped.
+ */
+export async function persistDrillProgress(
+  save: () => Promise<void>,
+  onError: () => void,
+): Promise<void> {
+  try {
+    await save();
+  } catch {
+    onError();
+  }
+}
+
+/**
  * The final round's completion flow (#91): the completion save is
  * awaited, and only a successful save navigates back — a failed
  * save surfaces `onSaveError` and stays on the drill so Finish can

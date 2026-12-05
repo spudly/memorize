@@ -9,7 +9,13 @@ import {
   type MemorizeStore,
 } from "@memorize/core";
 
-import { finishDrill, isFinalRound, retryFeedback, toSessionWords } from "./drillViewModel";
+import {
+  finishDrill,
+  isFinalRound,
+  persistDrillProgress,
+  retryFeedback,
+  toSessionWords,
+} from "./drillViewModel";
 
 type Props = {
   store: MemorizeStore;
@@ -66,16 +72,17 @@ export default function DrillScreen({ store, verseId, onBack }: Props) {
     setRevealed(nextRevealed);
     const nextPeeks = peeks + 1;
     setPeeks(nextPeeks);
-    try {
-      await store.actions.setDrillProgress(verseId, round, nextPeeks);
-    } catch {
-      setMessage(
-        i18n._({
-          id: "drill.progressSaveFailed",
-          message: "Couldn't save your progress — it isn't saved yet if you leave now.",
-        }),
-      );
-    }
+    await persistDrillProgress(
+      () => store.actions.setDrillProgress(verseId, round, nextPeeks),
+      () => {
+        setMessage(
+          i18n._({
+            id: "drill.progressSaveFailed",
+            message: "Couldn't save your progress — it isn't saved yet if you leave now.",
+          }),
+        );
+      },
+    );
   };
 
   const nextRound = async (): Promise<void> => {
@@ -104,16 +111,17 @@ export default function DrillScreen({ store, verseId, onBack }: Props) {
     setPeeks(0);
     setRevealed(new Set());
     setMessage(null);
-    try {
-      await store.actions.setDrillProgress(verseId, next, 0);
-    } catch {
-      setMessage(
-        i18n._({
-          id: "drill.progressSaveFailed",
-          message: "Couldn't save your progress — it isn't saved yet if you leave now.",
-        }),
-      );
-    }
+    await persistDrillProgress(
+      () => store.actions.setDrillProgress(verseId, next, 0),
+      () => {
+        setMessage(
+          i18n._({
+            id: "drill.progressSaveFailed",
+            message: "Couldn't save your progress — it isn't saved yet if you leave now.",
+          }),
+        );
+      },
+    );
   };
 
   return (
