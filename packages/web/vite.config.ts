@@ -5,9 +5,59 @@ import react from "@vitejs/plugin-react";
 import { lingui, linguiTransformerBabelPreset } from "@lingui/vite-plugin";
 import babel from "@rolldown/plugin-babel";
 import { defineConfig, loadEnv } from "vite";
-import type { Plugin } from "vite";
+import type { Plugin, UserConfig } from "vite";
 
 import { handleGospelRequest } from "./api/_handler.js";
+
+function buildProxyRequest(req: IncomingMessage): Request {
+  const headers = new Headers();
+  for (const [name, value] of Object.entries(req.headers)) {
+    if (typeof value === "string") {
+      headers.set(name, value);
+    } else if (Array.isArray(value)) {
+      headers.set(name, value.join(", "));
+    }
+  }
+  return new Request(`http://${req.headers.host ?? "localhost"}${req.url ?? ""}`, {
+    method: req.method ?? "GET",
+    headers,
+  });
+}
+
+async function forwardToGospelHandler(
+  req: IncomingMessage,
+  res: ServerResponse,
+  serverKey: string | undefined,
+): Promise<void> {
+  try {
+    const response = await handleGospelRequest(buildProxyRequest(req), serverKey);
+    // Buffer the body before sending headers: if reading it failed,
+    // headers would already be sent and the 500 below could not be
+    // written (ERR_HTTP_HEADERS_SENT).
+    const body = new Uint8Array(await response.arrayBuffer());
+    res.writeHead(response.status, Object.fromEntries(response.headers.entries()));
+    res.end(body);
+  } catch {
+    if (!res.headersSent) {
+      res.writeHead(500, { "content-type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({ error: "Dev proxy error" }));
+    }
+  }
+}
+
+function gospelApiMiddleware(
+  req: IncomingMessage,
+  res: ServerResponse,
+  next: (err?: unknown) => void,
+  serverKey: string | undefined,
+): void {
+  const path = req.url?.split("?")[0] ?? "";
+  if (path !== "/api" && !path.startsWith("/api/")) {
+    next();
+    return;
+  }
+  void forwardToGospelHandler(req, res, serverKey);
+}
 
 /**
  * Dev/preview stand-in for the Vercel edge function in api/[...path].ts.
@@ -23,39 +73,7 @@ import { handleGospelRequest } from "./api/_handler.js";
  */
 function gospelApiDevProxy(serverKey: string | undefined): Plugin {
   const middleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => {
-    const path = req.url?.split("?")[0] ?? "";
-    if (path !== "/api" && !path.startsWith("/api/")) {
-      next();
-      return;
-    }
-    void (async () => {
-      try {
-        const headers = new Headers();
-        for (const [name, value] of Object.entries(req.headers)) {
-          if (typeof value === "string") {
-            headers.set(name, value);
-          } else if (Array.isArray(value)) {
-            headers.set(name, value.join(", "));
-          }
-        }
-        const request = new Request(`http://${req.headers.host ?? "localhost"}${req.url ?? ""}`, {
-          method: req.method ?? "GET",
-          headers,
-        });
-        const response = await handleGospelRequest(request, serverKey);
-        // Buffer the body before sending headers: if reading it failed,
-        // headers would already be sent and the 500 below could not be
-        // written (ERR_HTTP_HEADERS_SENT).
-        const body = new Uint8Array(await response.arrayBuffer());
-        res.writeHead(response.status, Object.fromEntries(response.headers.entries()));
-        res.end(body);
-      } catch {
-        if (!res.headersSent) {
-          res.writeHead(500, { "content-type": "application/json; charset=utf-8" });
-          res.end(JSON.stringify({ error: "Dev proxy error" }));
-        }
-      }
-    })();
+    gospelApiMiddleware(req, res, next, serverKey);
   };
   return {
     name: "gospel-api-dev-proxy",
@@ -66,6 +84,101 @@ function gospelApiDevProxy(serverKey: string | undefined): Plugin {
     configurePreviewServer(server) {
       server.middlewares.use(middleware);
     },
+  };
+}
+
+function webPlugins(gospelServerKey: string | undefined): NonNullable<UserConfig["plugins"]> {
+  return [
+    // Lingui (#110): @vitejs/plugin-react v6 is OXC-based with no
+    // babel option, so the macro transform runs through
+    // @rolldown/plugin-babel with Lingui's preset; the Vite plugin
+    // compiles .po catalogs on the fly for any direct .po imports.
+    react(),
+    lingui(),
+    babel({ presets: [linguiTransformerBabelPreset()] }),
+    gospelApiDevProxy(gospelServerKey),
+  ];
+}
+
+function webBuildOptions(): NonNullable<UserConfig["build"]> {
+  return {
+    rolldownOptions: {
+      output: {
+        // Vendor splitting (memorize#54, Option B): keep the framework and
+        // design-system runtime out of the app entry chunk so the entry
+        // stays small and the vendor chunks cache across app releases.
+        // Combined with the lazy tab surfaces in App.tsx, no single chunk
+        // exceeds Vite's 500 kB warning threshold.
+        codeSplitting: {
+          groups: [
+            {
+              name: "vendor-react",
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: "vendor-ui",
+              test: /node_modules[\\/](@spudly[\\/]ui|@tamagui|tamagui|react-native-web|@floating-ui|react-native-svg)[\\/]/,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
+  };
+}
+
+// Platform extensions, web first: react-native-svg (which
+// @spudly/ui's icons module uses) ships parallel .web.js builds
+// of its entry and element files; without this, Vite resolves
+// the native entry, whose fabric components import
+// codegenNativeComponent from "react-native" — which the
+// react-native-web alias below cannot provide, and the build
+// fails with MISSING_EXPORT errors. (The @spudly/ui 5.0.0
+// pages all wrap in the BigFooter shell, whose icons pull
+// react-native-svg into every page's graph.)
+const WEB_EXTENSIONS = [
+  ".web.tsx",
+  ".web.ts",
+  ".web.jsx",
+  ".web.js",
+  ".mjs",
+  ".mts",
+  ".tsx",
+  ".ts",
+  ".jsx",
+  ".js",
+  ".json",
+];
+
+function webResolveOptions(
+  svgSoundModuleStub: string,
+  assetsRegistryStub: string,
+): NonNullable<UserConfig["resolve"]> {
+  return {
+    // Keep workspace symlinks (node_modules/@memorize/* -> packages/*) intact
+    // so the CommonJS transform applies to @memorize/core's dist output.
+    preserveSymlinks: true,
+    extensions: WEB_EXTENSIONS,
+    alias: [
+      // react-native-svg's sound module is native-only and breaks
+      // the web build (TurboModuleRegistry is not exported by
+      // react-native-web) — see scripts/svgSoundModuleStub.ts.
+      // This entry must precede the react-native alias below.
+      { find: /^.*NativeSvgSoundModule(\.js)?$/, replacement: svgSoundModuleStub },
+      // react-native-svg's web build imports
+      // @react-native/assets-registry/registry, which is not in
+      // this repo's dependency tree — see
+      // scripts/assetsRegistryStub.ts.
+      { find: /^@react-native\/assets-registry\/registry$/, replacement: assetsRegistryStub },
+      // @spudly/ui's component graph pulls in react-native (via
+      // react-native-svg and friends); on web it resolves to
+      // react-native-web — the same substitution the design system's
+      // web Storybook and the eciperay web build make. Exact-name
+      // alias only: subpath imports (react-native/...) are not used
+      // and must not be rewritten.
+      { find: /^react-native$/, replacement: "react-native-web" },
+    ],
   };
 }
 
@@ -85,87 +198,9 @@ export default defineConfig(({ mode }) => {
   const svgSoundModuleStub = join(process.cwd(), "scripts/svgSoundModuleStub.ts");
   const assetsRegistryStub = join(process.cwd(), "scripts/assetsRegistryStub.ts");
   return {
-    plugins: [
-      // Lingui (#110): @vitejs/plugin-react v6 is OXC-based with no
-      // babel option, so the macro transform runs through
-      // @rolldown/plugin-babel with Lingui's preset; the Vite plugin
-      // compiles .po catalogs on the fly for any direct .po imports.
-      react(),
-      lingui(),
-      babel({ presets: [linguiTransformerBabelPreset()] }),
-      gospelApiDevProxy(gospelServerKey),
-    ],
-    build: {
-      rolldownOptions: {
-        output: {
-          // Vendor splitting (memorize#54, Option B): keep the framework and
-          // design-system runtime out of the app entry chunk so the entry
-          // stays small and the vendor chunks cache across app releases.
-          // Combined with the lazy tab surfaces in App.tsx, no single chunk
-          // exceeds Vite's 500 kB warning threshold.
-          codeSplitting: {
-            groups: [
-              {
-                name: "vendor-react",
-                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
-                priority: 30,
-              },
-              {
-                name: "vendor-ui",
-                test: /node_modules[\\/](@spudly[\\/]ui|@tamagui|tamagui|react-native-web|@floating-ui|react-native-svg)[\\/]/,
-                priority: 20,
-              },
-            ],
-          },
-        },
-      },
-    },
+    plugins: webPlugins(gospelServerKey),
+    build: webBuildOptions(),
     server: { port: 5173 },
-    resolve: {
-      // Keep workspace symlinks (node_modules/@memorize/* -> packages/*) intact
-      // so the CommonJS transform applies to @memorize/core's dist output.
-      preserveSymlinks: true,
-      // Platform extensions, web first: react-native-svg (which
-      // @spudly/ui's icons module uses) ships parallel .web.js builds
-      // of its entry and element files; without this, Vite resolves
-      // the native entry, whose fabric components import
-      // codegenNativeComponent from "react-native" — which the
-      // react-native-web alias below cannot provide, and the build
-      // fails with MISSING_EXPORT errors. (The @spudly/ui 5.0.0
-      // pages all wrap in the BigFooter shell, whose icons pull
-      // react-native-svg into every page's graph.)
-      extensions: [
-        ".web.tsx",
-        ".web.ts",
-        ".web.jsx",
-        ".web.js",
-        ".mjs",
-        ".mts",
-        ".tsx",
-        ".ts",
-        ".jsx",
-        ".js",
-        ".json",
-      ],
-      alias: [
-        // react-native-svg's sound module is native-only and breaks
-        // the web build (TurboModuleRegistry is not exported by
-        // react-native-web) — see scripts/svgSoundModuleStub.ts.
-        // This entry must precede the react-native alias below.
-        { find: /^.*NativeSvgSoundModule(\.js)?$/, replacement: svgSoundModuleStub },
-        // react-native-svg's web build imports
-        // @react-native/assets-registry/registry, which is not in
-        // this repo's dependency tree — see
-        // scripts/assetsRegistryStub.ts.
-        { find: /^@react-native\/assets-registry\/registry$/, replacement: assetsRegistryStub },
-        // @spudly/ui's component graph pulls in react-native (via
-        // react-native-svg and friends); on web it resolves to
-        // react-native-web — the same substitution the design system's
-        // web Storybook and the eciperay web build make. Exact-name
-        // alias only: subpath imports (react-native/...) are not used
-        // and must not be rewritten.
-        { find: /^react-native$/, replacement: "react-native-web" },
-      ],
-    },
+    resolve: webResolveOptions(svgSoundModuleStub, assetsRegistryStub),
   };
 });

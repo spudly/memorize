@@ -36,6 +36,31 @@ function jsonError(status: number, message: string): Response {
   });
 }
 
+function upstreamHeaders(request: Request, serverKey: string | undefined): Headers {
+  const headers = new Headers();
+  if (serverKey) {
+    headers.set("authorization", `Bearer ${serverKey}`);
+  } else {
+    const authorization = request.headers.get("authorization");
+    if (authorization) {
+      headers.set("authorization", authorization);
+    }
+  }
+  headers.set("accept", request.headers.get("accept") ?? "application/json");
+  return headers;
+}
+
+async function fetchUpstream(url: URL, headers: Headers): Promise<Response | null> {
+  try {
+    return await fetch(`${UPSTREAM_ORIGIN}${url.pathname}${url.search}`, {
+      method: "GET",
+      headers,
+    });
+  } catch {
+    return null;
+  }
+}
+
 export async function handleGospelRequest(
   request: Request,
   serverKey: string | undefined = process.env.GOSPEL_ENGINE_API_KEY,
@@ -50,24 +75,8 @@ export async function handleGospelRequest(
     return jsonError(405, "Method not allowed");
   }
 
-  const headers = new Headers();
-  if (serverKey) {
-    headers.set("authorization", `Bearer ${serverKey}`);
-  } else {
-    const authorization = request.headers.get("authorization");
-    if (authorization) {
-      headers.set("authorization", authorization);
-    }
-  }
-  headers.set("accept", request.headers.get("accept") ?? "application/json");
-
-  let upstream: Response;
-  try {
-    upstream = await fetch(`${UPSTREAM_ORIGIN}${url.pathname}${url.search}`, {
-      method: "GET",
-      headers,
-    });
-  } catch {
+  const upstream = await fetchUpstream(url, upstreamHeaders(request, serverKey));
+  if (upstream === null) {
     return jsonError(502, "Could not reach the scripture service");
   }
 

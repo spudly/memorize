@@ -4,7 +4,7 @@ import type { Verse } from "@memorize/types";
 export type ScriptureDataSource = {
   search(query: string): Promise<Verse[]>;
   getVerse(reference: string): Promise<Verse>;
-}
+};
 
 export class ScriptureApiError extends Error {
   readonly status: number | undefined;
@@ -277,7 +277,7 @@ function restoreEscapedPunctuation(text: string): string {
 function dropReplacementArtifacts(text: string): string {
   return text
     .replaceAll(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "")
-    .replaceAll('\uFFFD', "");
+    .replaceAll("\uFFFD", "");
 }
 
 /**
@@ -317,7 +317,9 @@ function decodeNumericEntity(
   if (codePoint === 0xff_fd) {
     return "";
   }
-  return codePoint >= 1 && codePoint <= 0x10_ff_ff && !(codePoint >= 0xd8_00 && codePoint <= 0xdf_ff)
+  return codePoint >= 1 &&
+    codePoint <= 0x10_ff_ff &&
+    !(codePoint >= 0xd8_00 && codePoint <= 0xdf_ff)
     ? String.fromCodePoint(codePoint)
     : entity;
 }
@@ -330,6 +332,18 @@ function codeSpanMarkerPattern(start: string, end: string): RegExp {
   return new RegExp(String.raw`${start}\d+${end}`);
 }
 
+function codeSpanProbe(text: string): string {
+  const decodedProbe = decodeProbe(text);
+  const cleanedProbe = dropReplacementArtifacts(text);
+  return [
+    text,
+    decodedProbe,
+    cleanedProbe,
+    dropReplacementArtifacts(decodedProbe),
+    decodeProbe(cleanedProbe),
+  ].join("\n");
+}
+
 function chooseCodeSpanMarkers(text: string): CodeSpanMarkers {
   // Probe the raw text, its numeric-entity-decoded form, and the
   // artifact-cleaned forms of both. Decoding and the replacement-
@@ -340,15 +354,7 @@ function chooseCodeSpanMarkers(text: string): CodeSpanMarkers {
   // U+FFFD ("&#65533;") decodes to nothing, joining encoded markers
   // the same way. The probe decoder therefore mirrors the real one,
   // including its U+FFFD-to-nothing rule.
-  const decodedProbe = decodeProbe(text);
-  const cleanedProbe = dropReplacementArtifacts(text);
-  const probe = [
-    text,
-    decodedProbe,
-    cleanedProbe,
-    dropReplacementArtifacts(decodedProbe),
-    decodeProbe(cleanedProbe),
-  ].join("\n");
+  const probe = codeSpanProbe(text);
   for (let code = 0xe0_66; code <= 0xf8_fd; code += 2) {
     const start = String.fromCodePoint(code);
     const end = String.fromCodePoint(code + 1);
@@ -409,6 +415,36 @@ function unwrapEmptiedCodeSpans(text: string, spans: string[], markers: CodeSpan
   );
 }
 
+// Find a closing run of the same length on the same line.
+function findCodeSpanClose(
+  text: string,
+  runEnd: number,
+  runLen: number,
+): { start: number; end: number } | null {
+  const nl = text.indexOf("\n", runEnd);
+  const lineLimit = nl === -1 ? text.length : nl;
+  let j = runEnd;
+  while (j < lineLimit) {
+    if (text[j] === "`") {
+      let rEnd = j;
+      while (rEnd < text.length && text[rEnd] === "`") rEnd++;
+      if (rEnd - j === runLen) {
+        return { start: j, end: rEnd };
+      }
+      j = rEnd;
+    } else {
+      j++;
+    }
+  }
+  return null;
+}
+
+function recordCodeSpan(spans: string[], markers: CodeSpanMarkers, content: string): string {
+  const idx = spans.length;
+  spans.push(content);
+  return `${markers.start}${idx}${markers.end}`;
+}
+
 function protectCodeSpans(text: string, spans: string[], markers: CodeSpanMarkers): string {
   let out = "";
   let i = 0;
@@ -429,39 +465,15 @@ function protectCodeSpans(text: string, spans: string[], markers: CodeSpanMarker
     let runEnd = i;
     while (runEnd < text.length && text[runEnd] === "`") runEnd++;
     const runLen = runEnd - i;
-    // Find a closing run of the same length on the same line.
-    let closeStart = -1;
-    let closeEnd = -1;
-    let j = runEnd;
-    const lineLimit = (() => {
-      const nl = text.indexOf("\n", i);
-      return nl === -1 ? text.length : nl;
-    })();
-    while (j < lineLimit) {
-      if (text[j] === "`") {
-        let rEnd = j;
-        while (rEnd < text.length && text[rEnd] === "`") rEnd++;
-        if (rEnd - j === runLen) {
-          closeStart = j;
-          closeEnd = rEnd;
-          break;
-        }
-        j = rEnd;
-      } else {
-        j++;
-      }
-    }
-    if (closeStart === -1 || closeStart === runEnd) {
+    const close = findCodeSpanClose(text, runEnd, runLen);
+    if (close === null || close.start === runEnd) {
       // No closing run (or empty content) on this line: leave literal.
       out += text.slice(i, runEnd);
       i = runEnd;
       continue;
     }
-    const content = text.slice(runEnd, closeStart);
-    const idx = spans.length;
-    spans.push(content);
-    out += `${markers.start}${idx}${markers.end}`;
-    i = closeEnd;
+    out += recordCodeSpan(spans, markers, text.slice(runEnd, close.start));
+    i = close.end;
   }
   return out;
 }
@@ -540,6 +552,60 @@ function bracketMatches(text: string, boundaries: number[]): Map<number, number>
  * separate title parse, a title like "Faith ) hope" ended the link
  * early and leaked the rest of the title into the text.
  */
+// Index just past a quoted title starting at `j`, or -1 when it
+// never closes before `limit`.
+function skipQuotedTitle(text: string, j: number, limit: number, opener: string): number {
+  let k = j + 1;
+  while (k < limit && text[k] !== opener) {
+    if (text[k] === "\\") k++;
+    k++;
+  }
+  return k >= limit ? -1 : k + 1;
+}
+
+// Index just past a parenthesized title starting at `j`, or -1
+// when its balanced group never closes before `limit`.
+function skipParenTitle(text: string, j: number, limit: number): number {
+  let inner = 0;
+  let k = j;
+  while (k < limit) {
+    const kc = text[k];
+    if (kc === "\\") {
+      k += 2;
+      continue;
+    }
+    if (kc === "(") inner++;
+    else if (kc === ")") {
+      inner--;
+      if (inner === 0) {
+        return k + 1;
+      }
+    }
+    k++;
+  }
+  return -1;
+}
+
+// The destination ended; only an optional title and the closing
+// ")" may follow. Returns the index of that ")", or -1.
+function inlineLinkTitleEnd(text: string, i: number, limit: number): number {
+  let j = i;
+  while (j < limit && (text[j] === " " || text[j] === "\t")) j++;
+  if (j >= limit) return -1;
+  const opener = text[j];
+  if (opener === undefined) return -1;
+  if (opener === '"' || opener === "'") {
+    j = skipQuotedTitle(text, j, limit, opener);
+  } else if (opener === "(") {
+    j = skipParenTitle(text, j, limit);
+  } else {
+    return -1;
+  }
+  if (j === -1) return -1;
+  while (j < limit && (text[j] === " " || text[j] === "\t")) j++;
+  return j < limit && text[j] === ")" ? j : -1;
+}
+
 function inlineLinkEnd(text: string, open: number, limit: number): number {
   let i = open + 1;
   while (i < limit && (text[i] === " " || text[i] === "\t")) i++;
@@ -562,48 +628,7 @@ function inlineLinkEnd(text: string, open: number, limit: number): number {
       continue;
     }
     if (ch === " " || ch === "\t") {
-      // The destination ended; only an optional title and the
-      // closing ")" may follow.
-      let j = i;
-      while (j < limit && (text[j] === " " || text[j] === "\t")) j++;
-      if (j >= limit) return -1;
-      const opener = text[j];
-      if (opener === undefined) return -1;
-      if (opener === '"' || opener === "'") {
-        let k = j + 1;
-        while (k < limit && text[k] !== opener) {
-          if (text[k] === "\\") k++;
-          k++;
-        }
-        if (k >= limit) return -1;
-        j = k + 1;
-      } else if (opener === "(") {
-        let inner = 0;
-        let k = j;
-        let closed = false;
-        while (k < limit) {
-          const kc = text[k];
-          if (kc === "\\") {
-            k += 2;
-            continue;
-          }
-          if (kc === "(") inner++;
-          else if (kc === ")") {
-            inner--;
-            if (inner === 0) {
-              closed = true;
-              break;
-            }
-          }
-          k++;
-        }
-        if (!closed) return -1;
-        j = k + 1;
-      } else {
-        return -1;
-      }
-      while (j < limit && (text[j] === " " || text[j] === "\t")) j++;
-      return j < limit && text[j] === ")" ? j : -1;
+      return inlineLinkTitleEnd(text, i, limit);
     }
     i++;
   }
@@ -623,23 +648,23 @@ function parenDepthEnd(text: string, open: number, limit: number): number {
   for (let i = open; i < end; i++) {
     const ch = text[i];
     switch (ch) {
-    case "\\": {
-      i++;
-    
-    break;
-    }
-    case "(": {
-      depth++;
-    
-    break;
-    }
-    case ")": {
-      depth--;
-      if (depth === 0) return i;
-    
-    break;
-    }
-    // No default
+      case "\\": {
+        i++;
+
+        break;
+      }
+      case "(": {
+        depth++;
+
+        break;
+      }
+      case ")": {
+        depth--;
+        if (depth === 0) return i;
+
+        break;
+      }
+      // No default
     }
   }
   return -1;
@@ -664,6 +689,183 @@ function parenDepthEnd(text: string, open: number, limit: number): number {
  * only its dangling bracket: the partial label stays as plain text
  * (#76).
  */
+function fragmentHasUnmatchedCloseParen(text: string, open: number): boolean {
+  const openParenPlaceholder = String.fromCodePoint(
+    ESCAPE_PLACEHOLDER_BASE + ESCAPED_PUNCTUATION.indexOf("("),
+  );
+  const closeParenPlaceholder = String.fromCodePoint(
+    ESCAPE_PLACEHOLDER_BASE + ESCAPED_PUNCTUATION.indexOf(")"),
+  );
+  let parenDepth = 0;
+  for (let p = open + 1; p < text.length; p++) {
+    if (text[p] === "(" || text[p] === openParenPlaceholder) parenDepth++;
+    else if (text[p] === ")" || text[p] === closeParenPlaceholder) {
+      parenDepth--;
+      if (parenDepth < 0) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function fragmentHasHtmlLineBreak(text: string, open: number): boolean {
+  return /<(?:br\b[^>]*>|\/(?:p|div|li|ul|ol|h[1-6]|blockquote|tr|td|th|section|article)\s*>)/i.test(
+    text.slice(open + 1),
+  );
+}
+
+/**
+ * Whether the unmatched "[" at `open` is a link an excerpt cut off
+ * mid-syntax (see the #76 note in stripMarkdownLinks' doc): its
+ * fragment runs to the end of the input with no closing bracket,
+ * no line break, and no further bracket, it is not part of a run
+ * of "["s, and its parentheses never close without opening (a
+ * literal interval like "[0, 1)" keeps its bracket).
+ */
+function isTrailingFragment(text: string, open: number): boolean {
+  const isTrailingFragmentShape =
+    !text.includes("[", open + 1) &&
+    !text.includes("]", open + 1) &&
+    !text.includes("\n", open + 1) &&
+    text[open - 1] !== "[";
+  if (!isTrailingFragmentShape) {
+    return false;
+  }
+  // Escaped parens count as the parens they represent here (see
+  // fragmentHasUnmatchedCloseParen), and an HTML break in the
+  // fragment counts as a line break, because this runs before the
+  // HTML pass converts break and block tags to "\n".
+  return !fragmentHasUnmatchedCloseParen(text, open) && !fragmentHasHtmlLineBreak(text, open);
+}
+
+// Index just past an angle-bracket destination's optional title
+// starting at `q`, or -1 when that title is malformed.
+function skipAngleDestinationTitle(text: string, q: number, limit: number): number {
+  if (q < limit && (text[q] === '"' || text[q] === "'")) {
+    const quote = text[q];
+    if (quote === undefined) {
+      return -1;
+    }
+    const endQuote = text.indexOf(quote, q + 1);
+    if (endQuote === -1 || endQuote >= limit) return -1;
+    q = endQuote + 1;
+  } else if (q < limit && text[q] === "(") {
+    const endParen = text.indexOf(")", q + 1);
+    if (endParen === -1 || endParen >= limit) return -1;
+    q = endParen + 1;
+  }
+  while (q < limit && (text[q] === " " || text[q] === "\t")) q++;
+  return q;
+}
+
+// Angle-bracket destination: may contain unbalanced parens/spaces.
+// Returns the index of its closing ")", or null when this is not a
+// well-formed angle-bracket destination.
+function angleDestinationEnd(text: string, after: number, limit: number): number | null {
+  let p = after + 1;
+  while (p < limit && (text[p] === " " || text[p] === "\t")) p++;
+  if (!(p < limit && text[p] === "<")) return null;
+  const gt = text.indexOf(">", p + 1);
+  if (gt === -1 || gt >= limit) return null;
+  let q = gt + 1;
+  while (q < limit && (text[q] === " " || text[q] === "\t")) q++;
+  q = skipAngleDestinationTitle(text, q, limit);
+  if (q === -1) return null;
+  return q < limit && text[q] === ")" ? q : null;
+}
+
+// Index just past an inline link destination whose "(" is at
+// `after`, keeping only the label in every outcome.
+function inlineDestinationNext(text: string, after: number, limit: number): number {
+  const angleEnd = angleDestinationEnd(text, after, limit);
+  if (angleEnd !== null) return angleEnd + 1;
+  const titleAwareEnd = inlineLinkEnd(text, after, limit);
+  const closeParen = titleAwareEnd === -1 ? parenDepthEnd(text, after, limit) : titleAwareEnd;
+  if (closeParen !== -1 && closeParen < limit) {
+    return closeParen + 1;
+  }
+  // Unbalanced or cut-off destination: drop the destination
+  // fragment up to the first ")" on this line, or to the line's
+  // end when there is none.
+  const firstClose = text.indexOf(")", after);
+  return firstClose !== -1 && firstClose < limit ? firstClose + 1 : limit;
+}
+
+// Index just past a reference-style suffix ("[text][ref]") whose
+// second bracket opens at `after`, or null when the suffix is not
+// a defined reference.
+type ReferenceSuffixArgs = {
+  text: string;
+  after: number;
+  open: number;
+  closeBracket: number;
+  matches: Map<number, number>;
+  definedRefs: Set<string>;
+};
+
+function referenceSuffixNext(args: ReferenceSuffixArgs): number | null {
+  const { text, after, open, closeBracket, matches, definedRefs } = args;
+  const closeRef = matches.get(after) ?? -1;
+  if (closeRef === -1) return null;
+  // A reference-style suffix is consumed only when its label has a
+  // definition; an undefined reference is ordinary text, not a link
+  // ("Read [Faith][Hope] today." keeps "Hope"). A collapsed "[]"
+  // reference uses the first label.
+  const refLabel = text.slice(after + 1, closeRef);
+  const effectiveLabel = refLabel.trim() === "" ? text.slice(open + 1, closeBracket) : refLabel;
+  return definedRefs.has(normalizeLinkLabel(effectiveLabel)) ? closeRef + 1 : null;
+}
+
+type BracketConsumption = { text: string; next: number };
+
+type ConsumeBracketArgs = {
+  text: string;
+  i: number;
+  isImage: boolean;
+  matches: Map<number, number>;
+  definedRefs: Set<string>;
+  lineEndFrom: (pos: number) => number;
+};
+
+function consumeBracket(args: ConsumeBracketArgs): BracketConsumption {
+  const { text, i, isImage, matches, definedRefs, lineEndFrom } = args;
+  const open = isImage ? i + 1 : i;
+  // A link never spans a paragraph boundary; bracketMatches
+  // already guarantees the match (if any) stays inside one.
+  const closeBracket = matches.get(open) ?? -1;
+  if (closeBracket === -1) {
+    return isTrailingFragment(text, open)
+      ? { text: "", next: open + 1 }
+      : { text: text[i] ?? "", next: i + 1 };
+  }
+  // Recurse into the label: a linked image ("[![alt](img)](page)")
+  // carries a whole image inside its link text.
+  const label = stripMarkdownLinks(text.slice(open + 1, closeBracket), definedRefs);
+  const after = closeBracket + 1;
+  if (text[after] === "(") {
+    return { text: label, next: inlineDestinationNext(text, after, lineEndFrom(after)) };
+  }
+  if (text[after] === "[") {
+    const refNext = referenceSuffixNext({ text, after, open, closeBracket, matches, definedRefs });
+    if (refNext !== null) {
+      return { text: label, next: refNext };
+    }
+    // Undefined reference suffix: fall through and treat the first
+    // bracket on its own (shortcut reference or literal text); the
+    // second bracket is then processed on its own merits.
+  }
+  // Shortcut reference: a bare bracket whose label has a definition.
+  if (definedRefs.has(normalizeLinkLabel(label))) {
+    return { text: label, next: closeBracket + 1 };
+  }
+  // Not a link after all: consume the whole matched bracket range
+  // using the label already processed above instead of rescanning
+  // the interior, which is exponential work on adversarial input
+  // with nested bare brackets.
+  return { text: `${isImage ? "!" : ""}[${label}]`, next: closeBracket + 1 };
+}
+
 function stripMarkdownLinks(text: string, definedRefs: Set<string> = new Set<string>()): string {
   const boundaries = paragraphBoundaries(text);
   const matches = bracketMatches(text, boundaries);
@@ -689,185 +891,9 @@ function stripMarkdownLinks(text: string, definedRefs: Set<string> = new Set<str
       i++;
       continue;
     }
-    const open = isImage ? i + 1 : i;
-    // A link never spans a paragraph boundary; bracketMatches
-    // already guarantees the match (if any) stays inside one.
-    const closeBracket = matches.get(open) ?? -1;
-    if (closeBracket === -1) {
-      // Truncated excerpt edge (#76): an unmatched "[" whose fragment
-      // runs to the end of the input — no closing bracket, no line
-      // break, and no further bracket after it — is a link an excerpt
-      // cut off mid-syntax ("…; Faithfulness; [Obedi"). Drop the
-      // dangling bracket (and the "!" of a truncated image) and keep
-      // the partial label as plain text, so a card never renders raw
-      // bracket syntax. Unmatched brackets anywhere else are literal
-      // text and stay: the guards keep a run of "["s untouched (each
-      // one is either followed by another "[" or preceded by one),
-      // keep any "[" whose text continues onto another line, and keep
-      // any fragment whose parentheses close without opening — a
-      // label cut mid-label can carry "(" (a parenthetical label or
-      // alt text), but only literal notation in full text (an
-      // interval like "[0, 1)") carries a ")" that no "(" in the
-      // fragment opened, so that text keeps its bracket. The run guard
-      // checks the character before the bracket itself (`open`), not
-      // before the "!" of an image: for a truncated linked image
-      // ("[![Elaine L. Ja") the outer "[" is literal text handled on
-      // its own iteration, and the image's "![" must still drop
-      // together.
-      // The cheap guards run first: only the final "[" of the input
-      // can pass them (any earlier one has a "[" after it), so the
-      // parenthesis scan below runs at most once per call — scanning
-      // every unmatched bracket's suffix would be quadratic on a run
-      // of "["s.
-      const isTrailingFragmentShape =
-        !text.includes("[", open + 1) &&
-        !text.includes("]", open + 1) &&
-        !text.includes("\n", open + 1) &&
-        text[open - 1] !== "[";
-      let hasUnmatchedCloseParen = false;
-      let hasHtmlLineBreak = false;
-      if (isTrailingFragmentShape) {
-        // Escaped parens are protected as placeholders before this
-        // scanner runs (protectEscapedPunctuation), so count the
-        // placeholders as the parens they represent — only here, in
-        // the character used for the depth check; the input stays
-        // protected for the later markup passes. Otherwise a literal
-        // "\)" in interval notation ("[0, 1\)") is invisible to the
-        // scan and its bracket is misread as a truncated fragment,
-        // while an escaped "\(" in a truncated label ("[Faith \(part")
-        // is miscounted the other way.
-        const openParenPlaceholder = String.fromCodePoint(
-          ESCAPE_PLACEHOLDER_BASE + ESCAPED_PUNCTUATION.indexOf("("),
-        );
-        const closeParenPlaceholder = String.fromCodePoint(
-          ESCAPE_PLACEHOLDER_BASE + ESCAPED_PUNCTUATION.indexOf(")"),
-        );
-        let parenDepth = 0;
-        for (let p = open + 1; p < text.length; p++) {
-          if (text[p] === "(" || text[p] === openParenPlaceholder) parenDepth++;
-          else if (text[p] === ")" || text[p] === closeParenPlaceholder) {
-            parenDepth--;
-            if (parenDepth < 0) {
-              hasUnmatchedCloseParen = true;
-              break;
-            }
-          }
-        }
-        // This scanner runs before the HTML pass below converts
-        // line-break and block tags to "\n", so an HTML break in the
-        // fragment ("[hope<br>charity") must count as a line break
-        // here too, or a mid-text literal bracket would be misread
-        // as a truncated fragment.
-        hasHtmlLineBreak =
-          /<(?:br\b[^>]*>|\/(?:p|div|li|ul|ol|h[1-6]|blockquote|tr|td|th|section|article)\s*>)/i.test(
-            text.slice(open + 1),
-          );
-      }
-      const isTrailingFragment =
-        isTrailingFragmentShape && !hasUnmatchedCloseParen && !hasHtmlLineBreak;
-      if (isTrailingFragment) {
-        i = open + 1;
-        continue;
-      }
-      out += text[i];
-      i++;
-      continue;
-    }
-    // Recurse into the label: a linked image ("[![alt](img)](page)")
-    // carries a whole image inside its link text.
-    const label = stripMarkdownLinks(text.slice(open + 1, closeBracket), definedRefs);
-    const after = closeBracket + 1;
-    if (text[after] === "(") {
-      const limit = lineEndFrom(after);
-      // Angle-bracket destination: may contain unbalanced parens/spaces.
-      let angleHandled = false;
-      {
-        let p = after + 1;
-        while (p < limit && (text[p] === " " || text[p] === "\t")) p++;
-        if (p < limit && text[p] === "<") {
-          const gt = text.indexOf(">", p + 1);
-          if (gt !== -1 && gt < limit) {
-            let q = gt + 1;
-            while (q < limit && (text[q] === " " || text[q] === "\t")) q++;
-            let malformed = false;
-            if (q < limit && (text[q] === '"' || text[q] === "'")) {
-              const quote = text[q];
-              if (quote === undefined) {
-                malformed = true;
-              } else {
-                const endQuote = text.indexOf(quote, q + 1);
-                if (endQuote === -1 || endQuote >= limit) malformed = true;
-                else {
-                  q = endQuote + 1;
-                  while (q < limit && (text[q] === " " || text[q] === "\t")) q++;
-                }
-              }
-            } else if (q < limit && text[q] === "(") {
-              const endParen = text.indexOf(")", q + 1);
-              if (endParen === -1 || endParen >= limit) malformed = true;
-              else {
-                q = endParen + 1;
-                while (q < limit && (text[q] === " " || text[q] === "\t")) q++;
-              }
-            }
-            if (!malformed && q < limit && text[q] === ")") {
-              out += label;
-              i = q + 1;
-              angleHandled = true;
-            }
-          }
-        }
-      }
-      if (angleHandled) continue;
-      const titleAwareEnd = inlineLinkEnd(text, after, limit);
-      const closeParen = titleAwareEnd === -1 ? parenDepthEnd(text, after, limit) : titleAwareEnd;
-      if (closeParen !== -1 && closeParen < limit) {
-        out += label;
-        i = closeParen + 1;
-        continue;
-      }
-      // Unbalanced or cut-off destination: drop the destination
-      // fragment up to the first ")" on this line, or to the line's
-      // end when there is none, and keep only the label.
-      const firstClose = text.indexOf(")", after);
-      out += label;
-      i = firstClose !== -1 && firstClose < limit ? firstClose + 1 : limit;
-      continue;
-    }
-    if (text[after] === "[") {
-      const closeRef = matches.get(after) ?? -1;
-      if (closeRef !== -1) {
-        // A reference-style suffix is consumed only when its label
-        // has a definition; an undefined reference is ordinary text,
-        // not a link ("Read [Faith][Hope] today." keeps "Hope").
-        // A collapsed "[]" reference uses the first label.
-        const refLabel = text.slice(after + 1, closeRef);
-        const effectiveLabel =
-          refLabel.trim() === "" ? text.slice(open + 1, closeBracket) : refLabel;
-        if (definedRefs.has(normalizeLinkLabel(effectiveLabel))) {
-          out += label;
-          i = closeRef + 1;
-          continue;
-        }
-      }
-      // Undefined reference suffix: fall through and treat the first
-      // bracket on its own (shortcut reference or literal text); the
-      // second bracket is then processed on its own merits.
-    }
-    // Shortcut reference: a bare bracket whose label has a definition.
-    if (definedRefs.has(normalizeLinkLabel(label))) {
-      out += label;
-      i = closeBracket + 1;
-      continue;
-    }
-    // Not a link after all ("[Note]: …", "the [Obedience] principle").
-    // Consume the whole matched bracket range using the label already
-    // processed above instead of advancing one character and
-    // rescanning the interior: with nested bare brackets the rescan
-    // reprocessed the same interior at every level, which is
-    // exponential work on adversarial input ("[[[[…Faith…]]]]").
-    out += `${isImage ? "!" : ""}[${label}]`;
-    i = closeBracket + 1;
+    const consumed = consumeBracket({ text, i, isImage, matches, definedRefs, lineEndFrom });
+    out += consumed.text;
+    i = consumed.next;
   }
   return out;
 }
@@ -887,6 +913,100 @@ function stripMarkdownLinks(text: string, definedRefs: Set<string> = new Set<str
  * the syntax around them. Plain text passes through unchanged apart
  * from whitespace normalization.
  */
+function collectDefinedRefs(text: string): Set<string> {
+  const definedRefs = new Set<string>();
+  const defRe =
+    /^ {0,3}\[([^\]]+)\]:[ \t]*(?:<[^>\n]*>|\S+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*$/gm;
+  let dm: RegExpExecArray | null;
+  while ((dm = defRe.exec(text)) !== null) {
+    // Footnote definitions ("[^1]: Ibid.") also match defRe when
+    // their body is a single token, but a footnote label is not a
+    // link reference: admitting "^1" would make every "[^1]"
+    // marker resolve as a shortcut reference and leave a stray
+    // "^1" in the card.
+    if (dm[1] !== undefined && !dm[1].startsWith("^")) {
+      definedRefs.add(normalizeLinkLabel(dm[1]));
+    }
+  }
+  return definedRefs;
+}
+
+function stripReferenceDefinitions(text: string): string {
+  const withoutDefinitions = text.replaceAll(
+    /^ {0,3}\[[^\]]+\]:[ \t]*(?:<[^>\n]*>|\S+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*$/gm,
+    "",
+  );
+  return withoutDefinitions.replaceAll(/^[ \t]*\[\^[^\]]+\]:.*$/gm, "");
+}
+
+function stripHtmlMarkup(text: string): string {
+  // Autolinks (<https://\u2026>, <someone@example.org>) would otherwise be
+  // eaten as HTML tags by the generic tag strip below.
+  let out = text.replaceAll(/<(https?:\/\/[^>\s]+)>/g, "$1");
+  out = out.replaceAll(/<([\w.+-]+@[\w-]+(?:\.[\w-]+)+)>/g, "$1");
+  // Line-break and block tags separate words: turn them into
+  // whitespace before stripping, or "<p>Faith</p><p>hope</p>" would
+  // come out as "Faithhope". Opening block tags separate too, not
+  // just closing ones: "<div>Faith<div>hope</div></div>" has no
+  // closing tag between the two words, so closing-only handling
+  // still joined them into "Faithhope". Opening tags become a space
+  // rather than a newline so an adjacent closing tag's newline is
+  // not doubled into a paragraph break.
+  out = out.replaceAll(/<br\b[^>]*>/gi, "\n");
+  out = out.replaceAll(
+    /<\/(?:p|div|li|ul|ol|h[1-6]|blockquote|tr|td|th|section|article)\s*>/gi,
+    "\n",
+  );
+  out = out.replaceAll(
+    /<(?:p|div|li|ul|ol|h[1-6]|blockquote|tr|td|th|section|article|table|thead|tbody|pre|figure|figcaption|dl|dt|dd|header|footer|main|nav|aside|form|fieldset|hr)\b[^>]*>/gi,
+    (_tag, offset: number, whole: string) =>
+      // No separator needed right after a newline (e.g. the one a
+      // preceding closing tag just produced): it already separates.
+      offset > 0 && whole[offset - 1] === "\n" ? "" : " ",
+  );
+  // Any remaining HTML tags go, keeping the text they wrapped.
+  out = out.replaceAll(/<\/?[a-zA-Z][^>]*>/g, "");
+  // Markdown line structure: headings and blockquotes keep their words.
+  out = out.replaceAll(/^[ \t]{0,3}#{1,6}[ \t]+/gm, "");
+  return out.replaceAll(/^[ \t]*>[ \t]?/gm, "");
+}
+
+function stripEmphasisMarkers(text: string): string {
+  // Emphasis and code markers keep the words they wrap. Delimiters
+  // must hug non-whitespace content, so literal operators in ordinary
+  // text (e.g. "2 * 3 * 4") are not mistaken for emphasis.
+  // Asterisk pairs whose closing marker runs into another digit are
+  // arithmetic, not emphasis ("2*3*4", "2**3**4"): the closing-side
+  // (?!\d) keeps those intact, while emphasis that merely follows a
+  // digit ("1*st*", "1**st**") or wraps digits ("**3**") still
+  // unwraps. The captured content may not itself contain the delimiter
+  // pair, so when the digit guard rejects a closing pair the match
+  // fails there instead of swallowing a later emphasis span
+  // ("2**3**4 and **faith**" keeps the operator, unwraps "faith").
+  let out = text.replaceAll(/(\*\*|__)(?!\s)((?:(?!\1)[\s\S])*?)(?<!\s)\1(?!\d)/g, "$2");
+  out = out.replaceAll(/~~(?!\s)([\s\S]*?)(?<!\s)~~/g, "$1");
+  out = out.replaceAll(/(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\d)(?!\*)/g, "$1");
+  out = out.replaceAll(/(?<![\w])_(?!\s)([^_\n]+?)(?<!\s)_(?![\w])/g, "$1");
+  out = out.replaceAll(/`([^`\n]+)`/g, "$1");
+  // Any backslash escape still in its raw form at this point was not
+  // present in the source (source escapes were protected before this
+  // pipeline and are restored at its end); resolve it the same way
+  // so a character is never mistaken for markup by the passes above.
+  return out.replaceAll(/\\([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])/g, "$1");
+}
+
+function decodeEntities(text: string): string {
+  return text.replaceAll(
+    /&#(\d+);|&#x([0-9a-fA-F]+);|&(?:amp|lt|gt|quot|apos|nbsp);/g,
+    (entity: string, decimal: string | undefined, hex: string | undefined) => {
+      if (decimal === undefined && hex === undefined) {
+        return HTML_ENTITIES[entity] ?? entity;
+      }
+      return decodeNumericEntity(entity, decimal, hex);
+    },
+  );
+}
+
 function toPlainText(raw: string): string {
   let text = raw.replaceAll(/\r\n?/g, "\n");
   // Protect code spans FIRST: backslash escapes are not interpreted
@@ -946,28 +1066,8 @@ function toPlainText(raw: string): string {
   // colon ("[Note]: Remember to pray…") is content, not a definition,
   // and stays. Footnote definitions ("[^1]: …") carry prose after the
   // colon by design, so they get their own rule.
-  const definedRefs = new Set<string>();
-  {
-    const defRe =
-      /^ {0,3}\[([^\]]+)\]:[ \t]*(?:<[^>\n]*>|\S+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*$/gm;
-    let dm: RegExpExecArray | null;
-    while ((dm = defRe.exec(text)) !== null) {
-      // Footnote definitions ("[^1]: Ibid.") also match defRe when
-      // their body is a single token, but a footnote label is not a
-      // link reference: admitting "^1" would make every "[^1]"
-      // marker resolve as a shortcut reference and leave a stray
-      // "^1" in the card. Footnote definitions are removed by their
-      // own rule below.
-      if (dm[1] !== undefined && !dm[1].startsWith("^")) {
-        definedRefs.add(normalizeLinkLabel(dm[1]));
-      }
-    }
-  }
-  text = text.replaceAll(
-    /^ {0,3}\[[^\]]+\]:[ \t]*(?:<[^>\n]*>|\S+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*$/gm,
-    "",
-  );
-  text = text.replaceAll(/^[ \t]*\[\^[^\]]+\]:.*$/gm, "");
+  const definedRefs = collectDefinedRefs(text);
+  text = stripReferenceDefinitions(text);
   // Markdown images and links (inline and reference style) keep only
   // their alt/link text; empty-text forms ("[](06_lecture_6.md)") drop
   // entirely. A scanner, not a regex: real engine destinations defeat
@@ -978,56 +1078,8 @@ function toPlainText(raw: string): string {
   // manual pass on fb81f6d: Hunter chapter audio links, chapter
   // images). See stripMarkdownLinks below.
   text = stripMarkdownLinks(text, definedRefs);
-  // Autolinks (<https://…>, <someone@example.org>) would otherwise be
-  // eaten as HTML tags by the generic tag strip below.
-  text = text.replaceAll(/<(https?:\/\/[^>\s]+)>/g, "$1");
-  text = text.replaceAll(/<([\w.+-]+@[\w-]+(?:\.[\w-]+)+)>/g, "$1");
-  // Line-break and block tags separate words: turn them into
-  // whitespace before stripping, or "<p>Faith</p><p>hope</p>" would
-  // come out as "Faithhope". Opening block tags separate too, not
-  // just closing ones: "<div>Faith<div>hope</div></div>" has no
-  // closing tag between the two words, so closing-only handling
-  // still joined them into "Faithhope". Opening tags become a space
-  // rather than a newline so an adjacent closing tag's newline is
-  // not doubled into a paragraph break.
-  text = text.replaceAll(/<br\b[^>]*>/gi, "\n");
-  text = text.replaceAll(
-    /<\/(?:p|div|li|ul|ol|h[1-6]|blockquote|tr|td|th|section|article)\s*>/gi,
-    "\n",
-  );
-  text = text.replaceAll(
-    /<(?:p|div|li|ul|ol|h[1-6]|blockquote|tr|td|th|section|article|table|thead|tbody|pre|figure|figcaption|dl|dt|dd|header|footer|main|nav|aside|form|fieldset|hr)\b[^>]*>/gi,
-    (_tag, offset: number, whole: string) =>
-      // No separator needed right after a newline (e.g. the one a
-      // preceding closing tag just produced): it already separates.
-      offset > 0 && whole[offset - 1] === "\n" ? "" : " ",
-  );
-  // Any remaining HTML tags go, keeping the text they wrapped.
-  text = text.replaceAll(/<\/?[a-zA-Z][^>]*>/g, "");
-  // Markdown line structure: headings and blockquotes keep their words.
-  text = text.replaceAll(/^[ \t]{0,3}#{1,6}[ \t]+/gm, "");
-  text = text.replaceAll(/^[ \t]*>[ \t]?/gm, "");
-  // Emphasis and code markers keep the words they wrap. Delimiters
-  // must hug non-whitespace content, so literal operators in ordinary
-  // text (e.g. "2 * 3 * 4") are not mistaken for emphasis.
-  // Asterisk pairs whose closing marker runs into another digit are
-  // arithmetic, not emphasis ("2*3*4", "2**3**4"): the closing-side
-  // (?!\d) keeps those intact, while emphasis that merely follows a
-  // digit ("1*st*", "1**st**") or wraps digits ("**3**") still
-  // unwraps. The captured content may not itself contain the delimiter
-  // pair, so when the digit guard rejects a closing pair the match
-  // fails there instead of swallowing a later emphasis span
-  // ("2**3**4 and **faith**" keeps the operator, unwraps "faith").
-  text = text.replaceAll(/(\*\*|__)(?!\s)((?:(?!\1)[\s\S])*?)(?<!\s)\1(?!\d)/g, "$2");
-  text = text.replaceAll(/~~(?!\s)([\s\S]*?)(?<!\s)~~/g, "$1");
-  text = text.replaceAll(/(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\d)(?!\*)/g, "$1");
-  text = text.replaceAll(/(?<![\w])_(?!\s)([^_\n]+?)(?<!\s)_(?![\w])/g, "$1");
-  text = text.replaceAll(/`([^`\n]+)`/g, "$1");
-  // Any backslash escape still in its raw form at this point was not
-  // present in the source (source escapes were protected above and
-  // are restored at the end); resolve it the same way so a character
-  // is never mistaken for markup by the passes above.
-  text = text.replaceAll(/\\([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])/g, "$1");
+  text = stripHtmlMarkup(text);
+  text = stripEmphasisMarkers(text);
   // Decode entities only after Markdown cleanup: decoded characters
   // are literal text (an encoded "#" is not a heading marker and an
   // encoded "*" is not emphasis), while an escaped "&lt;sup&gt;" still
@@ -1041,15 +1093,7 @@ function toPlainText(raw: string): string {
   // One combined pass: decoding numeric and named references in two
   // passes would reinterpret characters the first pass produced
   // ("&#38;lt;" must stay the literal text "&lt;", not become "<").
-  text = text.replaceAll(
-    /&#(\d+);|&#x([0-9a-fA-F]+);|&(?:amp|lt|gt|quot|apos|nbsp);/g,
-    (entity: string, decimal: string | undefined, hex: string | undefined) => {
-      if (decimal === undefined && hex === undefined) {
-        return HTML_ENTITIES[entity] ?? entity;
-      }
-      return decodeNumericEntity(entity, decimal, hex);
-    },
-  );
+  text = decodeEntities(text);
   // Normalize whitespace: no trailing spaces, no run of blank lines.
   text = text.replaceAll(/[ \t]+/g, " ");
   text = text.replaceAll(/ +\n/g, "\n");
@@ -1562,23 +1606,38 @@ export class GospelEngineDataSource implements ScriptureDataSource {
     // so those keep the semantic fallback on a miss.
     const reference = parseReference(query);
     if (reference !== null) {
-      const chapterMatch = / (\d+)(?::|$)/.exec(reference);
-      const chapter = chapterMatch ? Number(chapterMatch[1]) : null;
-      const isDefinitiveReference =
-        reference.includes(":") ||
-        (chapter !== null && chapter < 1000 && KNOWN_BOOK_NAMES.has(referenceBookName(reference)));
-      try {
-        const verses = await this.lookupReference(reference);
-        if (verses.length > 0 || isDefinitiveReference) {
-          return verses;
-        }
-      } catch (error) {
-        if (isDefinitiveReference && error instanceof ScriptureApiError && error.status === 400) {
-          return [];
-        }
-        // Fall through to semantic search.
+      const verses = await this.tryReferenceSearch(reference);
+      if (verses !== null) {
+        return verses;
       }
     }
+    return this.semanticSearch(query);
+  }
+
+  // Returns the reference lookup's verses when they settle the
+  // search, or null when the caller should fall through to
+  // semantic search.
+  private async tryReferenceSearch(reference: string): Promise<Verse[] | null> {
+    const chapterMatch = / (\d+)(?::|$)/.exec(reference);
+    const chapter = chapterMatch ? Number(chapterMatch[1]) : null;
+    const isDefinitiveReference =
+      reference.includes(":") ||
+      (chapter !== null && chapter < 1000 && KNOWN_BOOK_NAMES.has(referenceBookName(reference)));
+    try {
+      const verses = await this.lookupReference(reference);
+      if (verses.length > 0 || isDefinitiveReference) {
+        return verses;
+      }
+    } catch (error) {
+      if (isDefinitiveReference && error instanceof ScriptureApiError && error.status === 400) {
+        return [];
+      }
+      // Fall through to semantic search.
+    }
+    return null;
+  }
+
+  private async semanticSearch(query: string): Promise<Verse[]> {
     const url = `${this.baseUrl}/api/search?q=${encodeURIComponent(query)}`;
     let res: Response;
     try {
