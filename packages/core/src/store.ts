@@ -31,7 +31,10 @@ function emitChange(box: StoreBox): void {
 // chain for later saves.
 function enqueueSave(box: StoreBox, save: () => Promise<void>): Promise<void> {
   const run = box.saveChain.then(save);
-  box.saveChain = run.catch(() => {});
+  box.saveChain = run.catch(() => {
+    // A failed save rejects its own caller (via `run`) but must not
+    // poison the chain — later saves still run at their turn.
+  });
   return run;
 }
 
