@@ -1,3 +1,4 @@
+import type { FC } from "react";
 import { MemorizeSettingsPage } from "@spudly/ui";
 
 /**
@@ -7,6 +8,10 @@ import { MemorizeSettingsPage } from "@spudly/ui";
  * and there is no user key on any platform, so the host has no
  * state or store wiring left to pass.
  */
-export default function SettingsTab() {
+type Props = Record<string, never>;
+
+const SettingsTab: FC<Props> = () => {
   return <MemorizeSettingsPage />;
-}
+};
+
+export default SettingsTab;

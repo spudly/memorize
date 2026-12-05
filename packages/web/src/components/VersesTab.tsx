@@ -1,3 +1,4 @@
+import type { FC } from "react";
 import { MyVersesPage, type MyVersesPageItem } from "@spudly/ui";
 import type { MemorizeStore } from "@memorize/core";
 import { useLingui } from "@lingui/react";
@@ -17,7 +18,7 @@ type Props = {
  * date format; no scheduled review means the key is absent, so no
  * line renders (the page's contract).
  */
-export default function VersesTab({ store }: Props) {
+const VersesTab: FC<Props> = ({ store }) => {
   const { i18n } = useLingui();
   const { verses } = store.getState().data;
 
@@ -39,4 +40,6 @@ export default function VersesTab({ store }: Props) {
   }));
 
   return <MyVersesPage verses={items} onRemoveVerse={(id) => void store.actions.removeVerse(id)} />;
-}
+};
+
+export default VersesTab;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FC } from "react";
 import { MemorizeReviewPage, type MemorizeReviewPageVerse } from "@spudly/ui";
 import { dueVerses, type MemorizeStore } from "@memorize/core";
 
@@ -12,7 +12,7 @@ type Props = {
  * MemorizeReviewPage renders the heading, rows, and nothing-due
  * empty state from the view-models.
  */
-export default function ReviewTab({ store }: Props) {
+const ReviewTab: FC<Props> = ({ store }) => {
   const [now] = useState(() => new Date());
   const verses: MemorizeReviewPageVerse[] = dueVerses(store.getState().data.verses, now).map(
     (item) => ({
@@ -33,4 +33,6 @@ export default function ReviewTab({ store }: Props) {
       }}
     />
   );
-}
+};
+
+export default ReviewTab;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FC } from "react";
 import { VerseSearchPage } from "@spudly/ui";
 import { useLingui } from "@lingui/react";
 import {
@@ -40,7 +40,7 @@ type Props = {
  * own item — a different chunk of a saved document still shows
  * Add.
  */
-export default function SearchTab({ store, dataSource, usingDemo }: Props) {
+const SearchTab: FC<Props> = ({ store, dataSource, usingDemo }) => {
   const { i18n } = useLingui();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Verse[]>([]);
@@ -100,4 +100,6 @@ export default function SearchTab({ store, dataSource, usingDemo }: Props) {
       onAddVerse={handleAddVerse}
     />
   );
-}
+};
+
+export default SearchTab;

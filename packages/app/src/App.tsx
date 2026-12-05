@@ -1,5 +1,5 @@
 import "./locales/polyfills";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FC } from "react";
 import { Linking, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -24,7 +24,9 @@ import { isTab, type Tab } from "./tabs";
 const styles = StyleSheet.create({ safeArea: { flex: 1 } });
 
 
-export default function App() {
+type Props = Record<string, never>;
+
+const App: FC<Props> = () => {
   // @spudly/ui names Raleway as the UI font for every theme
   // (design-system #65); it is not a stock font, so the app bundles
   // the variable font and registers it under the exact name
@@ -151,4 +153,6 @@ export default function App() {
       </TamaguiProvider>
     </I18nProvider>
   );
-}
+};
+
+export default App;
