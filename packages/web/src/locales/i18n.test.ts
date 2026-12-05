@@ -20,7 +20,7 @@ function loadCompiledMessages(locale: string) {
   const source = readFileSync(join(here, `${locale}.ts`), "utf8");
   const match = /JSON\.parse\(("(?:[^"\\]|\\.)*")\)/.exec(source);
   assert.ok(match, `${locale}: compiled catalog carries a JSON messages payload`);
-  const payload = JSON.parse(match[1] as string) as string;
+  const payload = JSON.parse(match[1]!) as string;
   return JSON.parse(payload) as Record<string, string>;
 }
 

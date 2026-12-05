@@ -41,7 +41,7 @@ export function createMemorizeStore(storage: KeyValueStorage): MemorizeStore {
   let saveChain: Promise<void> = Promise.resolve();
   const enqueueSave = (save: () => Promise<void>): Promise<void> => {
     const run = saveChain.then(save);
-    saveChain = run.catch(() => {});
+    saveChain = run.catch(() => undefined);
     return run;
   };
 
