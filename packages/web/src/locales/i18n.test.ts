@@ -1,36 +1,21 @@
 /**
- * i18n foundation tests for @memorize/web (#110): the web package
- * has no TS test runner, so these run in node --test against the
- * committed compiled catalogs (the exact artifacts i18n.ts loads)
- * plus source scans pinning the root wiring — the same approach as
- * the package's other contract tests.
+ * i18n foundation tests for @memorize/web (#110): these run in
+ * node --test against the i18n module itself — its compiled
+ * catalogs loaded through createI18n/loadCatalog (the exact
+ * artifacts and code paths the app activates), its locale
+ * precedence, and the Vite config object the build consumes.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
 
-import { setupI18n } from "@lingui/core";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const webRoot = join(here, "..", "..");
-
-function loadCompiledMessages(locale: string) {
-  const source = readFileSync(join(here, `${locale}.ts`), "utf8");
-  const match = /JSON\.parse\(("(?:[^"\\]|\\.)*")\)/.exec(source);
-  assert.ok(match, `${locale}: compiled catalog carries a JSON messages payload`);
-  const payloadJson = match[1];
-  assert.ok(payloadJson, `${locale}: compiled catalog carries a JSON messages payload`);
-  const payload = JSON.parse(payloadJson) as string;
-  return JSON.parse(payload) as Record<string, string>;
-}
-
-function instanceFor(locale: string) {
-  const instance = setupI18n();
-  instance.loadAndActivate({ locale, messages: loadCompiledMessages(locale) });
-  return instance;
-}
+import {
+  activateForClient,
+  createI18n,
+  i18n,
+  loadCatalog,
+  LOCALE_STORAGE_KEY,
+  resolveLocale,
+} from "./i18n";
 
 const RETRY = {
   id: "drill.retryFeedback",
@@ -39,7 +24,7 @@ const RETRY = {
 };
 
 void test("the en-US compiled catalog renders the migrated strings", () => {
-  const instance = instanceFor("en-US");
+  const instance = createI18n("en-US");
   assert.equal(instance._({ id: "app.title", message: "Memorize" }), "Memorize");
   assert.equal(instance._({ id: "tab.myVerses", message: "My verses" }), "My verses");
   assert.equal(
@@ -53,7 +38,7 @@ void test("the en-US compiled catalog renders the migrated strings", () => {
 });
 
 void test("the ICU plural message renders singular and plural in en-US", () => {
-  const instance = instanceFor("en-US");
+  const instance = createI18n("en-US");
   assert.equal(
     instance._({ ...RETRY, values: { peeks: 1, blanks: 1 } }),
     "Not quite — you peeked 1 time on 1 blank. Try the round again.",
@@ -64,8 +49,8 @@ void test("the ICU plural message renders singular and plural in en-US", () => {
   );
 });
 
-void test("the en-XA pseudo-locale renders the same plurals, pseudo-localized", () => {
-  const instance = instanceFor("en-XA");
+void test("the en-XA pseudo-locale renders the same plurals, pseudo-localized", async () => {
+  const instance = createI18n("en-XA", await loadCatalog("en-XA"));
   const one = instance._({ ...RETRY, values: { peeks: 1, blanks: 2 } });
   const many = instance._({ ...RETRY, values: { peeks: 4, blanks: 2 } });
   assert.match(one, /ţĩḿē/);
@@ -74,22 +59,65 @@ void test("the en-XA pseudo-locale renders the same plurals, pseudo-localized", 
   assert.match(instance._({ id: "tab.search", message: "Search" }), /Śēàŕćĥ/);
 });
 
-void test("the root wiring activates a locale before first render", () => {
-  const main = readFileSync(join(webRoot, "src/main.tsx"), "utf8");
-  assert.match(main, /activateForClient/);
-  assert.match(main, /from ".\/locales\/i18n"/);
-  const app = readFileSync(join(webRoot, "src/App.tsx"), "utf8");
-  assert.match(app, /<I18nProvider i18n=\{i18n\}>/);
-  const viteConfig = readFileSync(join(webRoot, "vite.config.ts"), "utf8");
-  assert.match(viteConfig, /lingui\(\)/);
-  assert.match(viteConfig, /linguiTransformerBabelPreset\(\)/);
-  assert.match(viteConfig, /@rolldown\/plugin-babel/);
+void test("the i18n module keeps the decided precedence: stored, then candidates, then en-US", () => {
+  assert.equal(resolveLocale({ stored: "en-XA", candidates: ["en-US"] }), "en-XA");
+  assert.equal(resolveLocale({ stored: null, candidates: ["fr-FR", "en-GB"] }), "en-US");
+  assert.equal(resolveLocale({ stored: null, candidates: ["en-XA", "en-US"] }), "en-XA");
+  assert.equal(resolveLocale({ stored: "de-DE", candidates: ["fr-FR"] }), "en-US");
+  assert.equal(resolveLocale({}), "en-US");
 });
 
-void test("the i18n module keeps the decided precedence and no browser-only singleton", () => {
-  const i18nSource = readFileSync(join(here, "i18n.ts"), "utf8");
-  assert.match(i18nSource, /export function resolveLocale/);
-  assert.match(i18nSource, /stored/);
-  assert.match(i18nSource, /export function createI18n/);
-  assert.match(i18nSource, /export async function loadCatalog/);
+void test("createI18n activates an explicit locale and loadCatalog caches catalogs", async () => {
+  const catalog = await loadCatalog("en-XA");
+  assert.equal(await loadCatalog("en-XA"), catalog, "a loaded catalog is served from cache");
+  const instance = createI18n("en-XA", catalog);
+  assert.equal(instance.locale, "en-XA");
+  assert.equal(
+    createI18n("en-XA").locale,
+    "en-XA",
+    "once loaded, the catalog is available to createI18n without being passed in",
+  );
+});
+
+void test("activateForClient resolves the stored choice before the device candidates", async () => {
+  const originalWindow = globalThis.window;
+  const originalNavigator = globalThis.navigator;
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: {
+      localStorage: {
+        getItem: (key: string) => (key === LOCALE_STORAGE_KEY ? "en-XA" : null),
+      },
+    },
+  });
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: { languages: ["en-US"] },
+  });
+  try {
+    assert.equal(await activateForClient(), "en-XA", "the stored choice wins over the device locales");
+    assert.equal(i18n.locale, "en-XA", "the resolved locale is activated on the singleton");
+  } finally {
+    Object.defineProperty(globalThis, "window", { configurable: true, value: originalWindow });
+    Object.defineProperty(globalThis, "navigator", { configurable: true, value: originalNavigator });
+  }
+});
+
+void test("the Vite config wires the Lingui plugin and the Babel macro transform", async () => {
+  const viteModule = await import("../../vite.config");
+  const viteConfig = viteModule.default as unknown as (
+    env: { mode: string; command: string },
+  ) => Promise<{ plugins?: unknown[] }>;
+  const config = await viteConfig({ mode: "production", command: "build" });
+  const names = (config.plugins ?? [])
+    .flat(Number.POSITIVE_INFINITY)
+    .map((plugin) => (plugin as { name?: string } | null)?.name ?? "");
+  assert.ok(
+    names.some((name) => name.startsWith("vite-plugin-lingui")),
+    "the lingui() Vite plugin is registered",
+  );
+  assert.ok(
+    names.some((name) => name.includes("babel")),
+    "the @rolldown/plugin-babel plugin carrying the Lingui macro preset is registered",
+  );
 });

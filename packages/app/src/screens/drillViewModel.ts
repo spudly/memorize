@@ -2,6 +2,11 @@ import type { MemorizationSessionPageWord } from "@spudly/ui";
 
 import { i18n } from "../locales/i18n";
 
+// The drill persistence flows (#91) are shared with the web host
+// and live in @memorize/core (drillFlow); they are re-exported
+// here so this module stays the screen's single view-model import.
+export { finishDrill, persistDrillProgress } from "@memorize/core";
+
 /**
  * View-model mapping for the memorization session (#49): the pure
  * half of DrillScreen's contract with the design system's
@@ -27,33 +32,6 @@ export function toSessionWords(
   return words.map((text, i) =>
     blanks.has(i) ? { text, blank: { revealed: revealed.has(i) } } : { text },
   );
-}
-
-/**
- * The final round's completion flow (#91): the completion save is
- * awaited, and only a successful save navigates back — a failed
- * save surfaces `onSaveError` and stays on the drill so Finish can
- * be retried. A save that lands after the user has already left
- * this drill (tab switch unmounts the screen) must NOT navigate:
- * `onBack` clears whatever drill is open by then, which could be a
- * different verse's session, so navigation happens only while
- * `isActive()` still holds at resolution time.
- */
-export async function finishDrill(args: {
-  complete(): Promise<void>;
-  isActive(): boolean;
-  onBack(): void;
-  onSaveError(): void;
-}): Promise<void> {
-  try {
-    await args.complete();
-  } catch {
-    args.onSaveError();
-    return;
-  }
-  if (args.isActive()) {
-    args.onBack();
-  }
 }
 
 /** Whether the current round is the session's last — the page's

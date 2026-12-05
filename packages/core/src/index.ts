@@ -37,6 +37,17 @@ export {
 
 export { BLANK_FRACTIONS, blankedIndices, gradeRound, tokenize } from "./drill";
 
+export { finishDrill, persistDrillProgress } from "./drillFlow";
+
+export type { SearchOutcome, SearchResultItem } from "./searchFlow";
+export {
+  errorMessageFor,
+  findVerseById,
+  runSearchFlow,
+  saveVerseHandled,
+  toSearchResultItems,
+} from "./searchFlow";
+
 export type { KeyValueStorage } from "./storage";
 export { DATA_KEY, LEGACY_SECRETS_KEY, LocalStore } from "./storage";
 

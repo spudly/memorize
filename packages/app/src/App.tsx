@@ -13,6 +13,7 @@ import { getLocales } from "expo-localization";
 import Alegreya from "../assets/fonts/Alegreya.ttf";
 import Raleway from "../assets/fonts/Raleway.ttf";
 
+import { routeDrillUrl } from "./drillLink";
 import { appStorage, dataSourceFor } from "./lib";
 import { appTamaguiConfig } from "./tamaguiConfig";
 import { activateForDevice, i18n, LOCALE_STORAGE_KEY } from "./locales/i18n";
@@ -22,25 +23,6 @@ import { isTab, type Tab } from "./tabs";
 
 const styles = StyleSheet.create({ safeArea: { flex: 1 } });
 
-
-/**
- * The canonical drill destination on native (DS #425):
- * `memorize://drill/<id>`. MyVersesPage rows link here (the DS
- * Button href form opens the href through the platform link
- * path); the host handles the deep link and opens the drill
- * screen for that verse. Returns null for every other URL.
- */
-function drillIdFromUrl(url: string): string | null {
-  const match = /^memorize:\/\/drill\/([^/?#]+)\/?$/.exec(url);
-  if (!match?.[1]) {
-    return null;
-  }
-  try {
-    return decodeURIComponent(match[1]);
-  } catch {
-    return match[1];
-  }
-}
 
 export default function App() {
   // @spudly/ui names Raleway as the UI font for every theme
@@ -96,18 +78,12 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     void Linking.getInitialURL().then((url) => {
-      if (!cancelled && url) {
-        const id = drillIdFromUrl(url);
-        if (id) {
-          setDrillingId(id);
-        }
+      if (!cancelled) {
+        routeDrillUrl(url, setDrillingId);
       }
     });
     const subscription = Linking.addEventListener("url", (event) => {
-      const id = drillIdFromUrl(event.url);
-      if (id) {
-        setDrillingId(id);
-      }
+      routeDrillUrl(event.url, setDrillingId);
     });
     return () => {
       cancelled = true;

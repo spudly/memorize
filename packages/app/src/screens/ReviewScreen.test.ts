@@ -1,62 +1,76 @@
 /**
- * Contract test for the Review screen's @spudly/ui rewire
- * (spudly/design-system#49). ReviewScreen is now a thin host: it
- * keeps the spaced-repetition business logic (the due computation
- * and the outcome recording) and drives the DS MemorizeReviewPage
- * entirely through props. These source scans pin that mapping —
- * the same rationale as the design-system repo's page contract
- * tests: the invariant is a per-literal property of the source,
- * and this package has no JS renderer for its screens. Comments
- * are stripped before scanning so prose cannot satisfy — or
- * accidentally trip — the patterns.
+ * Behavioral tests for the Review screen's @spudly/ui rewire
+ * (spudly/design-system#49). ReviewScreen is a thin host: it keeps
+ * the spaced-repetition business logic (the due computation and
+ * the outcome recording) in reviewPageModel and drives the DS
+ * MemorizeReviewPage entirely through the props that model
+ * composes, so the mapping is exercised here against a store
+ * double — the same transitions the screen performs, without a
+ * JS renderer for the screen itself.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const strip = (source: string) =>
-  source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
-const screenCode = strip(readFileSync(join(here, "ReviewScreen.tsx"), "utf8"));
-const appCode = strip(readFileSync(join(here, "..", "App.tsx"), "utf8"));
+import type { MemorizeStore, ReviewOutcome } from "@memorize/core";
+import type { MemorizedVerse } from "@memorize/types";
 
-void test("the screen renders the DS MemorizeReviewPage from the package root", () => {
-  assert.match(screenCode, /import \{ MemorizeReviewPage/);
-  assert.match(screenCode, /from "@spudly\/ui"/);
-  assert.doesNotMatch(screenCode, /@spudly\/ui\/pages/, "5.0.0 has no subpath exports");
-  assert.match(screenCode, /<MemorizeReviewPage/);
-});
+import { reviewPageProps, toReviewPageVerses } from "./reviewPageModel";
+
+const NOW = new Date("2026-11-09T12:00:00.000Z");
+
+function entry(id: string, nextReviewAt?: string): MemorizedVerse {
+  return {
+    verse: { id, reference: `Ref ${id}`, text: `Text of ${id}` },
+    status: "learning",
+    addedAt: "2026-11-01T00:00:00.000Z",
+    drillRound: 0,
+    drillPeeks: 0,
+    reviewsCompleted: 0,
+    ...(nextReviewAt ? { nextReviewAt } : {}),
+  };
+}
+
+function storeDouble(entries: MemorizedVerse[]) {
+  const recorded: [string, ReviewOutcome][] = [];
+  const store = {
+    getState: () => ({ data: { verses: entries, settings: {}, updatedAt: "" } }),
+    actions: {
+      recordReview: (verseId: string, outcome: ReviewOutcome) => {
+        recorded.push([verseId, outcome]);
+        return Promise.resolve();
+      },
+    },
+  } as unknown as MemorizeStore;
+  return { store, recorded };
+}
 
 void test("the due list is computed app-side and crosses as { id, reference, text }", () => {
-  assert.match(screenCode, /const \[now\] = useState\(\(\) => new Date\(\)\)/);
-  assert.match(screenCode, /dueVerses\(store\.getState\(\)\.data\.verses, now\)/);
-  assert.match(screenCode, /id: item\.verse\.id/);
-  assert.match(screenCode, /reference: item\.verse\.reference/);
-  assert.match(screenCode, /text: item\.verse\.text/);
+  const { store } = storeDouble([
+    entry("future", "2026-11-10T00:00:00.000Z"),
+    entry("due-now", "2026-11-09T12:00:00.000Z"),
+    entry("unscheduled"),
+    entry("overdue", "2026-11-08T00:00:00.000Z"),
+  ]);
+  assert.deepEqual(toReviewPageVerses(store, NOW), [
+    { id: "overdue", reference: "Ref overdue", text: "Text of overdue" },
+    { id: "due-now", reference: "Ref due-now", text: "Text of due-now" },
+  ]);
 });
 
 void test("the two page callbacks record the app's two review outcomes by verse id", () => {
-  assert.match(screenCode, /onRememberedPress/);
-  assert.match(screenCode, /recordReview\(verseId, "remembered"\)/);
-  assert.match(screenCode, /onForgotPress/);
-  assert.match(screenCode, /recordReview\(verseId, "forgot"\)/);
+  const { store, recorded } = storeDouble([]);
+  const props = reviewPageProps(store, NOW);
+  props.onRememberedPress("alma-32-21");
+  props.onForgotPress("mosiah-4-9");
+  assert.deepEqual(recorded, [
+    ["alma-32-21", "remembered"],
+    ["mosiah-4-9", "forgot"],
+  ]);
 });
 
-void test("the screen renders no list, cards, or empty state of its own anymore", () => {
-  assert.doesNotMatch(screenCode, /FlatList|<Card|EmptyState/);
-});
-
-void test("App registers the bundled Raleway variable font under the DS family name", () => {
-  // The registration shape pinned here is the one that landed on main
-  // via the session rewire (spudly/memorize#34): the ttf import is
-  // bound to the name Raleway and handed to useFonts under that exact
-  // family name, and first render gates on the load. #127 extends the
-  // same call with Alegreya, the Quiet Dawn verse font (design-system
-  // #66) the DS theme contract also expects the app to bundle; the
-  // Alegreya assertions live in src/App.test.ts.
-  assert.match(appCode, /useFonts\(\{ Raleway, Alegreya \}\)/);
-  assert.match(appCode, /assets\/fonts\/Raleway\.ttf/);
-  assert.match(appCode, /!ready \|\| !fontsLoaded/);
+void test("the screen hands the page exactly its verses and callbacks — no view of its own", () => {
+  const { store } = storeDouble([entry("due", "2026-11-09T00:00:00.000Z")]);
+  const props = reviewPageProps(store, NOW);
+  assert.deepEqual(Object.keys(props).sort(), ["onForgotPress", "onRememberedPress", "verses"]);
+  assert.equal(props.verses.length, 1);
 });

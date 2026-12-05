@@ -4,7 +4,9 @@ import { useLingui } from "@lingui/react";
 import {
   BLANK_FRACTIONS,
   blankedIndices,
+  finishDrill,
   gradeRound,
+  persistDrillProgress,
   tokenize,
   type MemorizeStore,
 } from "@memorize/core";
@@ -64,16 +66,17 @@ export default function DrillView({ store, verseId, onBack }: Props) {
     setRevealed(nextRevealed);
     const nextPeeks = peeks + 1;
     setPeeks(nextPeeks);
-    try {
-      await store.actions.setDrillProgress(verseId, round, nextPeeks);
-    } catch {
-      setMessage(
-        i18n._({
-          id: "drill.progressSaveFailed",
-          message: "Couldn't save your progress — it isn't saved yet if you leave now.",
-        }),
-      );
-    }
+    await persistDrillProgress(
+      () => store.actions.setDrillProgress(verseId, round, nextPeeks),
+      () => {
+        setMessage(
+          i18n._({
+            id: "drill.progressSaveFailed",
+            message: "Couldn't save your progress — it isn't saved yet if you leave now.",
+          }),
+        );
+      },
+    );
   };
 
   const nextRound = async (): Promise<void> => {
@@ -89,20 +92,19 @@ export default function DrillView({ store, verseId, onBack }: Props) {
       return;
     }
     if (round + 1 >= BLANK_FRACTIONS.length) {
-      try {
-        await store.actions.completeDrill(verseId);
-      } catch {
-        setMessage(
-          i18n._({
-            id: "drill.finishSaveFailed",
-            message: "Couldn't save finishing the drill. Try again before leaving.",
-          }),
-        );
-        return;
-      }
-      if (activeRef.current) {
-        onBack();
-      }
+      await finishDrill({
+        complete: () => store.actions.completeDrill(verseId),
+        isActive: () => activeRef.current,
+        onBack,
+        onSaveError: () => {
+          setMessage(
+            i18n._({
+              id: "drill.finishSaveFailed",
+              message: "Couldn't save finishing the drill. Try again before leaving.",
+            }),
+          );
+        },
+      });
       return;
     }
     const next = round + 1;
@@ -110,16 +112,17 @@ export default function DrillView({ store, verseId, onBack }: Props) {
     setPeeks(0);
     setRevealed(new Set());
     setMessage(null);
-    try {
-      await store.actions.setDrillProgress(verseId, next, 0);
-    } catch {
-      setMessage(
-        i18n._({
-          id: "drill.progressSaveFailed",
-          message: "Couldn't save your progress — it isn't saved yet if you leave now.",
-        }),
-      );
-    }
+    await persistDrillProgress(
+      () => store.actions.setDrillProgress(verseId, next, 0),
+      () => {
+        setMessage(
+          i18n._({
+            id: "drill.progressSaveFailed",
+            message: "Couldn't save your progress — it isn't saved yet if you leave now.",
+          }),
+        );
+      },
+    );
   };
 
   const sessionWords: MemorizationSessionPageWord[] = words.map((text, i) =>
