@@ -18,11 +18,11 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const strip = (source) =>
+const strip = (source: string) =>
   source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/(^|[^:])\/\/.*$/gm, "$1");
 const drillCode = strip(readFileSync(join(webRoot, "src/components/DrillView.tsx"), "utf8"));
 
-test("drill progress saves are awaited inside try/catch", () => {
+void test("drill progress saves are awaited inside try/catch", () => {
   const awaitedSaves = drillCode.match(/try \{\s*await store\.actions\.setDrillProgress/g) ?? [];
   assert.equal(awaitedSaves.length, 2);
   assert.match(
@@ -31,12 +31,12 @@ test("drill progress saves are awaited inside try/catch", () => {
   );
 });
 
-test("completion save is awaited and failure keeps the user on the drill", () => {
+void test("completion save is awaited and failure keeps the user on the drill", () => {
   assert.match(drillCode, /try \{\s*await store\.actions\.completeDrill\(verseId\);/);
   assert.match(drillCode, /catch \{\s*setMessage\(\s*i18n\._\(\{\s*id: "drill\.finishSaveFailed"/);
 });
 
-test("completion navigates back only while the view is still mounted", () => {
+void test("completion navigates back only while the view is still mounted", () => {
   assert.match(drillCode, /const activeRef = useRef\(true\)/);
   assert.match(drillCode, /return \(\) => \{\s*activeRef\.current = false;/);
   assert.match(drillCode, /if \(activeRef\.current\) \{\s*onBack\(\);/);

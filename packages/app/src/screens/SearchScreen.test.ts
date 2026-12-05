@@ -30,24 +30,24 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const screenPath = join(here, "SearchScreen.tsx");
 
-function stripComments(source) {
+function stripComments(source: string) {
   return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/^\s*\/\/.*$/gm, "");
 }
 
 const code = stripComments(readFileSync(screenPath, "utf8"));
 
-test("the screen renders VerseSearchPage from the package root", () => {
+void test("the screen renders VerseSearchPage from the package root", () => {
   assert.match(code, /import\s*\{[^}]*VerseSearchPage[^}]*\}\s*from\s*"@spudly\/ui"/);
   assert.doesNotMatch(code, /@spudly\/ui\/pages/, "5.0.0 has no subpath exports");
   assert.match(code, /<VerseSearchPage/);
 });
 
-test("the old hand-composed view does not survive in the screen", () => {
+void test("the old hand-composed view does not survive in the screen", () => {
   assert.doesNotMatch(code, /FlatList/, "the results list is the page's, not the screen's");
   assert.doesNotMatch(code, /Search verses/, "the heading is the page's, not the screen's");
 });
 
-test("search state and execution stay app-side", () => {
+void test("search state and execution stay app-side", () => {
   assert.match(code, /useState\(""\)/);
   assert.match(code, /useState<Verse\[\]>\(\[\]\)/);
   assert.match(code, /useState<string \| null>\(null\)/);
@@ -59,7 +59,7 @@ test("search state and execution stay app-side", () => {
   );
 });
 
-test("results map to the page's view-model fields", () => {
+void test("results map to the page's view-model fields", () => {
   assert.match(code, /VerseSearchPageItem/);
   assert.match(code, /id: verse\.id/);
   assert.match(code, /reference: verse\.reference/);
@@ -67,12 +67,12 @@ test("results map to the page's view-model fields", () => {
   assert.match(code, /added: libraryVerses\.some/);
 });
 
-test("an add by id resolves back to the full Verse for the store", () => {
+void test("an add by id resolves back to the full Verse for the store", () => {
   assert.match(code, /results\.find\(\(v\) => v\.id === verseId\)/);
   assert.match(code, /store\.actions\.addVerse\(verse\)/);
 });
 
-test("a failed search clears results and is not a completed search", () => {
+void test("a failed search clears results and is not a completed search", () => {
   const runSearch = code.slice(code.indexOf("const runSearch"), code.indexOf("const items"));
   const catchBlock = runSearch.slice(runSearch.indexOf("} catch (error_) {"));
   assert.match(catchBlock, /setResults\(\[\]\)/);
@@ -86,7 +86,7 @@ test("a failed search clears results and is not a completed search", () => {
   assert.ok(resultsIndex < searchedIndex, "successful results are set before the searched flag");
 });
 
-test("fire-and-forget saves handle addVerse rejections on the error channel", () => {
+void test("fire-and-forget saves handle addVerse rejections on the error channel", () => {
   assert.match(code, /store\.actions\.addVerse\(verse\)\.catch\(/);
   assert.match(
     code,
@@ -97,7 +97,7 @@ test("fire-and-forget saves handle addVerse rejections on the error channel", ()
   assert.doesNotMatch(code, /void store\.actions\.addVerse/);
 });
 
-test("every page prop is wired to app state and callbacks", () => {
+void test("every page prop is wired to app state and callbacks", () => {
   for (const wiring of [
     /query=\{query\}/,
     /onQueryChange=\{setQuery\}/,

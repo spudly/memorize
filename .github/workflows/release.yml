@@ -3,10 +3,10 @@ name: Release
 # Pending-release flow (issue #48). Every push to main runs the
 # changesets job: with changesets pending, changesets/action maintains
 # the Pending Release PR — its version step also stamps expo.version
-# into packages/app/app.json (scripts/changesetVersion.mjs), so the
+# into packages/app/app.json (scripts/changesetVersion.ts), so the
 # stamp reaches main through the PR. Without pending changesets (the
 # Pending Release PR just merged), its publish step
-# (scripts/changesetRelease.mjs) tags the release and pushes the exact
+# (scripts/changesetRelease.ts) tags the release and pushes the exact
 # tagged commit to the `production` branch; it never pushes to main
 # (the ruleset rejects direct pushes — GH013, issue #65). Vercel's
 # Production Branch for this project is `production`, so that push —
@@ -55,8 +55,8 @@ jobs:
         uses: changesets/action@v2
         with:
           github-token: ${{ secrets.CHANGESETS_TOKEN || secrets.GITHUB_TOKEN }}
-          version-script: node scripts/changesetVersion.mjs
-          publish-script: node scripts/changesetRelease.mjs
+          version-script: npx tsx scripts/changesetVersion.ts
+          publish-script: npx tsx scripts/changesetRelease.ts
           commit-message: "chore(release): pending release"
           pr-title: "chore(release): pending release"
           create-github-releases: false

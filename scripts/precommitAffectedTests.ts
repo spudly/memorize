@@ -18,7 +18,7 @@ import {
   run,
   stagedTypeScriptFiles,
   touchedPackageDirs,
-} from "./precommitShared.mjs";
+} from "./precommitShared.ts";
 
 function main() {
   const staged = stagedTypeScriptFiles();

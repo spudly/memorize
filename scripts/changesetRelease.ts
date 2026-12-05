@@ -4,7 +4,7 @@
 // changesets — i.e. right after a Pending Release PR merges. Duties:
 //   1. Verify packages/app/app.json already reports the group version.
 //      The stamp is part of the Pending Release PR itself (the workflow's
-//      version step runs scripts/syncExpoVersion.mjs), because this step
+//      version step runs scripts/syncExpoVersion.ts), because this step
 //      must never push to main: the repository ruleset rejects direct
 //      pushes to main (GH013, issue #65 — the v1.1.0 publish failed on
 //      exactly that push, so nothing shipped).
@@ -19,26 +19,30 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-function run(cmd, args) {
+function run(cmd: string, args: string[]) {
   execFileSync(cmd, args, { stdio: "inherit" });
 }
 
-function capture(cmd, args) {
+function capture(cmd: string, args: string[]) {
   return execFileSync(cmd, args, { encoding: "utf8" }).trim();
 }
 
-const version = JSON.parse(readFileSync("packages/app/package.json", "utf8")).version;
+const version = (
+  JSON.parse(readFileSync("packages/app/package.json", "utf8")) as { version: string }
+).version;
 const tag = `v${version}`;
 
 // 1. The shipped app must report the group version. If app.json disagrees,
 // the Pending Release PR was created without the version-step sync (e.g.
-// it predates scripts/syncExpoVersion.mjs): fail loudly so the release is
+// it predates scripts/syncExpoVersion.ts): fail loudly so the release is
 // re-cut through the sync instead of shipping a stale stamp.
-const appJson = JSON.parse(readFileSync("packages/app/app.json", "utf8"));
+const appJson = JSON.parse(readFileSync("packages/app/app.json", "utf8")) as {
+  expo?: { version?: string };
+};
 if (appJson.expo?.version !== version) {
   throw new Error(
     `packages/app/app.json expo.version is ${appJson.expo?.version}, expected ${version}. ` +
-      `Run \`node scripts/syncExpoVersion.mjs\` and land the stamp through a pull request ` +
+      `Run \`npx tsx scripts/syncExpoVersion.ts\` and land the stamp through a pull request ` +
       `(the Pending Release PR carries it automatically via the release workflow's version step).`,
   );
 }

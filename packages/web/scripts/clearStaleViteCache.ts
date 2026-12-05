@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env tsx
 /**
  * Stale Vite dep-cache guard — runs as `predev` for @memorize/web.
  *
@@ -37,12 +37,12 @@ const CACHE_DIRS = [
 ];
 const STAMP_PATH = join(repoRoot, "node_modules", ".memorize-vite-deps-stamp.json");
 
-function listFiles(dir) {
+function listFiles(dir: string): string[] | null {
   if (!existsSync(dir)) {
     return null;
   }
-  const files = [];
-  const walk = (current) => {
+  const files: string[] = [];
+  const walk = (current: string) => {
     for (const name of readdirSync(current)) {
       const full = join(current, name);
       if (statSync(full).isDirectory()) {
@@ -82,13 +82,15 @@ try {
   const fingerprint = currentFingerprint();
   let previous = null;
   try {
-    previous = JSON.parse(readFileSync(STAMP_PATH, "utf8")).fingerprint ?? null;
+    previous =
+      (JSON.parse(readFileSync(STAMP_PATH, "utf8")) as { fingerprint?: string }).fingerprint ??
+      null;
   } catch {
     // No stamp yet (fresh install or first run): treat as changed so any
     // pre-existing cache of unknown provenance is cleared once.
   }
   if (previous !== fingerprint) {
-    const cleared = [];
+    const cleared: string[] = [];
     for (const dir of CACHE_DIRS) {
       if (existsSync(dir)) {
         rmSync(dir, { recursive: true, force: true });

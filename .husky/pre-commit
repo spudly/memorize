@@ -1,4 +1,4 @@
 #!/bin/sh
 npx lint-staged
-node scripts/precommitTypecheck.mjs
+npx tsx scripts/precommitTypecheck.ts
 npm run precommit:affected-tests

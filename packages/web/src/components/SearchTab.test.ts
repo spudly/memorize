@@ -20,13 +20,13 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const tabPath = join(here, "SearchTab.tsx");
 
-function stripComments(source) {
+function stripComments(source: string) {
   return source.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/^\s*\/\/.*$/gm, "");
 }
 
 const code = stripComments(readFileSync(tabPath, "utf8"));
 
-test("a failed search clears results and is not a completed search", () => {
+void test("a failed search clears results and is not a completed search", () => {
   const runSearch = code.slice(code.indexOf("const runSearch"), code.indexOf("const items"));
   const catchBlock = runSearch.slice(runSearch.indexOf("} catch (error_) {"));
   assert.match(catchBlock, /setResults\(\[\]\)/);
@@ -40,7 +40,7 @@ test("a failed search clears results and is not a completed search", () => {
   assert.ok(resultsIndex < searchedIndex, "successful results are set before the searched flag");
 });
 
-test("fire-and-forget saves handle addVerse rejections on the error channel", () => {
+void test("fire-and-forget saves handle addVerse rejections on the error channel", () => {
   assert.match(code, /store\.actions\.addVerse\(verse\)\.catch\(/);
   assert.match(
     code,

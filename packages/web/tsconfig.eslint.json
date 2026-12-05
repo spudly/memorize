@@ -4,6 +4,6 @@
     "types": ["node", "jest"]
   },
   "extends": "./tsconfig.json",
-  "include": ["src", "vite.config.ts", "api", "scripts"],
+  "include": ["src", "vite.config.ts", "vite.config.test.ts", "api", "scripts"],
   "exclude": []
 }

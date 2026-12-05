@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+
 import semver from "semver";
 
 /**
@@ -19,12 +20,24 @@ import semver from "semver";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-function readJson(path) {
-  return JSON.parse(readFileSync(path, "utf8"));
+type LockEntry = {
+  version?: string;
+  link?: boolean;
+  resolved?: string;
+};
+
+type Manifest = {
+  workspaces?: string[];
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+};
+
+function readJson(path: string): unknown {
+  return JSON.parse(readFileSync(path, "utf8")) as unknown;
 }
 
 /** Specs npm resolves from somewhere other than the registry. */
-function isNonRegistrySpec(spec) {
+function isNonRegistrySpec(spec: string) {
   return (
     spec.includes(":") || // workspace:, file:, link:, git+https:, …
     spec.startsWith(".") ||
@@ -40,7 +53,7 @@ function isNonRegistrySpec(spec) {
  * so the locked entry under that name must satisfy this range. Returns
  * null when the alias names no range (npm resolves the latest version).
  */
-function aliasRange(spec) {
+function aliasRange(spec: string) {
   const body = spec.slice("npm:".length);
   const at = body.lastIndexOf("@");
   if (at <= 0) return null;
@@ -54,7 +67,11 @@ function aliasRange(spec) {
  * wins, then the hoisted root entry. Link entries (workspace packages)
  * resolve to their target workspace's version.
  */
-export function lockedVersion(lockPackages, workspacePath, name) {
+export function lockedVersion(
+  lockPackages: Record<string, LockEntry>,
+  workspacePath: string,
+  name: string,
+) {
   const candidates = workspacePath
     ? [`${workspacePath}/node_modules/${name}`, `node_modules/${name}`]
     : [`node_modules/${name}`];
@@ -62,7 +79,7 @@ export function lockedVersion(lockPackages, workspacePath, name) {
     const entry = lockPackages[key];
     if (!entry) continue;
     if (entry.link) {
-      const target = lockPackages[entry.resolved];
+      const target = entry.resolved ? lockPackages[entry.resolved] : undefined;
       if (target?.version) return target.version;
       continue;
     }
@@ -77,11 +94,14 @@ export function lockedVersion(lockPackages, workspacePath, name) {
  * manifest). Returns one string per direct dependency whose locked
  * version is missing or does not satisfy its manifest spec.
  */
-export function findLockfileMismatches(manifests, lockPackages) {
+export function findLockfileMismatches(
+  manifests: { path: string; manifest: Manifest }[],
+  lockPackages: Record<string, LockEntry>,
+) {
   const failures = [];
   for (const { path, manifest } of manifests) {
     const where = path || ".";
-    for (const section of ["dependencies", "devDependencies"]) {
+    for (const section of ["dependencies", "devDependencies"] as const) {
       for (const [name, spec] of Object.entries(manifest[section] ?? {})) {
         // An `npm:` alias resolves from the registry under the alias
         // name, so check its target range instead of skipping it.
@@ -104,24 +124,26 @@ export function findLockfileMismatches(manifests, lockPackages) {
 }
 
 function loadRepoManifests() {
-  const rootManifest = readJson(join(repoRoot, "package.json"));
+  const rootManifest = readJson(join(repoRoot, "package.json")) as Manifest;
   const manifests = [{ path: "", manifest: rootManifest }];
   for (const workspacePath of rootManifest.workspaces ?? []) {
     manifests.push({
       path: workspacePath,
-      manifest: readJson(join(repoRoot, workspacePath, "package.json")),
+      manifest: readJson(join(repoRoot, workspacePath, "package.json")) as Manifest,
     });
   }
   return manifests;
 }
 
-test("package-lock.json locked versions satisfy every workspace manifest spec", () => {
-  const lock = readJson(join(repoRoot, "package-lock.json"));
+void test("package-lock.json locked versions satisfy every workspace manifest spec", () => {
+  const lock = readJson(join(repoRoot, "package-lock.json")) as {
+    packages: Record<string, LockEntry>;
+  };
   const failures = findLockfileMismatches(loadRepoManifests(), lock.packages);
   assert.deepEqual(failures, []);
 });
 
-test("checker flags a nested entry below its spec floor (eciperay pre-fix shape)", () => {
+void test("checker flags a nested entry below its spec floor (eciperay pre-fix shape)", () => {
   const manifests = [
     {
       path: "packages/web",
@@ -136,10 +158,10 @@ test("checker flags a nested entry below its spec floor (eciperay pre-fix shape)
   };
   const failures = findLockfileMismatches(manifests, lockPackages);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /posthog@\^2\.0\.0 is locked at 1\.9\.0/);
+  assert.match(failures[0] as string, /posthog@\^2\.0\.0 is locked at 1\.9\.0/);
 });
 
-test("checker accepts hoisted entries, workspace links, and skips non-registry specs", () => {
+void test("checker accepts hoisted entries, workspace links, and skips non-registry specs", () => {
   const manifests = [
     {
       path: "packages/app",
@@ -160,7 +182,7 @@ test("checker accepts hoisted entries, workspace links, and skips non-registry s
   assert.deepEqual(findLockfileMismatches(manifests, lockPackages), []);
 });
 
-test("checker validates npm: alias specs against the aliased range", () => {
+void test("checker validates npm: alias specs against the aliased range", () => {
   const manifests = [
     {
       path: "",
@@ -179,7 +201,7 @@ test("checker validates npm: alias specs against the aliased range", () => {
   };
   const failures = findLockfileMismatches(manifests, stale);
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /foo@npm:real-foo@\^2\.0\.0 is locked at 1\.9\.0/);
+  assert.match(failures[0] as string, /foo@npm:real-foo@\^2\.0\.0 is locked at 1\.9\.0/);
 
   const current = {
     "node_modules/foo": { version: "2.3.0" },
@@ -188,9 +210,9 @@ test("checker validates npm: alias specs against the aliased range", () => {
   assert.deepEqual(findLockfileMismatches(manifests, current), []);
 });
 
-test("checker flags a dependency with no locked entry", () => {
+void test("checker flags a dependency with no locked entry", () => {
   const manifests = [{ path: "", manifest: { devDependencies: { turbo: "^2.0.0" } } }];
   const failures = findLockfileMismatches(manifests, {});
   assert.equal(failures.length, 1);
-  assert.match(failures[0], /turbo@\^2\.0\.0 has no locked entry/);
+  assert.match(failures[0] as string, /turbo@\^2\.0\.0 has no locked entry/);
 });
