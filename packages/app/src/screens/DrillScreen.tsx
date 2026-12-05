@@ -129,10 +129,16 @@ export default function DrillScreen({ store, verseId, onBack }: Props) {
       isFinalRound={isFinalRound(round, BLANK_FRACTIONS.length)}
       onBack={onBack}
       onBlankReveal={(index) => {
-        void peek(index);
+        peek(index).catch(() => {
+          // peek's saves surface failures through the session
+          // message (persistDrillProgress); no further channel.
+        });
       }}
       onAdvance={() => {
-        void nextRound();
+        nextRound().catch(() => {
+          // nextRound's saves surface failures through the session
+          // message (persistDrillProgress / finishDrill).
+        });
       }}
     />
   );

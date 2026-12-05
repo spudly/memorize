@@ -44,7 +44,7 @@ function storeDouble(entries: MemorizedVerse[]) {
   return { store, recorded };
 }
 
-void test("the due list is computed app-side and crosses as { id, reference, text }", () => {
+await test("the due list is computed app-side and crosses as { id, reference, text }", () => {
   const { store } = storeDouble([
     entry("future", "2026-11-10T00:00:00.000Z"),
     entry("due-now", "2026-11-09T12:00:00.000Z"),
@@ -57,7 +57,7 @@ void test("the due list is computed app-side and crosses as { id, reference, tex
   ]);
 });
 
-void test("the two page callbacks record the app's two review outcomes by verse id", () => {
+await test("the two page callbacks record the app's two review outcomes by verse id", () => {
   const { store, recorded } = storeDouble([]);
   const props = reviewPageProps(store, NOW);
   props.onRememberedPress("alma-32-21");
@@ -68,7 +68,7 @@ void test("the two page callbacks record the app's two review outcomes by verse 
   ]);
 });
 
-void test("the screen hands the page exactly its verses and callbacks — no view of its own", () => {
+await test("the screen hands the page exactly its verses and callbacks — no view of its own", () => {
   const { store } = storeDouble([entry("due", "2026-11-09T00:00:00.000Z")]);
   const props = reviewPageProps(store, NOW);
   assert.deepEqual(Object.keys(props).sort(), ["onForgotPress", "onRememberedPress", "verses"]);

@@ -59,7 +59,13 @@ export default function App() {
 
   useEffect(() => {
     const unsubscribe = store.subscribe(() => { setTick((t) => t + 1); });
-    void store.ready.then(() => { setReady(true); });
+    store.ready.then(
+      () => { setReady(true); },
+      () => {
+        // A failed initial load has no error surface before the
+        // store is ready — the loading gate stays up, as before.
+      },
+    );
     return unsubscribe;
   }, [store]);
 
