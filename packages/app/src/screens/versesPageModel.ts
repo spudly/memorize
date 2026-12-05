@@ -4,23 +4,13 @@ import type { MemorizedVerse } from "@memorize/types";
 import { i18n } from "../locales/i18n";
 
 /**
- * Compose one store entry into MyVersesPage's row view-model
- * (#49). Only the fields the row renders cross the boundary: the
- * verse's id, reference, and text, plus its status (the page
- * renders the status as the badge text and derives the badge tone
- * from it).
- *
- * The Drill control is a link (#248 / DS #425): the host owns a
- * canonical drill destination for every verse, so the row carries
- * the pre-composed `drillHref` — this host's is its deep link,
- * `memorize://drill/<id>`, which App handles and opens the drill
- * screen for that verse. There is no callback form.
- *
- * The next-review line crosses pre-composed: the app formats the
- * stored timestamp with its locale date format, and locale
- * formatting is the app's business — the page renders the finished
- * line verbatim. No scheduled review means the key is absent (not
- * undefined), so no line renders.
+ * Compose one store entry into MyVersesPage's row view-model (#49): only id, reference,
+ * text, and status cross the boundary (status is the badge text; its tone derives from
+ * it). The Drill control is a link (#248 / DS #425): the row carries the pre-composed
+ * `drillHref` — this host's `memorize://drill/<id>` deep link, which App handles; there
+ * is no callback form. The next-review line crosses pre-composed with the app's locale
+ * date format (the page renders it verbatim); no scheduled review means the key is
+ * absent, so no line renders.
  */
 export function toMyVersesPageItem(entry: MemorizedVerse): MyVersesPageItem {
   return {

@@ -23,15 +23,13 @@ export async function persistDrillProgress(
 }
 
 /**
- * The final round's completion flow: the completion save is
- * awaited, and only a successful save navigates back — a failed
- * save surfaces `onSaveError` and stays on the drill so Finish
- * can be retried. A save that lands after the user has already
- * left this drill (tab switch unmounts the host) must NOT
- * navigate: `onBack` clears whatever drill is open by then,
- * which could be a different verse's session, so navigation
- * happens only while `isActive()` still holds at resolution
- * time.
+ * The final round's completion flow: the completion save is awaited,
+ * and only a successful save navigates back — a failed save surfaces
+ * `onSaveError` and stays on the drill so Finish can be retried. A
+ * save landing after the user left this drill (tab switch unmounts
+ * the host) must NOT navigate: `onBack` clears whatever drill is
+ * open by then, possibly a different verse's session, so navigation
+ * happens only while `isActive()` still holds at resolution time.
  */
 export async function finishDrill(args: {
   complete(): Promise<void>;
