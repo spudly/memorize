@@ -1,15 +1,24 @@
-import { isSameVerse, suppliesMissingVerseIdentity } from "@memorize/core";
-import type { MemorizeStore, ScriptureDataSource, Verse } from "@memorize/core";
-import type { VerseSearchPageItem } from "@spudly/ui";
+import type { Verse } from "@memorize/types";
+
+import { isSameVerse, suppliesMissingVerseIdentity, type ScriptureDataSource } from "./scripture";
+import type { MemorizeStore } from "./storeTypes";
 
 /**
- * State and business logic for the search host (#96), extracted so
- * the transitions are testable without rendering the tab: the
- * query execution against the app's data source, the error
- * composition, the result view-model mapping, and the store
- * mutation all live here; the screen owns only the React state
- * these functions compute over.
+ * The search hosts' shared state logic (#49/#96): the native
+ * SearchScreen and the web SearchTab are mirrors, so the
+ * transitions both perform — running a search against the data
+ * source, composing errors, mapping results to the page's
+ * view-model shape, and saving through a rejection-handled path —
+ * live here once, in the logic package, instead of in each host.
  */
+
+/** One search result as the hosts' page renders it: the verse's id, reference, and text, plus whether it is already in the library. */
+export type SearchResultItem = {
+  id: string;
+  reference: string;
+  text: string;
+  added: boolean;
+};
 
 /** The page-facing error text for a caught failure: the error's own message when it carries one, otherwise the caller's localized fallback. */
 export function errorMessageFor(error: unknown, fallback: string): string {
@@ -17,10 +26,10 @@ export function errorMessageFor(error: unknown, fallback: string): string {
 }
 
 /** Results cross to the page as {id, reference, text, added} view-models; `added` is derived from the library by verse identity. */
-export function toSearchPageItems(
+export function toSearchResultItems(
   results: readonly Verse[],
   libraryVerses: readonly Verse[],
-): VerseSearchPageItem[] {
+): SearchResultItem[] {
   return results.map((verse) => ({
     id: verse.id,
     reference: verse.reference,
@@ -58,10 +67,10 @@ export type SearchOutcome = {
 };
 
 /**
- * Run one search and compute the state the screen applies. A
+ * Run one search and compute the state the host applies. A
  * failed search is not a completed one: it clears stale results
  * and keeps `searched` false so the page shows the error alone.
- * On success the caller sets the results before the searched
+ * On success the host sets the results before the searched
  * flag (the outcome carries them in that order by construction).
  */
 export async function runSearchFlow(args: {
@@ -76,15 +85,17 @@ export async function runSearchFlow(args: {
     const found = await dataSource.search(query);
     // Reconcile legacy saves as results arrive, BEFORE membership
     // is rendered: a result that matches a pre-#79 save only via
-    // the legacy bridge renders as a disabled
+    // the legacy bridge (isSameVerse) renders as a disabled
     // "Added" button, so its addVerse path — the one that persists
     // the verified chunk identity onto the stored entry — would
-    // never run and the entry would stay key-less. Calling addVerse
-    // for exactly those bridge-matched, still-incomplete entries
-    // runs the store's reconciliation branch (it annotates, never
-    // duplicates); store state is re-read per result because a
-    // reconciliation updates it synchronously. This happens here,
-    // not during render — render must not mutate the store.
+    // never run and the entry would stay key-less, letting a
+    // DIFFERENT document with the same title + text keep matching
+    // it through the fallback. Calling addVerse for exactly those
+    // bridge-matched, still-incomplete entries runs the store's
+    // reconciliation branch (it annotates, never duplicates);
+    // store state is re-read per result because a reconciliation
+    // updates it synchronously. This happens here, not during
+    // render — render must not mutate the store.
     for (const result of found) {
       const needsReconcile = store
         .getState()

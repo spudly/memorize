@@ -4,12 +4,12 @@ import { useLingui } from "@lingui/react";
 import {
   BLANK_FRACTIONS,
   blankedIndices,
+  finishDrill,
   gradeRound,
+  persistDrillProgress,
   tokenize,
   type MemorizeStore,
 } from "@memorize/core";
-
-import { completeDrill, persistDrillProgress } from "./drillViewModel";
 
 type Props = {
   store: MemorizeStore;
@@ -92,7 +92,7 @@ export default function DrillView({ store, verseId, onBack }: Props) {
       return;
     }
     if (round + 1 >= BLANK_FRACTIONS.length) {
-      await completeDrill({
+      await finishDrill({
         complete: () => store.actions.completeDrill(verseId),
         isActive: () => activeRef.current,
         onBack,

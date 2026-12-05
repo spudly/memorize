@@ -1,16 +1,22 @@
 import { useState } from "react";
 import { VerseSearchPage } from "@spudly/ui";
 import { useLingui } from "@lingui/react";
-import type { MemorizeStore, ScriptureDataSource, Verse } from "@memorize/core";
-
-import { findVerseById, runSearchFlow, saveVerseHandled, toSearchPageItems } from "./searchPageModel";
+import {
+  findVerseById,
+  runSearchFlow,
+  saveVerseHandled,
+  toSearchResultItems,
+  type MemorizeStore,
+  type ScriptureDataSource,
+  type Verse,
+} from "@memorize/core";
 
 /**
  * Search tab host (#49): renders the DS VerseSearchPage and keeps
  * every piece of state and business logic app-side — the query
  * text, the search against the scripture data source, the error
  * composition (the caught error's message, or the "Search failed"
- * fallback), and the store mutation all live in searchPageModel;
+ * fallback), and the store mutation all live in @memorize/core (searchFlow);
  * this screen owns only the React state. Results cross the
  * boundary as {id, reference, text, added} view-models; the page
  * reports an add by id and the host resolves it back to the full
@@ -64,7 +70,7 @@ export default function SearchScreen({ store, dataSource, usingDemo }: Props) {
     }
   };
 
-  const items = toSearchPageItems(results, libraryVerses);
+  const items = toSearchResultItems(results, libraryVerses);
 
   const handleAddVerse = (verseId: string): void => {
     const verse = findVerseById(results, verseId);

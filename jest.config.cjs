@@ -70,14 +70,14 @@ module.exports = {
       rootDir: "<rootDir>/packages/app",
       testEnvironment: "node",
       testMatch: ["<rootDir>/src/**/*.test.ts"],
-      // The source-scan contract tests run under node --test via tsx
+      // The behavioral host tests run under node --test via tsx
       // (the app package's `test` script lists them explicitly); Jest
       // must not also collect them — they register node:test cases,
       // not Jest suites.
       testPathIgnorePatterns: [
         "/node_modules/",
         String.raw`<rootDir>/src/App\.test\.ts$`,
-        String.raw`<rootDir>/src/screens/(DrillScreen|ReviewScreen|SearchScreen)\.test\.ts$`,
+        String.raw`<rootDir>/src/screens/ReviewScreen\.test\.ts$`,
       ],
       transform: appTransform,
       transformIgnorePatterns: ["node_modules/(?!(@lingui|@messageformat|@noble)/)"],
