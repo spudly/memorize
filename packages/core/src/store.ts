@@ -41,7 +41,10 @@ export function createMemorizeStore(storage: KeyValueStorage): MemorizeStore {
   let saveChain: Promise<void> = Promise.resolve();
   const enqueueSave = (save: () => Promise<void>): Promise<void> => {
     const run = saveChain.then(save);
-    saveChain = run.catch(() => {});
+    saveChain = run.catch(() => {
+      // A failed save rejects its own caller (via `run`) but must not
+      // poison the chain — later saves still run at their turn.
+    });
     return run;
   };
 

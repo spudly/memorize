@@ -1275,8 +1275,8 @@ export function isSameVerse(a: Verse, b: Verse): boolean {
   if (keyA !== undefined || keyB !== undefined) {
     const keyed = keyA === undefined ? b : a;
     const legacy = keyA === undefined ? a : b;
-    const key = keyA === undefined ? keyB : keyA;
-    if (key !== undefined && key.startsWith("scripture:")) {
+    const key = keyA ?? keyB;
+    if (key?.startsWith("scripture:")) {
       return scriptureChunkKey(legacy.reference) === key;
     }
     return referencesMatch(legacy.reference, keyed.reference) && legacy.text === keyed.text;
