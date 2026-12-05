@@ -4,7 +4,7 @@
     "@commitlint/cli": "^21.2.4",
     "@playwright/test": "^1.65.1",
     "@spudly/commitlint-config": "^0.2.0",
-    "@spudly/eslint-config": "^0.8.0",
+    "@spudly/eslint-config": "^0.10.0",
     "@spudly/tooling": "^0.2.0",
     "@swc/core": "^1.16.20",
     "@swc/jest": "^0.2.39",
