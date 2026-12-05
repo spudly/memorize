@@ -4,6 +4,7 @@ import type { MemorizeStore } from "@memorize/core";
 import { toMyVersesPageItems } from "./versesPageModel";
 
 type Props = {
+  /** The memorize store holding the verse library and its actions. */
   store: MemorizeStore;
 };
 

@@ -5,6 +5,7 @@ import type { MemorizeStore } from "@memorize/core";
 import { reviewPageProps } from "./reviewPageModel";
 
 type Props = {
+  /** The memorize store holding the verse library and its actions. */
   store: MemorizeStore;
 };
 

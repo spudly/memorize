@@ -3,6 +3,7 @@ import { MemorizeReviewPage, type MemorizeReviewPageVerse } from "@spudly/ui";
 import { dueVerses, type MemorizeStore } from "@memorize/core";
 
 type Props = {
+  /** The memorize store holding the verse library and its actions. */
   store: MemorizeStore;
 };
 

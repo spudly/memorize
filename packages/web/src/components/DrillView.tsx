@@ -12,8 +12,11 @@ import {
 } from "@memorize/core";
 
 type Props = {
+  /** The memorize store holding the verse library and its actions. */
   store: MemorizeStore;
+  /** The id of the verse to drill. */
   verseId: string;
+  /** Callback invoked to navigate back from the drill. */
   onBack: () => void;
 };
 
