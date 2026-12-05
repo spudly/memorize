@@ -2,10 +2,10 @@
 // in packages/app/package.json.
 //
 // Runs as part of the changesets version step (see the `version-script`
-// input in .github/workflows/release.yml, via scripts/changesetVersion.mjs),
+// input in .github/workflows/release.yml, via scripts/changesetVersion.ts),
 // so the Pending Release PR itself carries the stamped app.json and merging
 // it puts the stamp on main through the pull request. The publish step
-// (scripts/changesetRelease.mjs) must never push a stamp commit to main
+// (scripts/changesetRelease.ts) must never push a stamp commit to main
 // directly: the repository ruleset rejects direct pushes to main
 // (GH013, issue #65).
 //
@@ -13,7 +13,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const appJsonPath = "packages/app/app.json";
-const version = JSON.parse(readFileSync("packages/app/package.json", "utf8")).version;
+const version = (
+  JSON.parse(readFileSync("packages/app/package.json", "utf8")) as { version: string }
+).version;
 
 const appJsonText = readFileSync(appJsonPath, "utf8");
 // Only expo.version is the stamp target — other "version" keys elsewhere
@@ -23,9 +25,9 @@ const appJsonText = readFileSync(appJsonPath, "utf8");
 // prettier-formatted (enforced by lint-staged), so direct expo keys sit
 // at exactly four spaces of indentation while nested keys (extra.*) sit
 // deeper. The file's formatting is otherwise preserved byte-for-byte.
-const appJson = JSON.parse(appJsonText);
+const appJson = JSON.parse(appJsonText) as { expo?: { version?: unknown } };
 if (typeof appJson.expo?.version !== "string") {
-  throw new Error(`expected a string expo.version in ${appJsonPath}`);
+  throw new TypeError(`expected a string expo.version in ${appJsonPath}`);
 }
 if (appJson.expo.version === version) {
   console.log(`expo.version already ${version}; no change.`);
@@ -40,7 +42,7 @@ if (appJson.expo.version === version) {
     appJsonPath,
     appJsonText.replace(
       /^ {4}"version": "[^"]*",?$/m,
-      (match) => `    "version": "${version}"${match.endsWith(",") ? "," : ""}`,
+      (match: string) => `    "version": "${version}"${match.endsWith(",") ? "," : ""}`,
     ),
   );
   console.log(`Stamped expo.version ${version} into ${appJsonPath}.`);

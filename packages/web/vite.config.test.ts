@@ -18,16 +18,18 @@ import { fileURLToPath } from "node:url";
 
 const webRoot = dirname(fileURLToPath(import.meta.url));
 
-function readWebFile(name) {
+function readWebFile(name: string) {
   return readFileSync(join(webRoot, name), "utf8");
 }
 
-test(".env.production sets VITE_USE_GOSPEL_PROXY=1 for production builds", () => {
+void test(".env.production sets VITE_USE_GOSPEL_PROXY=1 for production builds", () => {
   const envProduction = readWebFile(".env.production");
   assert.match(envProduction, /^VITE_USE_GOSPEL_PROXY=1$/m);
 });
 
-test("vercel.json also declares the flag as build-time env", () => {
-  const vercel = JSON.parse(readWebFile("vercel.json"));
+void test("vercel.json also declares the flag as build-time env", () => {
+  const vercel = JSON.parse(readWebFile("vercel.json")) as {
+    build?: { env?: Record<string, string> };
+  };
   assert.equal(vercel.build?.env?.VITE_USE_GOSPEL_PROXY, "1");
 });

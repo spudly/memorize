@@ -18,24 +18,24 @@ import { join } from "node:path";
 // package root is the working directory.
 const root = process.cwd();
 
-function parsePo(name) {
+function parsePo(name: string) {
   const content = readFileSync(join(root, "src", "locales", name), "utf8");
-  const entries = new Map();
-  let current = null;
-  let field = null;
+  const entries = new Map<string, { msgid: string; msgstr: string }>();
+  let current: { msgid: string; msgstr: string } | null = null;
+  let field: "msgid" | "msgstr" | null = null;
   for (const line of content.split("\n")) {
     if (line.startsWith("msgid ")) {
-      current = { msgid: JSON.parse(line.slice(6)), msgstr: "" };
+      current = { msgid: JSON.parse(line.slice(6)) as string, msgstr: "" };
       field = "msgid";
       if (current.msgid !== "") {
         entries.set(current.msgid, current);
       }
     } else if (line.startsWith("msgstr ") && current) {
-      current.msgstr = JSON.parse(line.slice(7));
+      current.msgstr = JSON.parse(line.slice(7)) as string;
       field = "msgstr";
     } else if (line.startsWith('"') && current && field && !line.startsWith('"#')) {
       try {
-        current[field] += JSON.parse(line);
+        current[field] += JSON.parse(line) as string;
       } catch {
         // header continuation lines are not JSON-safe in every PO
       }
@@ -61,7 +61,7 @@ for (const [id, entry] of enUS) {
   assert.notEqual(entry.msgstr, "", `en-US: empty translation for ${id}`);
 }
 
-function* sourceFiles(dir) {
+function* sourceFiles(dir: string): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
@@ -74,11 +74,11 @@ function* sourceFiles(dir) {
   }
 }
 
-const referenced = new Set();
+const referenced = new Set<string>();
 for (const file of sourceFiles(join(root, "src"))) {
   const source = readFileSync(file, "utf8");
   for (const match of source.matchAll(/\bid:\s*"([a-z][\w-]*(?:\.[\w-]+)+)"/g)) {
-    referenced.add(match[1]);
+    if (match[1]) referenced.add(match[1]);
   }
 }
 for (const id of referenced) {

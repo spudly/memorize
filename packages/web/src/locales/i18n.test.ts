@@ -16,14 +16,15 @@ import { setupI18n } from "@lingui/core";
 const here = dirname(fileURLToPath(import.meta.url));
 const webRoot = join(here, "..", "..");
 
-function loadCompiledMessages(locale) {
+function loadCompiledMessages(locale: string) {
   const source = readFileSync(join(here, `${locale}.ts`), "utf8");
   const match = /JSON\.parse\(("(?:[^"\\]|\\.)*")\)/.exec(source);
   assert.ok(match, `${locale}: compiled catalog carries a JSON messages payload`);
-  return JSON.parse(JSON.parse(match[1]));
+  const payload = JSON.parse(match[1] as string) as string;
+  return JSON.parse(payload) as Record<string, string>;
 }
 
-function instanceFor(locale) {
+function instanceFor(locale: string) {
   const instance = setupI18n();
   instance.loadAndActivate({ locale, messages: loadCompiledMessages(locale) });
   return instance;
@@ -35,7 +36,7 @@ const RETRY = {
     "Not quite — you peeked {peeks, plural, one {# time} other {# times}} on {blanks, plural, one {# blank} other {# blanks}}. Try the round again.",
 };
 
-test("the en-US compiled catalog renders the migrated strings", () => {
+void test("the en-US compiled catalog renders the migrated strings", () => {
   const instance = instanceFor("en-US");
   assert.equal(instance._({ id: "app.title", message: "Memorize" }), "Memorize");
   assert.equal(instance._({ id: "tab.myVerses", message: "My verses" }), "My verses");
@@ -49,7 +50,7 @@ test("the en-US compiled catalog renders the migrated strings", () => {
   );
 });
 
-test("the ICU plural message renders singular and plural in en-US", () => {
+void test("the ICU plural message renders singular and plural in en-US", () => {
   const instance = instanceFor("en-US");
   assert.equal(
     instance._({ ...RETRY, values: { peeks: 1, blanks: 1 } }),
@@ -61,7 +62,7 @@ test("the ICU plural message renders singular and plural in en-US", () => {
   );
 });
 
-test("the en-XA pseudo-locale renders the same plurals, pseudo-localized", () => {
+void test("the en-XA pseudo-locale renders the same plurals, pseudo-localized", () => {
   const instance = instanceFor("en-XA");
   const one = instance._({ ...RETRY, values: { peeks: 1, blanks: 2 } });
   const many = instance._({ ...RETRY, values: { peeks: 4, blanks: 2 } });
@@ -71,7 +72,7 @@ test("the en-XA pseudo-locale renders the same plurals, pseudo-localized", () =>
   assert.match(instance._({ id: "tab.search", message: "Search" }), /Śēàŕćĥ/);
 });
 
-test("the root wiring activates a locale before first render", () => {
+void test("the root wiring activates a locale before first render", () => {
   const main = readFileSync(join(webRoot, "src/main.tsx"), "utf8");
   assert.match(main, /activateForClient/);
   assert.match(main, /from ".\/locales\/i18n"/);
@@ -83,7 +84,7 @@ test("the root wiring activates a locale before first render", () => {
   assert.match(viteConfig, /@rolldown\/plugin-babel/);
 });
 
-test("the i18n module keeps the decided precedence and no browser-only singleton", () => {
+void test("the i18n module keeps the decided precedence and no browser-only singleton", () => {
   const i18nSource = readFileSync(join(here, "i18n.ts"), "utf8");
   assert.match(i18nSource, /export function resolveLocale/);
   assert.match(i18nSource, /stored/);

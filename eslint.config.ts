@@ -44,7 +44,7 @@ export default [
     // is their interface — the shared base's app-code no-console /
     // no-undef stance does not fit them. (This replaces the local
     // block the old config carried for the same files.)
-    files: ["**/scripts/**/*.mjs"],
+    files: ["**/scripts/**/*.ts"],
     languageOptions: {
       globals: {
         console: "readonly",
@@ -67,11 +67,14 @@ export default [
       "**/*.test.tsx",
       "packages/web/api/**/*.ts",
       "packages/web/scripts/**/*.ts",
+      "scripts/**/*.ts",
+      "eslint.config.ts",
     ],
     languageOptions: {
       parserOptions: {
         projectService: false,
         project: [
+          "./tsconfig.eslint.json",
           "./packages/app/tsconfig.eslint.json",
           "./packages/core/tsconfig.eslint.json",
           "./packages/web/tsconfig.eslint.json",

@@ -24,16 +24,16 @@
   "private": true,
   "scripts": {
     "build": "vite build",
-    "predev": "node scripts/clearStaleViteCache.mjs",
+    "predev": "tsx scripts/clearStaleViteCache.ts",
     "dev": "vite",
     "lint": "eslint src --max-warnings 0",
     "preview": "vite preview",
-    "test": "npm run i18n:check && lingui compile --strict && node --test src/components/*.test.mjs src/locales/*.test.mjs vite.config.test.mjs",
+    "test": "npm run i18n:check && lingui compile --strict && tsx --test src/components/*.test.ts src/locales/*.test.ts vite.config.test.ts",
     "test:e2e": "playwright test --config ../../playwright.config.ts",
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit",
     "i18n:extract": "lingui extract && lingui compile",
     "i18n:compile": "lingui compile",
-    "i18n:check": "node ../../scripts/checkI18n.mjs"
+    "i18n:check": "tsx ../../scripts/checkI18n.ts"
   },
   "type": "module",
   "version": "1.1.4"

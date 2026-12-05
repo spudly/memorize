@@ -1,6 +1,6 @@
 /**
  * Shared staged-change plumbing for the pre-commit steps
- * (scripts/precommitTypecheck.mjs and scripts/precommitAffectedTests.mjs,
+ * (scripts/precommitTypecheck.ts and scripts/precommitAffectedTests.ts,
  * run in order by .husky/pre-commit after lint-staged). Split out of the
  * former single scripts/precommit.mjs for the shared tooling standard
  * (memorize#118): the hook now exposes the standard steps — a standalone
@@ -36,38 +36,41 @@ export const PACKAGES = [
 // typecheck and test time, in build order.
 const BUILDABLE_DEPS = ["types", "core"];
 
-export function run(command, args) {
+export function run(command: string, args: string[]) {
   console.log(`\n[pre-commit] ${command} ${args.join(" ")}`);
   execFileSync(command, args, { cwd: repoRoot, stdio: "inherit" });
 }
 
-export function readManifest(dir) {
+export function readManifest(dir: string): { name: string; scripts?: Record<string, string> } {
   const path = join(repoRoot, "packages", dir, "package.json");
-  return JSON.parse(readFileSync(path, "utf8"));
+  return JSON.parse(readFileSync(path, "utf8")) as {
+    name: string;
+    scripts?: Record<string, string>;
+  };
 }
 
-export function stagedTypeScriptFiles() {
+export function stagedTypeScriptFiles(): string[] {
   // Deletions count: a commit that only deletes a TypeScript file still
   // has to typecheck and test the package the file belonged to.
   const out = execFileSync("git", ["diff", "--cached", "--name-only", "--diff-filter=ACMRD"], {
     cwd: repoRoot,
     encoding: "utf8",
   });
-  return out.split("\n").filter((file) => file.endsWith(".ts") || file.endsWith(".tsx"));
+  return out.split("\n").filter((file: string) => file.endsWith(".ts") || file.endsWith(".tsx"));
 }
 
 // The staged-file → package mapping comes from @spudly/tooling's
 // affectedWorkspaces primitive (memorize#118); the result is re-ordered
 // into PACKAGES dependency order, which the primitive deliberately does
 // not know about (per-repo package graphs stay in the consumer).
-export function touchedPackageDirs(staged) {
+export function touchedPackageDirs(staged: string[]): string[] {
   const touched = new Set(
-    affectedWorkspaces(staged).map((workspace) => workspace.replace(/^packages\//, "")),
+    affectedWorkspaces(staged).map((workspace: string) => workspace.replace(/^packages\//, "")),
   );
-  return PACKAGES.map(({ dir }) => dir).filter((dir) => touched.has(dir));
+  return PACKAGES.map(({ dir }) => dir).filter((dir: string) => touched.has(dir));
 }
 
-function unstagedFiles() {
+function unstagedFiles(): string[] {
   const out = execFileSync("git", ["diff", "--name-only", "--diff-filter=ACMRD"], {
     cwd: repoRoot,
     encoding: "utf8",
@@ -75,13 +78,13 @@ function unstagedFiles() {
   return out.split("\n").filter(Boolean);
 }
 
-function untrackedFiles(dir) {
+function untrackedFiles(dir: string): string[] {
   const out = execFileSync(
     "git",
     ["ls-files", "--others", "--exclude-standard", `packages/${dir}`],
     { cwd: repoRoot, encoding: "utf8" },
   );
-  return out.split("\n").filter((file) => file.endsWith(".ts") || file.endsWith(".tsx"));
+  return out.split("\n").filter((file: string) => file.endsWith(".ts") || file.endsWith(".tsx"));
 }
 
 // A consumer's typecheck/tests resolve workspace dependencies through
@@ -90,7 +93,7 @@ function untrackedFiles(dir) {
 // source — so every dependency a gated commit needs (a consumer is
 // being checked, or the dependency itself is touched) is rebuilt from
 // the current tree first. Builds are plain `tsc -p`.
-export function ensureDependencyBuilds(checkDirs, touchedDirs) {
+export function ensureDependencyBuilds(checkDirs: string[], touchedDirs: string[]) {
   const needsTypes = checkDirs.some((dir) => dir !== "types");
   const needsCore = checkDirs.some((dir) => dir === "web" || dir === "app");
   const unstaged = unstagedFiles();

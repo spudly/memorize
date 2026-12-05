@@ -16,7 +16,7 @@ import {
   stagedTypeScriptFiles,
   touchedPackageDirs,
   tscBin,
-} from "./precommitShared.mjs";
+} from "./precommitShared.ts";
 
 function main() {
   const staged = stagedTypeScriptFiles();
@@ -27,7 +27,7 @@ function main() {
   // as eslint.config.ts) can affect any package: typecheck them all
   // (the affected-tests step still only tests packages the commit
   // touches).
-  const hasRootTypeScript = staged.some((file) => !file.startsWith("packages/"));
+  const hasRootTypeScript = staged.some((file: string) => !file.startsWith("packages/"));
   const typecheckDirs = hasRootTypeScript ? PACKAGES.map(({ dir }) => dir) : touchedDirs;
 
   ensureDependencyBuilds(typecheckDirs, touchedDirs);

@@ -1,0 +1,5 @@
+{
+  "compilerOptions": { "allowImportingTsExtensions": true, "noEmit": true, "types": ["node"] },
+  "extends": "./tsconfig.base.json",
+  "include": ["scripts", "eslint.config.ts"]
+}

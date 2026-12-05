@@ -2,24 +2,24 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     // Root workspace: the repo scripts are entry points in their own right
-    // (the root `test` script runs scripts/lockfileSync.test.mjs directly),
+    // (the root `test` script runs scripts/lockfileSync.test.ts directly),
     // so script-only references must count as usage.
     ".": {
-      "entry": ["scripts/*.{js,mjs,cjs}"],
+      "entry": ["scripts/*.{js,mjs,cjs,ts}"],
       "project": ["scripts/**"],
       // eslint-import-resolver-node is never imported by name: it is
       // eslint-plugin-import-x's default Node resolver, loaded by the
       // plugin at lint time once TypeScript files are linted (#128).
-      "ignoreDependencies": ["eslint-import-resolver-node"]
+      "ignoreDependencies": ["eslint-import-resolver-node"],
     },
     // @memorize/types and @memorize/core are published packages whose public
     // surface is src/index.ts (exports "." -> dist); knip's defaults already
     // treat that entry as the public API, so no per-workspace entry is needed.
     "packages/types": {
-      "project": ["src/**"]
+      "project": ["src/**"],
     },
     "packages/core": {
-      "project": ["src/**"]
+      "project": ["src/**"],
     },
     // @memorize/web is a Vite app (entry src/main.tsx via index.html, a
     // knip default); the api/ directory holds Vercel functions invoked by
@@ -30,7 +30,7 @@
       // react-native-web is never imported by name: vite.config.ts
       // aliases every "react-native" import to it, so it must stay a
       // direct dependency even though no source file references it.
-      "ignoreDependencies": ["react-native-web"]
+      "ignoreDependencies": ["react-native-web"],
     },
     // @memorize/app is an Expo app whose package entry index.ts re-exports
     // src/App.tsx (a knip default); Expo/Metro resolve the rest dynamically.
@@ -39,7 +39,7 @@
       // expo-updates is reported from app.json by knip's Expo plugin,
       // but the app configures no updates service and no code imports
       // it; the SDK's built-in updates module needs no direct dep.
-      "ignoreDependencies": ["expo-updates"]
-    }
-  }
+      "ignoreDependencies": ["expo-updates"],
+    },
+  },
 }
