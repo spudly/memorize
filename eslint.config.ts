@@ -1,6 +1,15 @@
-import { base, jest, react, reactNative, typescript } from "@spudly/eslint-config";
-import { noPageStyling } from "@spudly/eslint-config/no-page-styling";
-import { reactPending } from "@spudly/eslint-config/react-pending";
+import {
+  base,
+  jest,
+  noClassnameOutsideComponents,
+  noDirectStacks,
+  noMarginSpacing,
+  noPageStyling,
+  react,
+  reactNative,
+  typescript,
+} from "@spudly/eslint-config";
+import reactPending from "@spudly/eslint-config/react-pending";
 
 // Shared config: @spudly/eslint-config (ported from Eciperay's
 // eslint.config.ts). This repo composes the subsets that match its code:
@@ -133,6 +142,35 @@ export default [
     files: ["packages/app/src/App.tsx", "packages/web/src/App.tsx"],
     rules: {
       "no-page-styling/no-page-styling": "off",
+    },
+  },
+  // Shared-rule adoptions from @spudly/eslint-config 0.10.0, at the
+  // package-prescribed 'warn' severity (promotion to 'error' follows
+  // the shared severity policy, on/after 2027-01-05): noDirectStacks
+  // (#136), noMarginSpacing (#137), noClassnameOutsideComponents
+  // (#139). Rules-only exports; this repo attaches its app-source
+  // paths, following noPageStyling above. The coverage-ignore rule
+  // (#140) already reaches this repo folded into `base` at 'error'.
+  ...noDirectStacks.map((block) => ({
+    ...block,
+    files: ["packages/app/src/**/*.{ts,tsx}", "packages/web/src/**/*.{ts,tsx}"],
+  })),
+  ...noMarginSpacing.map((block) => ({
+    ...block,
+    files: ["packages/app/src/**/*.{ts,tsx}", "packages/web/src/**/*.{ts,tsx}"],
+  })),
+  ...noClassnameOutsideComponents.map((block) => ({
+    ...block,
+    files: ["packages/app/src/**/*.tsx", "packages/web/src/**/*.tsx"],
+    ignores: ["**/components/**", "**/*.test.tsx"],
+  })),
+  {
+    // Entry-point carve-out, same as noPageStyling above: the two
+    // App.tsx entry points render a YStack inside the Tamagui
+    // provider bootstrap, before any @spudly/ui primitive exists.
+    files: ["packages/app/src/App.tsx", "packages/web/src/App.tsx"],
+    rules: {
+      "no-direct-stacks/no-direct-stacks": "off",
     },
   },
 ];

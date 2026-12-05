@@ -57,17 +57,9 @@ export default function DrillView({ store, verseId, onBack }: Props) {
     return <MemorizationSessionPage state="not-found" onBack={onBack} />;
   }
 
-  const peek = async (index: number): Promise<void> => {
-    if (revealed.has(index)) {
-      return;
-    }
-    const nextRevealed = new Set(revealed);
-    nextRevealed.add(index);
-    setRevealed(nextRevealed);
-    const nextPeeks = peeks + 1;
-    setPeeks(nextPeeks);
+  const saveProgress = async (forRound: number, forPeeks: number): Promise<void> => {
     await persistDrillProgress(
-      () => store.actions.setDrillProgress(verseId, round, nextPeeks),
+      () => store.actions.setDrillProgress(verseId, forRound, forPeeks),
       () => {
         setMessage(
           i18n._({
@@ -79,16 +71,29 @@ export default function DrillView({ store, verseId, onBack }: Props) {
     );
   };
 
+  const retryMessage = (): string =>
+    i18n._({
+      id: "drill.retryFeedback",
+      message:
+        "Not quite — you peeked {peeks, plural, one {# time} other {# times}} on {blanks, plural, one {# blank} other {# blanks}}. Try the round again.",
+      values: { peeks, blanks: blanks.size },
+    });
+
+  const peek = async (index: number): Promise<void> => {
+    if (revealed.has(index)) {
+      return;
+    }
+    const nextRevealed = new Set(revealed);
+    nextRevealed.add(index);
+    setRevealed(nextRevealed);
+    const nextPeeks = peeks + 1;
+    setPeeks(nextPeeks);
+    await saveProgress(round, nextPeeks);
+  };
+
   const nextRound = async (): Promise<void> => {
     if (gradeRound(blanks.size, peeks) === "retry") {
-      setMessage(
-        i18n._({
-          id: "drill.retryFeedback",
-          message:
-            "Not quite — you peeked {peeks, plural, one {# time} other {# times}} on {blanks, plural, one {# blank} other {# blanks}}. Try the round again.",
-          values: { peeks, blanks: blanks.size },
-        }),
-      );
+      setMessage(retryMessage());
       return;
     }
     if (round + 1 >= BLANK_FRACTIONS.length) {
@@ -112,17 +117,7 @@ export default function DrillView({ store, verseId, onBack }: Props) {
     setPeeks(0);
     setRevealed(new Set());
     setMessage(null);
-    await persistDrillProgress(
-      () => store.actions.setDrillProgress(verseId, next, 0),
-      () => {
-        setMessage(
-          i18n._({
-            id: "drill.progressSaveFailed",
-            message: "Couldn't save your progress — it isn't saved yet if you leave now.",
-          }),
-        );
-      },
-    );
+    await saveProgress(next, 0);
   };
 
   const sessionWords: MemorizationSessionPageWord[] = words.map((text, i) =>
