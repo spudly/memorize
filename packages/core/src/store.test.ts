@@ -38,7 +38,7 @@ describe("memorize store", () => {
     const store = createMemorizeStore(storage);
     await store.ready;
 
-    void store.actions.addVerse(VERSE);
+    await store.actions.addVerse(VERSE);
     await flush();
     expect(store.getState().data.verses).toHaveLength(1);
 
@@ -153,8 +153,8 @@ describe("memorize store", () => {
   test("does not add the same verse twice", async () => {
     const store = createMemorizeStore(memoryStorage());
     await store.ready;
-    void store.actions.addVerse(VERSE);
-    void store.actions.addVerse(VERSE);
+    await store.actions.addVerse(VERSE);
+    await store.actions.addVerse(VERSE);
     await flush();
     expect(store.getState().data.verses).toHaveLength(1);
   });
@@ -171,13 +171,13 @@ describe("memorize store", () => {
       reference: "Charity Never Faileth",
       text: "Plead for a desire to be filled with the gift of charity.",
     };
-    void legacyStore.actions.addVerse(legacy);
-    void legacyStore.actions.setDrillProgress(legacy.id, 2, 1);
+    await legacyStore.actions.addVerse(legacy);
+    await legacyStore.actions.setDrillProgress(legacy.id, 2, 1);
     await flush();
 
     const store = createMemorizeStore(storage);
     await store.ready;
-    void store.actions.addVerse({ ...legacy, id: "talks-3161" });
+    await store.actions.addVerse({ ...legacy, id: "talks-3161" });
     await flush();
     const verses = store.getState().data.verses;
     expect(verses).toHaveLength(1);
@@ -191,12 +191,12 @@ describe("memorize store", () => {
     // and must remain addable — legacy matching is never title-only.
     const store = createMemorizeStore(memoryStorage());
     await store.ready;
-    void store.actions.addVerse({
+    await store.actions.addVerse({
       id: "charity-never-faileth",
       reference: "Charity Never Faileth",
       text: "Plead for a desire to be filled with the gift of charity.",
     });
-    void store.actions.addVerse({
+    await store.actions.addVerse({
       id: "talks-3086",
       reference: "Charity Never Faileth",
       text: "Charity is not a single act or a single virtue.",
@@ -217,9 +217,9 @@ describe("memorize store", () => {
     };
     const store = createMemorizeStore(memoryStorage());
     await store.ready;
-    void store.actions.addVerse(chunk);
-    void store.actions.addVerse({ ...chunk, id: "charity-never-faileth" });
-    void store.actions.addVerse({ ...chunk, id: "charity-never-faileth-3" });
+    await store.actions.addVerse(chunk);
+    await store.actions.addVerse({ ...chunk, id: "charity-never-faileth" });
+    await store.actions.addVerse({ ...chunk, id: "charity-never-faileth-3" });
     await flush();
     expect(store.getState().data.verses).toHaveLength(1);
   });
@@ -242,11 +242,11 @@ describe("memorize store", () => {
     };
     const store = createMemorizeStore(memoryStorage());
     await store.ready;
-    void store.actions.addVerse(chunkB);
+    await store.actions.addVerse(chunkB);
     // Reordered response: B arrives under the canonical id, A under
     // a content suffix — neither id equals B's saved id positionally.
-    void store.actions.addVerse({ ...chunkB, id: "charity-never-faileth" });
-    void store.actions.addVerse({ ...chunkA, id: "charity-never-faileth~def456" });
+    await store.actions.addVerse({ ...chunkB, id: "charity-never-faileth" });
+    await store.actions.addVerse({ ...chunkA, id: "charity-never-faileth~def456" });
     await flush();
     const verses = store.getState().data.verses;
     expect(verses).toHaveLength(2);
@@ -279,15 +279,15 @@ describe("memorize store", () => {
 
     const store = createMemorizeStore(memoryStorage());
     await store.ready;
-    void store.actions.addVerse(chunkA);
-    void store.actions.addVerse(chunkBAlone);
+    await store.actions.addVerse(chunkA);
+    await store.actions.addVerse(chunkBAlone);
     await flush();
     expect(store.getState().data.verses).toHaveLength(2);
     // Re-adding either chunk (freshly mapped, same identity) dedupes.
     const chunkAAgain = mapSearchItem(chunkAItem);
     const chunkBAgain = mapSearchItem(chunkBItem);
-    if (chunkAAgain) void store.actions.addVerse(chunkAAgain);
-    if (chunkBAgain) void store.actions.addVerse(chunkBAgain);
+    if (chunkAAgain) await store.actions.addVerse(chunkAAgain);
+    if (chunkBAgain) await store.actions.addVerse(chunkBAgain);
     await flush();
     expect(store.getState().data.verses).toHaveLength(2);
   });
@@ -318,8 +318,8 @@ describe("memorize store", () => {
 
     const store = createMemorizeStore(memoryStorage());
     await store.ready;
-    void store.actions.addVerse(chunkA);
-    void store.actions.addVerse(chunkBAlone);
+    await store.actions.addVerse(chunkA);
+    await store.actions.addVerse(chunkBAlone);
     await flush();
     const verses = store.getState().data.verses;
     expect(verses).toHaveLength(2);
@@ -331,18 +331,18 @@ describe("memorize store", () => {
     if (!chunkBId) return;
 
     // Progress by id touches only its own entry.
-    void store.actions.setDrillProgress(chunkBId, 3, 1);
+    await store.actions.setDrillProgress(chunkBId, 3, 1);
     await flush();
     expect(store.getState().data.verses[0]?.drillRound).toBe(0);
     expect(store.getState().data.verses[1]?.drillRound).toBe(3);
 
     // Re-adding chunk B dedupes by chunkKey despite the allocated id.
-    void store.actions.addVerse(chunkBAlone);
+    await store.actions.addVerse(chunkBAlone);
     await flush();
     expect(store.getState().data.verses).toHaveLength(2);
 
     // Removal by id removes only chunk B.
-    void store.actions.removeVerse(chunkBId);
+    await store.actions.removeVerse(chunkBId);
     await flush();
     const remaining = store.getState().data.verses;
     expect(remaining).toHaveLength(1);
@@ -364,8 +364,8 @@ describe("memorize store", () => {
       reference: "Charity Never Faileth",
       text: "Second chunk of the Allred talk.",
     };
-    void legacyStore.actions.addVerse(legacy);
-    void legacyStore.actions.setDrillProgress(legacy.id, 2, 1);
+    await legacyStore.actions.addVerse(legacy);
+    await legacyStore.actions.setDrillProgress(legacy.id, 2, 1);
     await flush();
 
     const chunkB = mapSearchItem({
@@ -386,7 +386,7 @@ describe("memorize store", () => {
 
     const store = createMemorizeStore(storage);
     await store.ready;
-    void store.actions.addVerse(chunkB);
+    await store.actions.addVerse(chunkB);
     await flush();
     let verses = store.getState().data.verses;
     expect(verses).toHaveLength(1);
@@ -401,7 +401,7 @@ describe("memorize store", () => {
     const store2 = createMemorizeStore(storage);
     await store2.ready;
     expect(store2.getState().data.verses[0]?.verse.chunkKey).toBe(chunkB.chunkKey);
-    void store2.actions.addVerse(chunkA);
+    await store2.actions.addVerse(chunkA);
     await flush();
     verses = store2.getState().data.verses;
     expect(verses).toHaveLength(2);
@@ -412,7 +412,7 @@ describe("memorize store", () => {
     const storage = memoryStorage();
     const legacyStore = createMemorizeStore(storage);
     await legacyStore.ready;
-    void legacyStore.actions.addVerse({
+    await legacyStore.actions.addVerse({
       id: "charity-never-faileth",
       reference: "Charity Never Faileth",
       text: "Plead for a desire to be filled with the gift of charity.",
@@ -432,7 +432,7 @@ describe("memorize store", () => {
     });
     expect(incoming).not.toBeNull();
     if (!incoming) return;
-    void store.actions.addVerse(incoming);
+    await store.actions.addVerse(incoming);
     await flush();
     expect(store.getState().data.verses).toHaveLength(1);
   });
@@ -440,9 +440,9 @@ describe("memorize store", () => {
   test("removes a verse", async () => {
     const store = createMemorizeStore(memoryStorage());
     await store.ready;
-    void store.actions.addVerse(VERSE);
+    await store.actions.addVerse(VERSE);
     await flush();
-    void store.actions.removeVerse(VERSE.id);
+    await store.actions.removeVerse(VERSE.id);
     await flush();
     expect(store.getState().data.verses).toHaveLength(0);
   });
@@ -450,16 +450,16 @@ describe("memorize store", () => {
   test("tracks drill progress and completion", async () => {
     const store = createMemorizeStore(memoryStorage());
     await store.ready;
-    void store.actions.addVerse(VERSE);
+    await store.actions.addVerse(VERSE);
     await flush();
 
-    void store.actions.setDrillProgress(VERSE.id, 2, 1);
+    await store.actions.setDrillProgress(VERSE.id, 2, 1);
     await flush();
     expect(store.getState().data.verses[0]?.drillRound).toBe(2);
     expect(store.getState().data.verses[0]?.drillPeeks).toBe(1);
 
     const now = new Date("2026-05-01T00:00:00.000Z");
-    void store.actions.completeDrill(VERSE.id, now);
+    await store.actions.completeDrill(VERSE.id, now);
     await flush();
     const entry = store.getState().data.verses[0];
     expect(entry?.status).toBe("memorized");
@@ -469,11 +469,11 @@ describe("memorize store", () => {
   test("records reviews and advances the schedule", async () => {
     const store = createMemorizeStore(memoryStorage());
     await store.ready;
-    void store.actions.addVerse(VERSE);
+    await store.actions.addVerse(VERSE);
     await flush();
 
     const before = store.getState().data.verses[0]?.nextReviewAt;
-    void store.actions.recordReview(VERSE.id, "remembered", new Date("2026-06-01T00:00:00.000Z"));
+    await store.actions.recordReview(VERSE.id, "remembered", new Date("2026-06-01T00:00:00.000Z"));
     await flush();
     const after = store.getState().data.verses[0];
     expect(after?.reviewsCompleted).toBe(1);
@@ -544,13 +544,13 @@ describe("memorize store", () => {
     expect(getResult.chunkKey).toBeDefined();
     expect(getResult.sourceType).toBeUndefined();
 
-    void store.actions.addVerse(getResult);
+    await store.actions.addVerse(getResult);
     await flush();
     expect(store.getState().data.verses).toHaveLength(1);
     const writesAfterAdd = writes;
     const updatedAtAfterAdd = store.getState().data.updatedAt;
 
-    void store.actions.addVerse(getResult);
+    await store.actions.addVerse(getResult);
     await flush();
     expect(store.getState().data.verses).toHaveLength(1);
     expect(writes).toBe(writesAfterAdd);
@@ -582,12 +582,12 @@ describe("memorize store", () => {
     expect(chunk).not.toBeNull();
     if (!chunk) return;
 
-    void store.actions.addVerse(chunk);
+    await store.actions.addVerse(chunk);
     await flush();
     const writesAfterAdd = writes;
     const updatedAtAfterAdd = store.getState().data.updatedAt;
 
-    void store.actions.addVerse(chunk);
+    await store.actions.addVerse(chunk);
     await flush();
     expect(store.getState().data.verses).toHaveLength(1);
     expect(writes).toBe(writesAfterAdd);
@@ -608,11 +608,11 @@ describe("memorize store", () => {
       text: "Plead for a desire to be filled with the gift of charity.",
       chunkKey: "talks:3161:abc123",
     };
-    void store.actions.addVerse(keyOnly);
-    void store.actions.setDrillProgress(keyOnly.id, 2, 1);
+    await store.actions.addVerse(keyOnly);
+    await store.actions.setDrillProgress(keyOnly.id, 2, 1);
     await flush();
 
-    void store.actions.addVerse({ ...keyOnly, sourceType: "talks", sourceId: "3161" });
+    await store.actions.addVerse({ ...keyOnly, sourceType: "talks", sourceId: "3161" });
     await flush();
     const verses = store.getState().data.verses;
     expect(verses).toHaveLength(1);
