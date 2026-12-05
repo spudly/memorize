@@ -25,7 +25,7 @@ import { test } from "node:test";
 
 import { drillIdFromUrl, routeDrillUrl } from "./drillLink";
 
-void test("the matcher accepts only the canonical drill route", () => {
+await test("the matcher accepts only the canonical drill route", () => {
   assert.equal(drillIdFromUrl("memorize://drill/john-3-16"), "john-3-16");
   assert.equal(drillIdFromUrl("memorize://drill/john-3-16/"), "john-3-16");
   assert.equal(drillIdFromUrl("memorize://drill/"), null, "empty ids do not match");
@@ -38,12 +38,12 @@ void test("the matcher accepts only the canonical drill route", () => {
   assert.equal(drillIdFromUrl(""), null);
 });
 
-void test("the matcher percent-decodes ids, with a raw-id fallback for malformed escapes", () => {
+await test("the matcher percent-decodes ids, with a raw-id fallback for malformed escapes", () => {
   assert.equal(drillIdFromUrl("memorize://drill/john%203%3A16"), "john 3:16");
   assert.equal(drillIdFromUrl("memorize://drill/%E0%A4%A"), "%E0%A4%A");
 });
 
-void test("cold-start and warm urls both route the decoded id to the opener", () => {
+await test("cold-start and warm urls both route the decoded id to the opener", () => {
   const opened: string[] = [];
   const open = (id: string): void => {
     opened.push(id);

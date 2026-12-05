@@ -134,8 +134,18 @@ export default function DrillView({ store, verseId, onBack }: Props) {
       feedback={message}
       isFinalRound={round + 1 >= BLANK_FRACTIONS.length}
       onBack={onBack}
-      onBlankReveal={(index) => void peek(index)}
-      onAdvance={() => void nextRound()}
+      onBlankReveal={(index) => {
+        peek(index).catch(() => {
+          // peek's saves surface failures through the session
+          // message (persistDrillProgress); no further channel.
+        });
+      }}
+      onAdvance={() => {
+        nextRound().catch(() => {
+          // nextRound's saves surface failures through the session
+          // message (persistDrillProgress / finishDrill).
+        });
+      }}
     />
   );
 }

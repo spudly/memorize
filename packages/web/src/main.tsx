@@ -24,4 +24,4 @@ const render = (): void => {
     </React.StrictMode>,
   );
 };
-void activateForClient().then(render, render);
+activateForClient().then(render, render);
