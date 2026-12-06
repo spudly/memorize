@@ -64,16 +64,14 @@ function gospelApiMiddleware(
 }
 
 /**
- * Dev/preview stand-in for the Vercel edge function in api/[...path].ts.
- * Without it, /api/* falls through to the SPA fallback and returns
- * index.html. It runs the same shared handler (api/_handler.ts) in-process,
- * so local behavior matches production: same endpoint allowlist, same key
- * rules. The server key is resolved once per config load (shell env first,
- * then packages/web/.env.local, mirroring the Vercel secret) and passed to
- * the handler explicitly — deliberately NOT written into process.env, so
- * editing .env.local and reloading the config can never leave a stale key
- * behind. With no key set, the client's own Authorization header is passed
- * through.
+ * Dev/preview stand-in for the Vercel edge function in api/[...path].ts. Without it, /api/*
+ * falls through to the SPA fallback and returns index.html. It runs the same shared handler
+ * (api/_handler.ts) in-process, so local behavior matches production: same endpoint
+ * allowlist, same key rules. The server key is resolved once per config load (shell env
+ * first, then packages/web/.env.local, mirroring the Vercel secret) and passed to the handler
+ * explicitly — deliberately NOT written into process.env, so editing .env.local and reloading
+ * the config can never leave a stale key behind. With no key set, the client's own
+ * Authorization header is passed through.
  */
 function gospelApiDevProxy(serverKey: string | undefined): Plugin {
   const middleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => {

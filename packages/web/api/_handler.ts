@@ -1,28 +1,8 @@
 /**
- * Same-origin proxy for the gospel-engine scripture API — shared handler.
- *
- * The API at https://engine.ibeco.me sends no CORS headers, so browsers block
- * the web app from calling it directly. This handler receives requests at
- * /api/* on the app's own origin and forwards them server-side, where CORS
- * does not apply. It runs in two places:
- *
- * - Production: the Vercel edge function in [...path].ts (same directory),
- *   which re-exports this handler.
- * - Local development: a dev-only Vite plugin in vite.config.ts, so
- *   `npm run dev` serves /api exactly like production instead of falling
- *   through to the SPA index.html.
- *
- * The API key comes from the GOSPEL_ENGINE_API_KEY environment variable (a
- * Vercel secret in production; never shipped to the browser), or from the
- * optional serverKey argument — the Vite dev plugin passes the key it
- * resolved from packages/web/.env.local explicitly, so a stale value can
- * never linger in process.env across config reloads. When a key is
- * available, it always wins — any Authorization header the client sent is
- * ignored. When it is not, the client's own Authorization header is passed
- * through instead. The key is never logged or returned.
- *
- * This is deliberately not an open proxy: the upstream origin is hardcoded
- * and only the scripture endpoints below may be reached through it.
+ * Same-origin proxy for the gospel-engine scripture API — shared handler. The API at https://engine.ibeco.me sends no CORS headers, so browsers block the web app from calling it directly; this handler receives requests at /api/* on the app's own origin and forwards them server-side, where CORS does not apply.
+ * It runs in two places: production, as the Vercel edge function in [...path].ts (same directory), which re-exports this handler; and local development, as a dev-only Vite plugin in vite.config.ts, so `npm run dev` serves /api exactly like production instead of falling through to the SPA index.html.
+ * The API key comes from the GOSPEL_ENGINE_API_KEY environment variable (a Vercel secret in production; never shipped to the browser), or from the optional serverKey argument — the Vite dev plugin passes the key it resolved from packages/web/.env.local explicitly, so a stale value can never linger in process.env across config reloads.
+ * When a key is available, it always wins — any Authorization header the client sent is ignored. When it is not, the client's own Authorization header is passed through instead. The key is never logged or returned. This is deliberately not an open proxy: the upstream origin is hardcoded and only the scripture endpoints below may be reached through it.
  */
 
 const UPSTREAM_ORIGIN = "https://engine.ibeco.me";

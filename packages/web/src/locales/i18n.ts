@@ -3,20 +3,14 @@ import { i18n as globalI18n, setupI18n, type I18n, type Messages } from "@lingui
 import { messages as enUSMessages } from "./en-US";
 
 /**
- * Lingui activation for @memorize/web (#110).
- *
- * Locale resolution precedence (decided 2026-11-07): a stored user
- * choice wins, then the device / `Accept-Language` candidates in
- * order, then en-US. Only en-US is a real locale for now; en-XA is
- * the standing pseudo-locale in the test matrix.
- *
- * The module is isomorphic: it touches no browser globals, so the
- * planned SSR work can import it server-side and activate an
- * explicit locale per request via {@link createI18n} /
- * {@link loadCatalog}. The exported `i18n` singleton is the
- * client-side instance; callers that render on the server should
- * create their own instance with an explicit locale argument.
- * @public — i18n foundation API (#110): public surface retained for the sequenced DS #539 voice wiring; exercised by the packages' i18n contract tests.
+ * Lingui activation for @memorize/web (#110). Locale precedence
+ * (decided 2026-11-07): a stored user choice wins, then device /
+ * `Accept-Language` candidates in order, then en-US (the only real
+ * locale; en-XA is the test pseudo-locale). Isomorphic — no browser
+ * globals — so SSR can import it and activate per request via
+ * {@link createI18n} / {@link loadCatalog}; the exported `i18n`
+ * singleton is client-side, so server callers create their own.
+ * @public — i18n foundation API (#110): retained for the sequenced DS #539 voice wiring; exercised by the packages' i18n contract tests.
  */
 export const SUPPORTED_LOCALES = ["en-US", "en-XA"] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];

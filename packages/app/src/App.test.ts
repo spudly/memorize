@@ -1,24 +1,11 @@
 /**
- * Behavioral tests for the native drill deep link (DS #425, #96):
- * `memorize://drill/<id>` is the canonical drill destination on
- * native. The matcher and the routing helper App uses for both
- * entry paths live in src/drillLink.ts, so they are exercised
- * directly here:
- *
- * 1. Both entry paths — cold start (Linking.getInitialURL) and
- *    warm opens (the Linking "url" event) — hand their URL to
- *    routeDrillUrl, which routes it through drillIdFromUrl and
- *    hands the decoded id to the opener (App passes
- *    setDrillingId, whose DrillScreen is keyed by that id, so a
- *    warm link that changes the verse remounts the screen instead
- *    of carrying the previous verse's drill state into the new
- *    verse — DrillScreen initializes its round/peeks state from
- *    the verse on mount only).
- * 2. The matcher is anchored to the drill route: a single
- *    non-empty id segment (no /, ?, or #), one optional trailing
- *    slash, and percent-decoding with a raw-id fallback for
- *    malformed escapes — so non-drill URLs, empty ids, and extra
- *    path segments never open a drill.
+ * Behavioral tests for the native drill deep link (DS #425, #96): `memorize://drill/<id>`
+ * is canonical on native; the matcher and routing helper live in src/drillLink.ts and are
+ * exercised here. Both entry paths (cold `Linking.getInitialURL`, warm "url" event) go
+ * through routeDrillUrl -> drillIdFromUrl -> the opener (setDrillingId; DrillScreen is
+ * keyed by id, so a warm link remounts instead of carrying the previous verse's
+ * mount-only state). The matcher is anchored: one non-empty id segment (no /, ?, #),
+ * optional trailing slash, percent-decoding with a raw-id fallback for malformed escapes.
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
