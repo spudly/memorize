@@ -12,23 +12,21 @@ import {
 } from "@memorize/core";
 
 /**
- * Search tab host (#49): renders the DS VerseSearchPage and keeps
- * every piece of state and business logic app-side — the query
- * text, the search against the scripture data source, the error
- * composition (the caught error's message, or the "Search failed"
- * fallback), and the store mutation all live in @memorize/core (searchFlow);
- * this screen owns only the React state. Results cross the
- * boundary as {id, reference, text, added} view-models; the page
- * reports an add by id and the host resolves it back to the full
- * Verse the store action takes.
- *
- * The page brings its own ScreenContainer shell (scrollable off),
- * per its DS contract; the app chrome — the "Memorize" title and
- * the tab bar in App.tsx — stays app-side.
+ * Search tab host (#49): renders the DS VerseSearchPage; all state
+ * and business logic stay app-side — query, search, error
+ * composition (caught message or "Search failed" fallback), and
+ * store mutation live in @memorize/core (searchFlow); this screen
+ * owns only React state. Results cross as {id, reference, text,
+ * added} view-models; an add by id resolves back to the full Verse
+ * the store action takes. The page brings its own ScreenContainer
+ * shell (scrollable off); the app chrome stays app-side.
  */
 type Props = {
+  /** The memorize store holding the verse library and its actions. */
   store: MemorizeStore;
+  /** The scripture data source to search for verses. */
   dataSource: ScriptureDataSource;
+  /** Whether search is using the demo data source. */
   usingDemo: boolean;
 };
 
@@ -83,7 +81,12 @@ const SearchScreen: FC<Props> = ({ store, dataSource, usingDemo }) => {
     <VerseSearchPage
       query={query}
       onQueryChange={setQuery}
-      onSearch={() => void runSearch()}
+      onSearch={() => {
+        runSearch().catch(() => {
+          // runSearch reports failures through the page's error
+          // state; a rejection here has no further channel.
+        });
+      }}
       isSearching={busy}
       usingDemo={usingDemo}
       errorMessage={error}

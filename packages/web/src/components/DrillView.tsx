@@ -12,8 +12,11 @@ import {
 } from "@memorize/core";
 
 type Props = {
+  /** The memorize store holding the verse library and its actions. */
   store: MemorizeStore;
+  /** The id of the verse to drill. */
   verseId: string;
+  /** Callback invoked to navigate back from the drill. */
   onBack: () => void;
 };
 
@@ -134,8 +137,18 @@ const DrillView: FC<Props> = ({ store, verseId, onBack }) => {
       feedback={message}
       isFinalRound={round + 1 >= BLANK_FRACTIONS.length}
       onBack={onBack}
-      onBlankReveal={(index) => void peek(index)}
-      onAdvance={() => void nextRound()}
+      onBlankReveal={(index) => {
+        peek(index).catch(() => {
+          // peek's saves surface failures through the session
+          // message (persistDrillProgress); no further channel.
+        });
+      }}
+      onAdvance={() => {
+        nextRound().catch(() => {
+          // nextRound's saves surface failures through the session
+          // message (persistDrillProgress / finishDrill).
+        });
+      }}
     />
   );
 };

@@ -23,7 +23,7 @@ const RETRY = {
     "Not quite — you peeked {peeks, plural, one {# time} other {# times}} on {blanks, plural, one {# blank} other {# blanks}}. Try the round again.",
 };
 
-void test("the en-US compiled catalog renders the migrated strings", () => {
+await test("the en-US compiled catalog renders the migrated strings", () => {
   const instance = createI18n("en-US");
   assert.equal(instance._({ id: "app.title", message: "Memorize" }), "Memorize");
   assert.equal(instance._({ id: "tab.myVerses", message: "My verses" }), "My verses");
@@ -37,7 +37,7 @@ void test("the en-US compiled catalog renders the migrated strings", () => {
   );
 });
 
-void test("the ICU plural message renders singular and plural in en-US", () => {
+await test("the ICU plural message renders singular and plural in en-US", () => {
   const instance = createI18n("en-US");
   assert.equal(
     instance._({ ...RETRY, values: { peeks: 1, blanks: 1 } }),
@@ -49,7 +49,7 @@ void test("the ICU plural message renders singular and plural in en-US", () => {
   );
 });
 
-void test("the en-XA pseudo-locale renders the same plurals, pseudo-localized", async () => {
+await test("the en-XA pseudo-locale renders the same plurals, pseudo-localized", async () => {
   const instance = createI18n("en-XA", await loadCatalog("en-XA"));
   const one = instance._({ ...RETRY, values: { peeks: 1, blanks: 2 } });
   const many = instance._({ ...RETRY, values: { peeks: 4, blanks: 2 } });
@@ -59,7 +59,7 @@ void test("the en-XA pseudo-locale renders the same plurals, pseudo-localized", 
   assert.match(instance._({ id: "tab.search", message: "Search" }), /Śēàŕćĥ/);
 });
 
-void test("the i18n module keeps the decided precedence: stored, then candidates, then en-US", () => {
+await test("the i18n module keeps the decided precedence: stored, then candidates, then en-US", () => {
   assert.equal(resolveLocale({ stored: "en-XA", candidates: ["en-US"] }), "en-XA");
   assert.equal(resolveLocale({ stored: null, candidates: ["fr-FR", "en-GB"] }), "en-US");
   assert.equal(resolveLocale({ stored: null, candidates: ["en-XA", "en-US"] }), "en-XA");
@@ -67,7 +67,7 @@ void test("the i18n module keeps the decided precedence: stored, then candidates
   assert.equal(resolveLocale({}), "en-US");
 });
 
-void test("createI18n activates an explicit locale and loadCatalog caches catalogs", async () => {
+await test("createI18n activates an explicit locale and loadCatalog caches catalogs", async () => {
   const catalog = await loadCatalog("en-XA");
   assert.equal(await loadCatalog("en-XA"), catalog, "a loaded catalog is served from cache");
   const instance = createI18n("en-XA", catalog);
@@ -79,7 +79,7 @@ void test("createI18n activates an explicit locale and loadCatalog caches catalo
   );
 });
 
-void test("activateForClient resolves the stored choice before the device candidates", async () => {
+await test("activateForClient resolves the stored choice before the device candidates", async () => {
   const originalWindow = globalThis.window;
   const originalNavigator = globalThis.navigator;
   Object.defineProperty(globalThis, "window", {
@@ -103,7 +103,7 @@ void test("activateForClient resolves the stored choice before the device candid
   }
 });
 
-void test("the Vite config wires the Lingui plugin and the Babel macro transform", async () => {
+await test("the Vite config wires the Lingui plugin and the Babel macro transform", async () => {
   const viteModule = await import("../../vite.config");
   const viteConfig = viteModule.default as unknown as (
     env: { mode: string; command: string },

@@ -4,19 +4,18 @@ import type { MemorizeStore } from "@memorize/core";
 import { useLingui } from "@lingui/react";
 
 type Props = {
+  /** The memorize store holding the verse library and its actions. */
   store: MemorizeStore;
 };
 
 /**
- * "My verses" tab — a thin host over the DS MyVersesPage (#96).
- * The store and the remove mutation stay app-side. Drill
- * navigation is NOT a callback: each row carries its canonical
- * `/drill/<id>` href (DS #425) and App parses that route on load
- * and opens the drill session for the verse.
- *
- * The next-review line crosses pre-composed with the app's locale
- * date format; no scheduled review means the key is absent, so no
- * line renders (the page's contract).
+ * "My verses" tab — a thin host over the DS MyVersesPage (#96). The
+ * store and the remove mutation stay app-side. Drill navigation is NOT
+ * a callback: each row carries its canonical `/drill/<id>` href (DS
+ * #425) and App parses that route on load and opens the drill session
+ * for the verse. The next-review line crosses pre-composed with the
+ * app's locale date format; no scheduled review means the key is
+ * absent, so no line renders (the page's contract).
  */
 const VersesTab: FC<Props> = ({ store }) => {
   const { i18n } = useLingui();
@@ -39,7 +38,17 @@ const VersesTab: FC<Props> = ({ store }) => {
       : {}),
   }));
 
-  return <MyVersesPage verses={items} onRemoveVerse={(id) => void store.actions.removeVerse(id)} />;
+  return (
+    <MyVersesPage
+      verses={items}
+      onRemoveVerse={(id) => {
+        store.actions.removeVerse(id).catch(() => {
+          // The removal is applied in memory before persistence
+          // and this surface has no error channel for a failed save.
+        });
+      }}
+    />
+  );
 };
 
 export default VersesTab;

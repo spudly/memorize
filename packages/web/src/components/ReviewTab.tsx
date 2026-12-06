@@ -3,6 +3,7 @@ import { MemorizeReviewPage, type MemorizeReviewPageVerse } from "@spudly/ui";
 import { dueVerses, type MemorizeStore } from "@memorize/core";
 
 type Props = {
+  /** The memorize store holding the verse library and its actions. */
   store: MemorizeStore;
 };
 
@@ -26,10 +27,15 @@ const ReviewTab: FC<Props> = ({ store }) => {
     <MemorizeReviewPage
       verses={verses}
       onRememberedPress={(verseId) => {
-        void store.actions.recordReview(verseId, "remembered");
+        store.actions.recordReview(verseId, "remembered").catch(() => {
+          // The outcome is applied in memory before persistence and
+          // this surface has no error channel for a failed save.
+        });
       }}
       onForgotPress={(verseId) => {
-        void store.actions.recordReview(verseId, "forgot");
+        store.actions.recordReview(verseId, "forgot").catch(() => {
+          // Same as onRememberedPress: no error channel here.
+        });
       }}
     />
   );

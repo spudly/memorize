@@ -236,15 +236,14 @@ const HTML_ENTITIES: Record<string, string> = {
 };
 
 /**
- * Backslash-escaped ASCII punctuation is literal text in Markdown,
- * never markup: `\*faith\*` is the literal string `*faith*`, not
- * emphasis, and `\[` never opens a link. The markup passes below are
- * not escape-aware (their regexes would strip the escaped `*`, `_`,
- * or backtick as a delimiter and leave the backslashes behind), so
+ * Backslash-escaped ASCII punctuation is literal text, never markup:
+ * `\*faith\*` is the literal `*faith*`, and `\[` never opens a link.
+ * The markup passes are not escape-aware (their regexes would strip
+ * the escaped `*`, `_`, or backtick and leave the backslashes), so
  * each escaped punctuation character is protected as a private-use
- * placeholder before any cleanup runs and restored verbatim only
- * after every pass — including entity decoding, so `\&amp;` restores
- * to the literal text `&amp;` rather than decoding to `&`.
+ * placeholder before cleanup and restored verbatim after every
+ * pass — including entity decoding, so `\&amp;` restores to the
+ * literal `&amp;` rather than decoding to `&`.
  */
 const ESCAPED_PUNCTUATION = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
 const ESCAPE_PLACEHOLDER_BASE = 0xe0_00;
@@ -265,14 +264,12 @@ function restoreEscapedPunctuation(text: string): string {
 /**
  * Drop replacement-character corruption from engine text (#77):
  * U+FFFD itself, plus unpaired surrogates, which render as U+FFFD.
- * Well-formed surrogate pairs (real astral characters in engine
- * text, e.g. the 🎧 audio marker) are untouched. The surrogates go
- * FIRST: dropping U+FFFD first could fuse two unpaired halves that
- * happened to surround one ("\uD83D\uFFFD\uDE00") into a fabricated
- * character (😀) neither half ever formed. Applied in toPlainText
- * once code spans are captured, and again to code-span content when
- * it is restored — span content bypasses the main cleanup behind
- * its placeholder, so it needs the same treatment on the way back.
+ * Well-formed surrogate pairs (real astral characters, e.g. the
+ * 🎧 audio marker) are untouched. Surrogates go FIRST: dropping
+ * U+FFFD first could fuse two unpaired halves around one
+ * ("\uD83D\uFFFD\uDE00") into a fabricated character (😀). Applied
+ * in toPlainText once code spans are captured, and again to
+ * code-span content on restore — spans bypass the main cleanup.
  */
 function dropReplacementArtifacts(text: string): string {
   return text
@@ -281,21 +278,13 @@ function dropReplacementArtifacts(text: string): string {
 }
 
 /**
- * Placeholder pair for protected code spans, chosen per input. Any
- * FIXED pair can collide with literal engine text: the previously
- * used U+E060/U+E061 pair was itself a regression fix for an earlier
- * pair, and a literal "\uE0660\uE067" sequence in source text was
- * read back as "span 0" at restore time and replaced with that
- * span's content ("`Faith` and \uE0660\uE067 end" came out as
- * "Faith and Faith end"). So the pair is selected for each input:
- * the first candidate whose "<start><digits><end>" pattern appears
- * in none of the text's raw, entity-decoded, or artifact-cleaned
- * forms (an entity like "&#57446;" decodes to U+E066 later in the
- * pipeline, and dropping a U+FFFD can join a split sequence, so a
- * placeholder those passes could produce is a collision too).
- * Candidates sit in the private-use area clear of the escape
- * placeholders above (U+E000–U+E01F), starting at the historical
- * U+E066/U+E067 so ordinary text is unchanged.
+ * Placeholder pair for protected code spans, chosen per input: any FIXED pair can collide
+ * with literal engine text (a literal "\uE0660\uE067" sequence was read back as "span 0" and
+ * replaced with that span's content). Use the first candidate whose "<start><digits><end>"
+ * pattern appears in none of the text's raw, entity-decoded, or artifact-cleaned forms
+ * (e.g. "&#57446;" decodes to U+E066 later; dropping a U+FFFD can join a split sequence).
+ * Candidates sit in the private-use area clear of the escape placeholders
+ * (U+E000–U+E01F), starting at the historical U+E066/U+E067.
  */
 type CodeSpanMarkers = {
   start: string;
@@ -383,17 +372,13 @@ function chooseCodeSpanMarkers(text: string): CodeSpanMarkers {
 }
 
 /**
- * Unwrap code spans whose content the replacement-artifact cleanup
- * reduces to nothing or to whitespace alone. Their placeholders
- * otherwise survive until restoreCodeSpans — after whitespace
- * normalization and trimming — so a corruption-only span left stray
- * whitespace behind: "`\uFFFD` `\uFFFD`" restored to a single space
- * and "` \uFFFD `" to two, and buildVerse kept both as blank cards
- * because the restored text is nonempty. Unwrapping here, before
- * normalization, feeds the cleaned content ("" or the whitespace
- * that survives) into the normal whitespace pass, which tidies the
- * gap exactly as it does for corruption dropped outside a span.
- * Spans with any non-whitespace cleaned content stay protected.
+ * Unwrap code spans whose content the replacement-artifact cleanup reduces to nothing or
+ * whitespace alone. Their placeholders would otherwise survive until restoreCodeSpans —
+ * after whitespace normalization — so a corruption-only span left stray whitespace
+ * ("`\uFFFD` `\uFFFD`" restored to one space) and buildVerse kept it as a blank card.
+ * Unwrapping here, before normalization, feeds the cleaned content into the normal
+ * whitespace pass, which tidies the gap as it does for corruption outside a span. Spans
+ * with any non-whitespace cleaned content stay protected.
  */
 function unwrapEmptiedCodeSpans(text: string, spans: string[], markers: CodeSpanMarkers): string {
   const emptied = new Map<number, string>();
@@ -542,15 +527,14 @@ function bracketMatches(text: string, boundaries: number[]): Map<number, number>
 }
 
 /**
- * Index of the ")" closing an inline link whose "(" is at `open`,
- * or -1 when there is no well-formed close before `limit`. The
+ * Index of the ")" closing an inline link whose "(" is at `open`, or
+ * -1 when there is no well-formed close before `limit`. The
  * destination is scanned with a paren-depth counter (nested parens
- * stay inside it), and an optional title after the destination is
- * parsed separately: a quoted title ("…" or '…') may itself contain
- * parentheses, which belong to the title, not the destination, and a
- * parenthesized title is skipped as a balanced group. Without the
- * separate title parse, a title like "Faith ) hope" ended the link
- * early and leaked the rest of the title into the text.
+ * stay inside it); an optional title is parsed separately — a quoted
+ * title ("…" or '…') may contain parentheses belonging to the title,
+ * and a parenthesized title is skipped as a balanced group. Without
+ * that, a title like "Faith ) hope" ended the link early and leaked
+ * the rest of the title into the text.
  */
 // Index just past a quoted title starting at `j`, or -1 when it
 // never closes before `limit`.
@@ -671,23 +655,14 @@ function parenDepthEnd(text: string, open: number, limit: number): number {
 }
 
 /**
- * Replace Markdown images and links with their alt/link text.
- *
- * Inline destinations are scanned with a paren-depth counter, so
- * parentheses nested any number of levels deep stay inside the
- * destination instead of ending it early. Two failure shapes from
- * live engine text get a bounded fallback when no balanced close
- * exists on the line: an unbalanced "(" in the destination (the
- * link's own closing paren was already spent as an inner close) ends
- * at the first ")" on the line, and a destination cut off mid-URL
- * ends at the line's end — in both cases the readable label survives
- * and the prose after the line is untouched. Reference-style
- * ("[text][ref]") forms keep their text the same way, a bare
- * "[word]" with no destination is ordinary text and stays, and an
- * escaped bracket ("\[") never opens a link. A link an excerpt
- * truncated mid-label at the end of the input ("…; [Obedi") loses
- * only its dangling bracket: the partial label stays as plain text
- * (#76).
+ * Replace Markdown images and links with their alt/link text. Inline destinations are
+ * scanned with a paren-depth counter, so nested parentheses stay inside the destination.
+ * Two failure shapes from live engine text get a bounded fallback when no balanced close
+ * exists on the line: an unbalanced "(" ends at the first ")" on the line, and a destination
+ * cut off mid-URL ends at the line's end — in both cases the label survives and later prose
+ * is untouched. Reference-style ("[text][ref]") forms keep their text, a bare "[word]"
+ * stays, an escaped "\[" never opens a link, and a link truncated mid-label ("…; [Obedi")
+ * loses only its dangling bracket (#76).
  */
 function fragmentHasUnmatchedCloseParen(text: string, open: number): boolean {
   const openParenPlaceholder = String.fromCodePoint(
@@ -899,19 +874,13 @@ function stripMarkdownLinks(text: string, definedRefs: Set<string> = new Set<str
 }
 
 /**
- * Convert engine source text to readable plain text (#74).
- *
- * Scripture verses arrive as plain text, but full-library results for
- * talks, manuals, and study aids carry their source markup inline:
- * markdown images (`![Elaine L. Jack](https://…)`), footnote markup
- * (`<sup>[1](#fn-1)</sup>`, `<a id="fn-21"></a>`), markdown headings
- * (`# Prayer`), emphasis markers, and raw HTML tags — and search
- * snippets can carry U+FFFD replacement characters where the engine's
- * byte-wise excerpt cut a multibyte character in two (#77). Both apps
- * render `Verse.text` as-is, so the markup is stripped here, at the
- * single mapping choke point, keeping the readable words and dropping
- * the syntax around them. Plain text passes through unchanged apart
- * from whitespace normalization.
+ * Convert engine source text to readable plain text (#74). Scripture verses arrive as
+ * plain text, but full-library results (talks, manuals, study aids) carry source markup
+ * inline: markdown images, footnote markup (`<sup>[1](#fn-1)</sup>`), headings, emphasis,
+ * and raw HTML — and search snippets can carry U+FFFD where the engine's byte-wise excerpt
+ * cut a multibyte character in two (#77). Both apps render `Verse.text` as-is, so markup
+ * is stripped here, at the single mapping choke point, keeping the readable words. Plain
+ * text passes through unchanged apart from whitespace normalization.
  */
 function collectDefinedRefs(text: string): Set<string> {
   const definedRefs = new Set<string>();
@@ -972,17 +941,15 @@ function stripHtmlMarkup(text: string): string {
 }
 
 function stripEmphasisMarkers(text: string): string {
-  // Emphasis and code markers keep the words they wrap. Delimiters
-  // must hug non-whitespace content, so literal operators in ordinary
-  // text (e.g. "2 * 3 * 4") are not mistaken for emphasis.
-  // Asterisk pairs whose closing marker runs into another digit are
-  // arithmetic, not emphasis ("2*3*4", "2**3**4"): the closing-side
-  // (?!\d) keeps those intact, while emphasis that merely follows a
-  // digit ("1*st*", "1**st**") or wraps digits ("**3**") still
-  // unwraps. The captured content may not itself contain the delimiter
-  // pair, so when the digit guard rejects a closing pair the match
-  // fails there instead of swallowing a later emphasis span
-  // ("2**3**4 and **faith**" keeps the operator, unwraps "faith").
+  // Emphasis/code markers keep the words they wrap. Delimiters must
+  // hug non-whitespace content, so literal operators (e.g. "2 * 3 * 4")
+  // are not mistaken for emphasis. Asterisk pairs whose closing marker
+  // runs into another digit are arithmetic, not emphasis ("2*3*4",
+  // "2**3**4"): the closing-side (?!\d) guard below keeps those intact,
+  // while emphasis following a digit ("1*st*") or wrapping digits
+  // ("**3**") still unwraps. Captured content may not contain the
+  // delimiter pair, so a rejected closing pair fails the match there
+  // instead of swallowing a later span ("2**3**4 and **faith**").
   let out = text.replaceAll(/(\*\*|__)(?!\s)((?:(?!\1)[\s\S])*?)(?<!\s)\1(?!\d)/g, "$2");
   out = out.replaceAll(/~~(?!\s)([\s\S]*?)(?<!\s)~~/g, "$1");
   out = out.replaceAll(/(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\d)(?!\*)/g, "$1");
@@ -1018,21 +985,15 @@ function toPlainText(raw: string): string {
   const codeSpans: string[] = [];
   const codeSpanMarkers = chooseCodeSpanMarkers(text);
   text = protectCodeSpans(text, codeSpans, codeSpanMarkers);
-  // Replacement characters are corruption, never content (#77). The
-  // engine builds search snippets by slicing source text at a byte
-  // limit (upstream gospel-engine `snippet`); when the cut falls
-  // inside a multibyte UTF-8 character, its JSON encoder turns each
-  // leftover byte into U+FFFD, so a card read "…(2014), 46��…" — the
-  // sliced character itself (here the page-range dash) never reaches
-  // us and cannot be recovered, but the replacement glyphs must not
-  // render. Unpaired surrogates render as U+FFFD too (a UTF-16 slice
-  // through an astral character leaves one behind), so they go as
-  // well; well-formed surrogate pairs (real emoji in engine text,
-  // e.g. the 🎧 audio marker) are untouched. This runs AFTER code
-  // spans are captured, so span content keeps its artifacts until
-  // restoreCodeSpans cleans it the same way — a span that held only
-  // corruption then empties entirely instead of leaving a pair of
-  // stray backticks behind — and before every markup pass, so the
+  // Replacement characters are corruption, never content (#77): the
+  // engine slices source text at a byte limit, so a cut inside a
+  // multibyte character becomes U+FFFD per leftover byte (a card read
+  // "…(2014), 46\uFFFD\uFFFD…" — the sliced character is unrecoverable, but the
+  // glyphs must not render). Unpaired surrogates render as U+FFFD too,
+  // so they go as well; well-formed pairs (e.g. the 🎧 marker) stay.
+  // This runs AFTER code spans are captured (span content is cleaned
+  // the same way at restore, so a corruption-only span empties instead
+  // of leaving stray backticks) and before every markup pass, so the
   // whitespace normalization below tidies any gap a drop leaves.
   text = dropReplacementArtifacts(text);
   // Spans that the same cleanup empties (or leaves whitespace-only)
@@ -1054,18 +1015,15 @@ function toPlainText(raw: string): string {
   // and the generic tag strip below keeps its text.
   text = text.replaceAll(/<sup\b[^>]*>\s*\[[^\]]*\]\(#fn-[^)\s]*\)\s*<\/sup\s*>/gi, "");
   // Autolinks are unwrapped after stripMarkdownLinks below, not here:
-  // unwrapping here would also unwrap an angle-bracket link
-  // destination ("[Read](<https://…a)b>)"), destroying its ">" so the
-  // link scanner could no longer find the destination's end.
-  // Reference definitions are pure syntax once references resolve;
-  // drop the whole line — but only lines that are valid definitions
-  // (a bracketed label, a destination, an optional quoted title) with
-  // at most three leading spaces: four or more make the line an
-  // indented code block in Markdown, i.e. content, not a definition.
-  // Ordinary text that merely starts with a bracketed label and a
-  // colon ("[Note]: Remember to pray…") is content, not a definition,
-  // and stays. Footnote definitions ("[^1]: …") carry prose after the
-  // colon by design, so they get their own rule.
+  // unwrapping here would also unwrap an angle-bracket link destination
+  // ("[Read](<https://…a)b>)"), destroying its ">" so the link scanner
+  // could no longer find the destination's end. Reference definitions
+  // are pure syntax once references resolve; drop the whole line — but
+  // only valid definitions (bracketed label, destination, optional
+  // quoted title) with at most three leading spaces: four or more make
+  // it an indented code block, i.e. content. Ordinary text starting
+  // "[Note]: Remember to pray…" is content and stays; footnote
+  // definitions ("[^1]: …") carry prose and get their own rule.
   const definedRefs = collectDefinedRefs(text);
   text = stripReferenceDefinitions(text);
   // Markdown images and links (inline and reference style) keep only
@@ -1080,19 +1038,15 @@ function toPlainText(raw: string): string {
   text = stripMarkdownLinks(text, definedRefs);
   text = stripHtmlMarkup(text);
   text = stripEmphasisMarkers(text);
-  // Decode entities only after Markdown cleanup: decoded characters
-  // are literal text (an encoded "#" is not a heading marker and an
-  // encoded "*" is not emphasis), while an escaped "&lt;sup&gt;" still
-  // stays literal because HTML tags were stripped above. Numeric
-  // entities (&#8217;, &#x2019;) decode by code point; an out-of-range
-  // or surrogate value is left as-is rather than throwing. A numeric
-  // entity for U+FFFD itself (&#65533; / &#xFFFD;) decodes to nothing:
-  // it is the same replacement-character corruption as the raw form
-  // dropped at the top of this function, in entity form, and decoding
-  // runs after that cleanup (#77).
-  // One combined pass: decoding numeric and named references in two
-  // passes would reinterpret characters the first pass produced
-  // ("&#38;lt;" must stay the literal text "&lt;", not become "<").
+  // Decode entities only after Markdown cleanup: decoded characters are
+  // literal text (an encoded "#" is not a heading, an encoded "*" is not
+  // emphasis), while an escaped "&lt;sup&gt;" stays literal because HTML
+  // tags were stripped above. Numeric entities (&#8217;, &#x2019;) decode
+  // by code point; out-of-range/surrogate values are left as-is. A numeric
+  // entity for U+FFFD (&#65533; / &#xFFFD;) decodes to nothing — the same
+  // corruption dropped at the top of this function, in entity form (#77).
+  // One combined pass: two passes would reinterpret characters the first
+  // produced ("&#38;lt;" must stay the literal "&lt;", not become "<").
   text = decodeEntities(text);
   // Normalize whitespace: no trailing spaces, no run of blank lines.
   text = text.replaceAll(/[ \t]+/g, " ");
@@ -1109,28 +1063,10 @@ function toPlainText(raw: string): string {
 }
 
 /**
- * The id for a full-library (/api/search) result, derived from the
- * engine's document identity (`source_type` + `source_id`, both present
- * on every live search item — verified against the production proxy on
- * 2026-11-01) instead of its title. Distinct documents routinely share
- * a title: a `charity` search returns two different talks both titled
- * "Charity Never Faileth" (Silvia H. Allred, 2011 and Thomas S. Monson,
- * 2010). Deriving the id from the title collapsed both to
- * `charity-never-faileth`, so the result list carried duplicate React
- * keys — reconciliation with duplicate keys left one of the two cards
- * mounted stale across later searches and tab switches (#79) — and the
- * store, which dedupes by id, treated the two talks as one verse.
- * Returns null when the item carries no source identity (the /api/get
- * shapes, whose items are identified by their reference instead), and
- * for scripture hits that carry a reference: upstream search gives
- * scripture hits `source_type: "scriptures"` plus a real `reference`
- * (gospel-engine internal/search), so the same verse must keep its
- * reference-slug id here — `/api/get` identifies it that way, and the
- * store dedupes saved verses by id alone. A `scriptures-<source_id>`
- * id would make an already-saved verse look addable a second time.
- * For non-scripture results this returns only the DOCUMENT part of
- * the Verse id; {@link buildVerse} appends the chunk's own text hash
- * so the finished id identifies the chunk, not just the document.
+ * The id for a full-library (/api/search) result, derived from the engine's document identity (`source_type` + `source_id`, present on every live search item — verified against the production proxy on 2026-11-01) instead of its title.
+ * Distinct documents share titles (two "Charity Never Faileth" talks, Allred 2011 and Monson 2010): a title-derived id collapsed both to `charity-never-faileth`, giving duplicate React keys, stale cards, and store dedupe treating two talks as one verse (#79).
+ * Returns null when the item carries no source identity (the /api/get shapes, whose items are identified by their reference instead), and for scripture hits that carry a reference: upstream search gives scripture hits `source_type: "scriptures"` plus a real `reference`, so the same verse must keep its reference-slug id here — /api/get identifies it that way, and the store dedupes saved verses by id alone.
+ * A `scriptures-<source_id>` id would make an already-saved verse look addable a second time. For non-scripture results this returns only the DOCUMENT part of the Verse id; {@link buildVerse} appends the chunk's own text hash so the finished id identifies the chunk, not just the document.
  */
 function searchResultId(obj: Record<string, unknown>): string | null {
   if (
@@ -1174,24 +1110,10 @@ function scriptureChunkKey(reference: string): string | null {
 }
 
 /**
- * Derive a Verse's persisted per-chunk identity (see the `chunkKey`
- * doc on the Verse type). Stephen's ruling on #79 (2026-11-01): each
- * chunk of a document stays its own memorizable item, so a library
- * chunk's key binds the document identity to a hash of the chunk's
- * OWN text — stable when the chunk returns alone, in a subset, or
- * reordered, and different for every other chunk of the document.
- * A scripture passage is the one text-independent case: its key is
- * its reference, because a search snippet and the full /api/get text
- * of the same passage (Ether 12:27) are different texts for the same
- * item and must match. An explicit `source_type` takes precedence:
- * only `scriptures` marks a passage, so a non-scripture result that
- * merely happens to be TITLED like a passage (a talk titled
- * "Ether 12:27") keeps its content-keyed identity and never collides
- * with the passage itself. Only when no source type is present does
- * the heuristic apply — an upstream `verse` field, or a verse-level
- * (chapter:verse) reference; chapter-only and title references fall
- * through to the content-keyed forms so distinct chunks of a manual
- * or talk never collapse into one item.
+ * Derive a Verse's persisted per-chunk identity (see the `chunkKey` doc on the Verse type). Stephen's ruling on #79 (2026-11-01): each chunk of a document stays its own memorizable item, so a library chunk's key binds the document identity to a hash of the chunk's OWN text.
+ * That key is stable when the chunk returns alone, in a subset, or reordered, and different for every other chunk of the document. A scripture passage is the one text-independent case: its key is its reference, because a search snippet and the full /api/get text of the same passage (Ether 12:27) are different texts for the same item and must match.
+ * An explicit `source_type` takes precedence: only `scriptures` marks a passage, so a non-scripture result that merely happens to be TITLED like a passage (a talk titled "Ether 12:27") keeps its content-keyed identity and never collides with the passage itself.
+ * Only when no source type is present does the heuristic apply — an upstream `verse` field, or a verse-level (chapter:verse) reference; chapter-only and title references fall through to the content-keyed forms so distinct chunks of a manual or talk never collapse into one item.
  */
 function deriveChunkKey(
   reference: string,
@@ -1247,56 +1169,13 @@ function referencesMatch(a: string, b: string): boolean {
 }
 
 /**
- * Whether two Verse objects are the same memorization item, for
- * library membership and store deduplication.
- *
- * The persisted per-chunk identity (`chunkKey`, with the engine's
- * `sourceType` / `sourceId` alongside it) is authoritative when both
- * sides carry one. For a scripture key — the passage reference, with
- * no text in it — key equality alone decides. For a content key
- * (document or reference identity plus a hash of the chunk's own
- * text), the texts must also match: the hash is 32-bit FNV-1a and
- * distinct snippets can collide (`costarring` and `liquid` both
- * hash to `q5yxel`), so key equality alone would equate two
- * different chunks of one document and make the second unsaveable.
- * Same key + same text is still the same chunk in every response
- * shape, so the extra check costs nothing real. That is what
- * keeps the cases apart that id equality and reference + text each
- * got wrong in the #79 review rounds:
- *
- * - Two chunks of one document share the document id — in [A, B] the
- *   first chunk held it bare and the second a `~<hash>` suffix, and
- *   B returned alone took the bare id, so id equality equated A and
- *   B. Their chunk keys differ (document identity + each chunk's own
- *   text hash), in every response shape.
- * - Two distinct documents can share a title AND a snippet, so
- *   reference + text equated them. Their chunk keys differ by source
- *   identity, so they stay distinct and both remain addable.
- * - Two different chunks of ONE document whose texts hash-collide
- *   share a chunk key; their texts differ, so they stay distinct
- *   and both remain addable.
- * - A scripture search snippet and the full /api/get text of the
- *   same passage (Ether 12:27) are different texts that must match:
- *   both carry the passage's text-independent `scripture:` key.
- *
- * When only one side carries a key, the other is a legacy save (made
- * before the field existed — its id may be a title slug or a bare
- * document id, with no source identity stored). The bridge is the
- * strongest evidence the legacy entry itself carries: reference +
- * text for a chunk, or the passage reference alone for a scripture
- * key (a legacy full-text save must match its search snippet).
- * Reference comparisons in these legacy paths are case- and
- * whitespace-insensitive (see {@link referencesMatch}): a chapter
- * saved as "Alma 32" must still match a later response whose
- * `reference_query` is "alma 32" when the text is identical. The
- * store annotates the legacy entry with the verified key on such a
- * match, so the bridge is needed at most once per entry.
- *
- * When neither side carries a key (legacy saves, demo verses, and
- * hand-built verses), fall back to the pre-key tests: same id + same
- * reference (a passage re-encountered under a different text form),
- * or same reference + same text (the same chunk re-encountered under
- * a renumbered list-local id).
+ * Whether two Verse objects are the same memorization item, for library membership and store deduplication. The persisted per-chunk identity (`chunkKey`, with the engine's `sourceType` / `sourceId` alongside it) is authoritative when both sides carry one.
+ * For a scripture key — the passage reference, with no text in it — key equality alone decides. For a content key (document or reference identity plus a hash of the chunk's own text), the texts must also match: the hash is 32-bit FNV-1a and distinct snippets can collide (`costarring` and `liquid` both hash to `q5yxel`), so key equality alone would equate two different chunks of one document and make the second unsaveable.
+ * Same key + same text is still the same chunk in every response shape, so the extra check costs nothing real. That keeps apart the cases id equality and reference + text each got wrong in the #79 review rounds: two chunks of one document share the document id (in [A, B] the first held it bare and the second a `~<hash>` suffix, and B returned alone took the bare id, so id equality equated A and B) — their chunk keys differ in every response shape.
+ * Two distinct documents can share a title AND a snippet, so reference + text equated them; their chunk keys differ by source identity, so they stay distinct and both remain addable. Two different chunks of ONE document whose texts hash-collide share a chunk key; their texts differ, so they stay distinct and both remain addable.
+ * A scripture search snippet and the full /api/get text of the same passage (Ether 12:27) are different texts that must match: both carry the passage's text-independent `scripture:` key. When only one side carries a key, the other is a legacy save (made before the field existed — its id may be a title slug or a bare document id, with no source identity stored).
+ * The legacy bridge is the strongest evidence the legacy entry itself carries: reference + text for a chunk, or the passage reference alone for a scripture key (a legacy full-text save must match its search snippet). Reference comparisons in these legacy paths are case- and whitespace-insensitive (see {@link referencesMatch}: a chapter saved as "Alma 32" must still match a later response whose `reference_query` is "alma 32" when the text is identical).
+ * The store annotates the legacy entry with the verified key on such a match, so the bridge is needed at most once per entry. When neither side carries a key (legacy saves, demo verses, and hand-built verses), fall back to the pre-key tests: same id + same reference (a passage re-encountered under a different text form), or same reference + same text (the same chunk re-encountered under a renumbered list-local id).
  */
 export function isSameVerse(a: Verse, b: Verse): boolean {
   const keyA = a.chunkKey;
@@ -1332,16 +1211,14 @@ export function isSameVerse(a: Verse, b: Verse): boolean {
 }
 
 /**
- * Whether `incoming` supplies at least one persisted identity field
- * (`chunkKey`, `sourceType`, or `sourceId`) that `saved` is missing —
- * i.e. whether reconciling `saved` against `incoming` would actually
- * change `saved`. This is the ONLY condition under which the store's
- * reconciliation branch (and SearchTab's reconcile-on-search pass)
- * may persist: verses that legitimately carry a `chunkKey` without
- * source fields (demo verses, /api/get results) match themselves on
- * re-search, and persisting that no-op match would advance
- * `updatedAt` for no change in the data. Both call sites share this helper so
- * their guards cannot drift apart.
+ * Whether `incoming` supplies at least one persisted identity field (`chunkKey`,
+ * `sourceType`, or `sourceId`) that `saved` is missing — i.e. whether reconciling `saved`
+ * against `incoming` would actually change `saved`. This is the ONLY condition under which
+ * the store's reconciliation branch (and SearchTab's reconcile-on-search pass) may persist:
+ * verses that legitimately carry a `chunkKey` without source fields (demo verses, /api/get
+ * results) match themselves on re-search, and persisting that no-op match would advance
+ * `updatedAt` for no change in the data. Both call sites share this helper so their guards
+ * cannot drift apart.
  */
 export function suppliesMissingVerseIdentity(saved: Verse, incoming: Verse): boolean {
   return (
@@ -1352,28 +1229,10 @@ export function suppliesMissingVerseIdentity(saved: Verse, incoming: Verse): boo
 }
 
 /**
- * Guarantee unique ids within one result list. The first occurrence
- * of an id keeps the canonical id, so ordinary lists are untouched.
- * A repeat — a shape {@link searchResultId} cannot disambiguate, e.g.
- * several chunks of one document under a single shared
- * reference/title — gets a suffix derived from its own text
- * (`<id>~<hash>`), never from its position: a positional suffix is
- * reassigned to a different chunk when a later response reorders the
- * same results, and a saved chunk's id must stay its own (membership
- * and dedupe compare ids — see {@link isSameVerse}). The `~`
- * separator can never appear in a canonical id
- * ({@link normalizeReference} emits only `[a-z0-9-]`), so a generated
- * suffix cannot collide with another result's own id the way
- * `charity`, `charity`, `charity-2` collided under `-2` suffixing;
- * the counter fallback covers only exact duplicates (same id AND
- * same text — interchangeable items) and hash collisions. Unique
- * ids matter because duplicate ids in a rendered result list are
- * duplicate React keys, whose reconciliation is undefined and left
- * stale cards on screen (#79). This is now only a backstop:
- * library results arrive with chunk-scoped ids already (see
- * {@link buildVerse}), and the suffixing never touches `chunkKey`,
- * so a verse renumbered here keeps its persisted identity for
- * {@link isSameVerse} regardless of the id a given list gave it.
+ * Guarantee unique ids within one result list. The first occurrence of an id keeps the canonical id, so ordinary lists are untouched. A repeat — a shape {@link searchResultId} cannot disambiguate, e.g. several chunks of one document under a single shared reference/title — gets a suffix derived from its own text (`<id>~<hash>`), never from its position.
+ * A positional suffix is reassigned to a different chunk when a later response reorders the same results, and a saved chunk's id must stay its own (membership and dedupe compare ids — see {@link isSameVerse}). The `~` separator can never appear in a canonical id ({@link normalizeReference} emits only `[a-z0-9-]`), so a generated suffix cannot collide with another result's own id the way `charity`, `charity`, `charity-2` collided under `-2` suffixing.
+ * The counter fallback covers only exact duplicates (same id AND same text — interchangeable items) and hash collisions. Unique ids matter because duplicate ids in a rendered result list are duplicate React keys, whose reconciliation is undefined and left stale cards on screen (#79).
+ * This is now only a backstop: library results arrive with chunk-scoped ids already (see {@link buildVerse}), and the suffixing never touches `chunkKey`, so a verse renumbered here keeps its persisted identity for {@link isSameVerse} regardless of the id a given list gave it.
  */
 function withUniqueIds(verses: Verse[]): Verse[] {
   const assigned = new Set<string>();
@@ -1494,16 +1353,14 @@ function resultItems(data: unknown): unknown[] | null {
 }
 
 /**
- * Map the chapter-only /api/get envelope to a single Verse holding the
- * whole chapter. Verified against upstream gospel-engine
- * `internal/api/server.go` getChapter (2026-10-16): a chapter-only
- * reference returns `{ source_type: "chapters", reference_query,
- * chapter: { id, volume, book, chapter, title, full_content, file_path } }`
- * — no `verses` array. `full_content` is the chapter's full text, whose
- * internal verse formatting is unverified, so it is kept whole rather
- * than split into fabricated per-verse entries. Without this, chapter
- * queries such as "Alma 32" mapped to [] and fell back to semantic
- * search despite the exact lookup succeeding.
+ * Map the chapter-only /api/get envelope to a single Verse holding the whole chapter.
+ * Verified against upstream gospel-engine `internal/api/server.go` getChapter (2026-10-16):
+ * a chapter-only reference returns `{ source_type: "chapters", reference_query, chapter:
+ * { id, volume, book, chapter, title, full_content, file_path } }` — no `verses` array.
+ * `full_content` is the chapter's full text, whose internal verse formatting is unverified,
+ * so it is kept whole rather than split into fabricated per-verse entries. Without this,
+ * chapter queries such as "Alma 32" mapped to [] and fell back to semantic search despite
+ * the exact lookup succeeding.
  */
 export function mapChapterResponse(data: unknown): Verse | null {
   const obj = asRecord(data);
@@ -1586,24 +1443,10 @@ export class GospelEngineDataSource implements ScriptureDataSource {
   }
 
   async search(query: string): Promise<Verse[]> {
-    // Reference-shaped queries ("Ether 12:27") go to /api/get first:
-    // /api/search is semantic search over the whole library (talks,
-    // manuals, study aids included) and buries the exact verse in
-    // loosely related results. A definitive miss returns no results:
-    // falling back to semantic search would silently ignore the
-    // chapter/verse the user typed and return keyword matches for the
-    // book name alone (#70). A miss is either an empty lookup result
-    // (lookupReference maps a 404 to []) or a 400 from the engine,
-    // which is how it reports an unresolvable reference. Only other
-    // lookup errors (5xx, unreachable) still fall back to semantic
-    // search. The no-fallback rule covers genuine reference attempts:
-    // an explicit verse (chapter:verse, e.g. "Ether 12:27"), or a
-    // chapter-only reference to a known book whose chapter number is
-    // not year-like (e.g. "Ether 16" — Ether has 15 chapters, so the
-    // miss is definitive). Chapter-only queries that name no known
-    // book ("lesson 3") or end in a 4-digit year ("general conference
-    // 2024") are keyword searches that merely look reference-shaped,
-    // so those keep the semantic fallback on a miss.
+    // Reference-shaped queries ("Ether 12:27") go to /api/get first: /api/search is semantic search over the whole library (talks, manuals, study aids included) and buries the exact verse in loosely related results.
+    // A definitive miss returns no results: falling back to semantic search would silently ignore the chapter/verse the user typed and return keyword matches for the book name alone (#70). A miss is either an empty lookup result (lookupReference maps a 404 to []) or a 400 from the engine, which is how it reports an unresolvable reference.
+    // Only other lookup errors (5xx, unreachable) still fall back to semantic search. The no-fallback rule covers genuine reference attempts: an explicit verse (chapter:verse, e.g. "Ether 12:27"), or a chapter-only reference to a known book whose chapter number is not year-like (e.g. "Ether 16" — Ether has 15 chapters, so the miss is definitive).
+    // Chapter-only queries that name no known book ("lesson 3") or end in a 4-digit year ("general conference 2024") are keyword searches that merely look reference-shaped, so those keep the semantic fallback on a miss.
     const reference = parseReference(query);
     if (reference !== null) {
       const verses = await this.tryReferenceSearch(reference);

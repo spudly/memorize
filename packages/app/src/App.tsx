@@ -46,7 +46,7 @@ const App: FC<Props> = () => {
   // device locales (expo-localization) > en-US. Rendering gates on
   // it below so the first paint is already localized.
   useEffect(() => {
-    void (async () => {
+    (async () => {
       try {
         let stored: string | null = null;
         try {
@@ -66,12 +66,22 @@ const App: FC<Props> = () => {
       } finally {
         setLocaleReady(true);
       }
-    })();
+    })().catch(() => {
+      // The async body above already handles every failure path
+      // (and its finally still flips localeReady); this handler
+      // only keeps the fire-and-forget call from floating.
+    });
   }, []);
 
   useEffect(() => {
     const unsubscribe = store.subscribe(() => { setTick((t) => t + 1); });
-    void store.ready.then(() => { setReady(true); });
+    store.ready.then(
+      () => { setReady(true); },
+      () => {
+        // A failed initial load has no error surface before the
+        // store is ready — the loading gate stays up, as before.
+      },
+    );
     return unsubscribe;
   }, [store]);
 
@@ -79,11 +89,17 @@ const App: FC<Props> = () => {
   // warm opens (URL events) both land on the verse's drill.
   useEffect(() => {
     let cancelled = false;
-    void Linking.getInitialURL().then((url) => {
-      if (!cancelled) {
-        routeDrillUrl(url, setDrillingId);
-      }
-    });
+    Linking.getInitialURL().then(
+      (url) => {
+        if (!cancelled) {
+          routeDrillUrl(url, setDrillingId);
+        }
+      },
+      () => {
+        // No initial URL could be read — nothing to route; warm
+        // "url" events below still route links opened later.
+      },
+    );
     const subscription = Linking.addEventListener("url", (event) => {
       routeDrillUrl(event.url, setDrillingId);
     });

@@ -252,13 +252,12 @@ test.describe("chunk-load failure recovery", () => {
   /**
    * Chunk-load failure recovery (#100): the app shell is the DS
    * TabbedShellPage frame, whose internal lazy slot wraps each tab's
-   * content in the design system's chunk-error boundary. When a lazy
-   * tab's chunk fails to load (a stale deploy served to an open tab is
-   * the real-world case), the surface must show the boundary's
-   * full-reload recovery — an error alert plus "Reload the app" —
-   * while the shell's tab bar stays usable, and switching surfaces
-   * clears the failure. The failure is forced by aborting the
-   * SearchTab chunk request; everything else loads normally.
+   * content in the DS chunk-error boundary. When a lazy tab's chunk
+   * fails to load (a stale deploy served to an open tab), the surface
+   * must show the boundary's full-reload recovery — an error alert
+   * plus "Reload the app" — while the shell's tab bar stays usable,
+   * and switching surfaces clears the failure. The failure is forced
+   * by aborting the SearchTab chunk request; everything else loads normally.
    */
   test(
     "a failed lazy-tab chunk shows the frame's reload recovery",

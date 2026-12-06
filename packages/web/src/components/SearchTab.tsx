@@ -12,33 +12,19 @@ import {
 } from "@memorize/core";
 
 type Props = {
+  /** The memorize store holding the verse library and its actions. */
   store: MemorizeStore;
+  /** The scripture data source to search for verses. */
   dataSource: ScriptureDataSource;
+  /** Whether search is using the demo data source. */
   usingDemo: boolean;
 };
 
 /**
- * Search tab host (#96): renders the DS VerseSearchPage and keeps
- * every piece of state and business logic app-side — the query,
- * the search against the scripture data source, the error
- * composition, and the store mutation all live in
- * @memorize/core (searchFlow); this tab owns only the React state. Results
- * cross as {id, reference, text, added} view-models; an add
- * reported by id resolves back to the full Verse the store
- * action takes.
- *
- * The in-library state is derived from the store, not local click
- * state: App re-renders this tab on every store change, so a
- * result's button flips to "Added" in place the moment its add
- * lands, and a verse that is already in the library (the store
- * dedupes re-adds) shows "Added" from the start instead of an Add
- * button that appears to do nothing (#56 item 5). Membership is
- * by verse identity, not id alone (isSameVerse, in the model's
- * mapping): a verse saved before #79 under a legacy title-slug id
- * is already in the library even though this result's id differs
- * from the saved copy's id, and each chunk of a document is its
- * own item — a different chunk of a saved document still shows
- * Add.
+ * Search tab host (#96): renders the DS VerseSearchPage and keeps every piece of state and business logic app-side — the query, the search against the scripture data source, the error composition, and the store mutation all live in @memorize/core (searchFlow); this tab owns only the React state.
+ * Results cross as {id, reference, text, added} view-models; an add reported by id resolves back to the full Verse the store action takes. The in-library state is derived from the store, not local click state: App re-renders this tab on every store change, so a result's button flips to "Added" in place the moment its add lands.
+ * A verse that is already in the library (the store dedupes re-adds) shows "Added" from the start instead of an Add button that appears to do nothing (#56 item 5). Membership is by verse identity, not id alone (isSameVerse, in the model's mapping): a verse saved before #79 under a legacy title-slug id is already in the library even though this result's id differs from the saved copy's id.
+ * Each chunk of a document is its own item — a different chunk of a saved document still shows Add.
  */
 const SearchTab: FC<Props> = ({ store, dataSource, usingDemo }) => {
   const { i18n } = useLingui();
@@ -91,7 +77,12 @@ const SearchTab: FC<Props> = ({ store, dataSource, usingDemo }) => {
     <VerseSearchPage
       query={query}
       onQueryChange={setQuery}
-      onSearch={() => void runSearch()}
+      onSearch={() => {
+        runSearch().catch(() => {
+          // runSearch reports failures through the page's error
+          // state; a rejection here has no further channel.
+        });
+      }}
       isSearching={busy}
       usingDemo={usingDemo}
       errorMessage={error}

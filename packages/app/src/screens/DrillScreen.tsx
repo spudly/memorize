@@ -18,19 +18,21 @@ import {
 } from "./drillViewModel";
 
 type Props = {
+  /** The memorize store holding the verse library and its actions. */
   store: MemorizeStore;
+  /** The id of the verse to drill. */
   verseId: string;
+  /** Callback invoked to navigate back from the drill. */
   onBack: () => void;
 };
 
 /**
- * The memorization session screen (#49): the session engine
- * stays here and in @memorize/core — tokenizing, blank
- * selection, grading, peek counting, round advancement, and
- * persistence — and the rendered surface is the design system's
- * MemorizationSessionPage, driven entirely through props (see
- * drillViewModel for the word/feedback mapping). Finishing the
- * final round completes the drill and navigates back, so the
+ * The memorization session screen (#49): the session engine stays
+ * here and in @memorize/core — tokenizing, blank selection,
+ * grading, peek counting, round advancement, and persistence —
+ * and the rendered surface is the DS MemorizationSessionPage,
+ * driven entirely through props (see drillViewModel). Finishing
+ * the final round completes the drill and navigates back, so the
  * view has no "complete" state; a missing verse is the page's
  * not-found branch.
  */
@@ -129,10 +131,16 @@ const DrillScreen: FC<Props> = ({ store, verseId, onBack }) => {
       isFinalRound={isFinalRound(round, BLANK_FRACTIONS.length)}
       onBack={onBack}
       onBlankReveal={(index) => {
-        void peek(index);
+        peek(index).catch(() => {
+          // peek's saves surface failures through the session
+          // message (persistDrillProgress); no further channel.
+        });
       }}
       onAdvance={() => {
-        void nextRound();
+        nextRound().catch(() => {
+          // nextRound's saves surface failures through the session
+          // message (persistDrillProgress / finishDrill).
+        });
       }}
     />
   );
