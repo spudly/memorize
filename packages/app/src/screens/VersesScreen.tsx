@@ -1,3 +1,4 @@
+import type { FC } from "react";
 import { MyVersesPage } from "@spudly/ui";
 import type { MemorizeStore } from "@memorize/core";
 
@@ -17,7 +18,7 @@ type Props = {
  * no loading state here — App gates on store readiness before
  * any tab renders.
  */
-export default function VersesScreen({ store }: Props) {
+const VersesScreen: FC<Props> = ({ store }) => {
   const { verses } = store.getState().data;
 
   return (
@@ -31,4 +32,6 @@ export default function VersesScreen({ store }: Props) {
       }}
     />
   );
-}
+};
+
+export default VersesScreen;

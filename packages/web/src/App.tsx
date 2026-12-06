@@ -1,4 +1,4 @@
-import { lazy, useEffect, useMemo, useState } from "react";
+import { lazy, useEffect, useMemo, useState, type FC } from "react";
 import { Spinner, TamaguiProvider, Text, YStack } from "tamagui";
 import { TabbedShellPage, type TabbedShellPageTab } from "@spudly/ui";
 import { createMemorizeStore, type MemorizeStore } from "@memorize/core";
@@ -48,7 +48,9 @@ function drillIdFromPath(pathname: string): string | null {
   }
 }
 
-export default function App() {
+type Props = Record<string, never>;
+
+const App: FC<Props> = () => {
   const store: MemorizeStore = useMemo(() => createMemorizeStore(webStorage), []);
   const [, setTick] = useState(0);
   const [ready, setReady] = useState(false);
@@ -153,4 +155,6 @@ export default function App() {
       </TamaguiProvider>
     </I18nProvider>
   );
-}
+};
+
+export default App;

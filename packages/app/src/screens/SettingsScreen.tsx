@@ -1,3 +1,4 @@
+import type { FC } from "react";
 import { MemorizeSettingsPage } from "@spudly/ui";
 
 /**
@@ -9,6 +10,10 @@ import { MemorizeSettingsPage } from "@spudly/ui";
  * wiring left to pass. Store readiness is gated in App, above
  * this screen, so there is no loading state here.
  */
-export default function SettingsScreen() {
+type Props = Record<string, never>;
+
+const SettingsScreen: FC<Props> = () => {
   return <MemorizeSettingsPage />;
-}
+};
+
+export default SettingsScreen;

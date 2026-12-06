@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FC } from "react";
 import { VerseSearchPage } from "@spudly/ui";
 import { useLingui } from "@lingui/react";
 import {
@@ -30,7 +30,7 @@ type Props = {
   usingDemo: boolean;
 };
 
-export default function SearchScreen({ store, dataSource, usingDemo }: Props) {
+const SearchScreen: FC<Props> = ({ store, dataSource, usingDemo }) => {
   const { i18n } = useLingui();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Verse[]>([]);
@@ -95,4 +95,6 @@ export default function SearchScreen({ store, dataSource, usingDemo }: Props) {
       onAddVerse={handleAddVerse}
     />
   );
-}
+};
+
+export default SearchScreen;

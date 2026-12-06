@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FC } from "react";
 import { MemorizationSessionPage, type MemorizationSessionPageWord } from "@spudly/ui";
 import { useLingui } from "@lingui/react";
 import {
@@ -30,7 +30,7 @@ type Props = {
  * navigates back, so the view has no "complete" state; a missing
  * verse is the page's not-found branch.
  */
-export default function DrillView({ store, verseId, onBack }: Props) {
+const DrillView: FC<Props> = ({ store, verseId, onBack }) => {
   const { i18n } = useLingui();
   const entry = store.getState().data.verses.find((v) => v.verse.id === verseId);
   const [round, setRound] = useState(entry?.drillRound ?? 0);
@@ -151,4 +151,6 @@ export default function DrillView({ store, verseId, onBack }: Props) {
       }}
     />
   );
-}
+};
+
+export default DrillView;

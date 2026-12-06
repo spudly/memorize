@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FC } from "react";
 import { MemorizeReviewPage } from "@spudly/ui";
 import type { MemorizeStore } from "@memorize/core";
 
@@ -16,8 +16,10 @@ type Props = {
  * driven entirely through its props. Store readiness is gated in
  * App, above this screen, so there is no loading state here.
  */
-export default function ReviewScreen({ store }: Props) {
+const ReviewScreen: FC<Props> = ({ store }) => {
   const [now] = useState(() => new Date());
 
   return <MemorizeReviewPage {...reviewPageProps(store, now)} />;
-}
+};
+
+export default ReviewScreen;
