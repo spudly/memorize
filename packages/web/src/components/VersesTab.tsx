@@ -3,6 +3,7 @@ import type { MemorizeStore } from "@memorize/core";
 import { useLingui } from "@lingui/react";
 
 type Props = {
+  /** The memorize store holding the verse library and its actions. */
   store: MemorizeStore;
 };
 

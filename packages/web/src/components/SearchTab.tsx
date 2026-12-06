@@ -12,8 +12,11 @@ import {
 } from "@memorize/core";
 
 type Props = {
+  /** The memorize store holding the verse library and its actions. */
   store: MemorizeStore;
+  /** The scripture data source to search for verses. */
   dataSource: ScriptureDataSource;
+  /** Whether search is using the demo data source. */
   usingDemo: boolean;
 };
 
