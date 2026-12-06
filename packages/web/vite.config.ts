@@ -56,7 +56,11 @@ function gospelApiMiddleware(
     next();
     return;
   }
-  void forwardToGospelHandler(req, res, serverKey);
+  forwardToGospelHandler(req, res, serverKey).catch(() => {
+    // forwardToGospelHandler already converts every failure into
+    // a 500 response; this handler only keeps the call from
+    // floating if that contract is ever broken.
+  });
 }
 
 /**

@@ -22,7 +22,12 @@ export default function VersesScreen({ store }: Props) {
   return (
     <MyVersesPage
       verses={toMyVersesPageItems(verses)}
-      onRemoveVerse={(id) => void store.actions.removeVerse(id)}
+      onRemoveVerse={(id) => {
+        store.actions.removeVerse(id).catch(() => {
+          // The removal is applied in memory before persistence
+          // and this surface has no error channel for a failed save.
+        });
+      }}
     />
   );
 }

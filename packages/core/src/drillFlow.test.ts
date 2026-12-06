@@ -12,9 +12,10 @@ describe("persistDrillProgress (#91)", () => {
       onError,
     );
     let settled = false;
-    void pending.then(() => {
+    const markSettled = (): void => {
       settled = true;
-    });
+    };
+    pending.then(markSettled, markSettled);
     await Promise.resolve();
     expect(settled).toBe(false);
     gate.release?.();

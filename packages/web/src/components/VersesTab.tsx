@@ -38,5 +38,15 @@ export default function VersesTab({ store }: Props) {
       : {}),
   }));
 
-  return <MyVersesPage verses={items} onRemoveVerse={(id) => void store.actions.removeVerse(id)} />;
+  return (
+    <MyVersesPage
+      verses={items}
+      onRemoveVerse={(id) => {
+        store.actions.removeVerse(id).catch(() => {
+          // The removal is applied in memory before persistence
+          // and this surface has no error channel for a failed save.
+        });
+      }}
+    />
+  );
 }

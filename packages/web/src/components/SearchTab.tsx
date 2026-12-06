@@ -91,7 +91,12 @@ export default function SearchTab({ store, dataSource, usingDemo }: Props) {
     <VerseSearchPage
       query={query}
       onQueryChange={setQuery}
-      onSearch={() => void runSearch()}
+      onSearch={() => {
+        runSearch().catch(() => {
+          // runSearch reports failures through the page's error
+          // state; a rejection here has no further channel.
+        });
+      }}
       isSearching={busy}
       usingDemo={usingDemo}
       errorMessage={error}
