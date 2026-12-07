@@ -14,11 +14,11 @@
     "@lingui/cli": "^6.12.0",
     "@lingui/format-po": "^6.12.0",
     "@lingui/vite-plugin": "^6.12.0",
-    "@rolldown/plugin-babel": "^0.3.1",
+    "@rolldown/plugin-babel": "^0.3.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
-    "vite": "^8.4.0"
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
   },
   "name": "@memorize/web",
   "private": true,
