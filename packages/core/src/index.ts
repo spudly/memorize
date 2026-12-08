@@ -66,6 +66,8 @@ export type {
   SyncPushResult,
 } from "./sync";
 export { syncWithServer } from "./sync";
+export type { DataExport } from "./dataExport";
+export { buildDataExport, serializeDataExport } from "./dataExport";
 export type { SyncSettings } from "./syncMerge";
 export { mergeSettings, mergeVerseRecords, resolveTombstone } from "./syncMerge";
 export { createHttpSyncClient } from "./syncClient";

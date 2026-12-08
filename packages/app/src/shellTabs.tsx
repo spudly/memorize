@@ -36,7 +36,7 @@ export function shellTabs(
     {
       id: "settings",
       label: i18n._({ id: "tab.settings", message: "Settings" }),
-      content: <SettingsScreen syncController={syncController} />,
+      content: <SettingsScreen store={store} syncController={syncController} />,
     },
   ];
 }

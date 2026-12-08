@@ -18,8 +18,8 @@ import type { SyncSettings } from "./syncMerge";
  * only commits it after the server round-trip succeeds. Signed-out
  * means no sync attempts at all. The first sync for an account on a
  * device runs the adoption merge: local on-device data only (Q5(a)
- * as corrected — nothing was ever stored in Drive, so there is no
- * Drive import; Drive code is untouched in T3 and removed in T4).
+ * as corrected — nothing was ever stored in the retired external
+ * store, so there is no import from it).
  */
 
 export type SyncPullResult = {

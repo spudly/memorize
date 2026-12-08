@@ -1,14 +1,15 @@
 import type { FC } from "react";
 import { MemorizeSettingsPage, ProfilePage } from "@spudly/ui";
-import type { SyncController } from "@emindray/core";
+import type { MemorizeStore, SyncController } from "@emindray/core";
 
 import { useAuth, useAuthStore } from "../auth/AuthProvider";
 
+import ExportSection from "./ExportSection";
 import SignInScreen from "./SignInScreen";
 import SyncSection from "./SyncSection";
 
 /**
- * Settings tab host (#101; Account section #149 T2; sync #149 T3):
+ * Settings tab host (#101; Account section #149 T2; sync #149 T3; export #149 T4):
  * the DS MemorizeSettingsPage renders no API-key section and takes
  * no key props (DS #439) — bring-your-own-key ended on native too.
  * Below it sits the Account section: signed out, the sign-in form;
@@ -17,16 +18,18 @@ import SyncSection from "./SyncSection";
  * settles, the section renders nothing.
  */
 type Props = {
+  store?: MemorizeStore | null;
   syncController?: SyncController | null;
 };
 
-const SettingsScreen: FC<Props> = ({ syncController = null }) => {
+const SettingsScreen: FC<Props> = ({ store = null, syncController = null }) => {
   const auth = useAuthStore();
   const { session, isLoading } = useAuth();
 
   return (
     <>
       <MemorizeSettingsPage />
+      {store ? <ExportSection store={store} /> : null}
       {isLoading ? null : session ? (
         <ProfilePage
           email={session.user.email}

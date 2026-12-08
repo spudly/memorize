@@ -158,7 +158,7 @@ const App: FC<Props> = () => {
     {
       id: "settings",
       label: i18n._({ id: "tab.settings", message: "Settings" }),
-      content: <SettingsTab syncController={syncController} />,
+      content: <SettingsTab store={store} syncController={syncController} />,
     },
   ];
 

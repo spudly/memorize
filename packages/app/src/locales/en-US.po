@@ -126,3 +126,23 @@ msgstr "Sync now"
 #: src/screens/SyncSection.tsx
 msgid "sync.syncing"
 msgstr "Syncing…"
+
+#. js-lingui-explicit-id
+#: src/screens/ExportSection.tsx
+msgid "export.title"
+msgstr "Your data"
+
+#. js-lingui-explicit-id
+#: src/screens/ExportSection.tsx
+msgid "export.description"
+msgstr "Save a copy of your verses and settings as JSON."
+
+#. js-lingui-explicit-id
+#: src/screens/ExportSection.tsx
+msgid "export.action"
+msgstr "Export my data"
+
+#. js-lingui-explicit-id
+#: src/screens/ExportSection.tsx
+msgid "export.failed"
+msgstr "Couldn't export your data. Try again."
