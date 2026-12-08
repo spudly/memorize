@@ -6,7 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Spinner, TamaguiProvider, YStack } from "tamagui";
 import { TabbedShellPage } from "@spudly/ui";
-import { createMemorizeStore, type MemorizeStore } from "@memorize/core";
+import { createMemorizeStore, type MemorizeStore } from "@emindray/core";
 import { I18nProvider } from "@lingui/react";
 import { getLocales } from "expo-localization";
 
@@ -146,8 +146,8 @@ const App: FC<Props> = () => {
         <SafeAreaView style={styles.safeArea}>
           <StatusBar style="auto" />
           <TabbedShellPage
-            title={i18n._({ id: "app.title", message: "Memorize" })}
-            tabsLabel={i18n._({ id: "app.tabsLabel", message: "Memorize sections" })}
+            title={i18n._({ id: "app.title", message: "Emindray" })}
+            tabsLabel={i18n._({ id: "app.tabsLabel", message: "Emindray sections" })}
             tabs={tabs}
             activeTabId={drillingId ? null : tab}
             onTabSelect={handleTabSelect}

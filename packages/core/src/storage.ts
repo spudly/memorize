@@ -1,4 +1,4 @@
-import type { AppData } from "@memorize/types";
+import type { AppData } from "@emindray/types";
 
 /** Minimal async key-value interface; implemented per platform. */
 export type KeyValueStorage = {

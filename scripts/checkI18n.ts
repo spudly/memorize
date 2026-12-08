@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-// Shared by @memorize/app and @memorize/web (#117 Phase 2: the two
+// Shared by @emindray/app and @emindray/web (#117 Phase 2: the two
 // per-package copies were byte-identical). Each package invokes this
 // script from its own directory via its `i18n:check` script, so the
 // package root is the working directory.

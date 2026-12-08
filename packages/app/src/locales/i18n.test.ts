@@ -42,7 +42,7 @@ describe("catalog activation and plural rendering", () => {
   it("renders en-US messages from the compiled catalog", () => {
     const instance = createI18n("en-US");
     expect(instance._({ id: "tab.search", message: "Search" })).toBe("Search");
-    expect(instance._({ id: "app.title", message: "Memorize" })).toBe("Memorize");
+    expect(instance._({ id: "app.title", message: "Emindray" })).toBe("Emindray");
   });
 
   it("renders the ICU plural message in en-US", () => {

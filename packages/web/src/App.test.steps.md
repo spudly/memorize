@@ -26,4 +26,4 @@ phone) and keyboard-only navigation for case 2.
 **Run when:** `@spudly/ui` theme/token or shared component changes,
 `packages/web/src/index.css`, layout changes in any
 `packages/web/src/components/*.tsx`, `@spudly/ui` version bumps whose
-changelog lists changed components used by Memorize.
+changelog lists changed components used by Emindray.

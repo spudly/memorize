@@ -1,5 +1,5 @@
 import type { TabbedShellPageTab } from "@spudly/ui";
-import type { MemorizeStore, ScriptureDataSource } from "@memorize/core";
+import type { MemorizeStore, ScriptureDataSource } from "@emindray/core";
 
 import { i18n } from "./locales/i18n";
 import ReviewScreen from "./screens/ReviewScreen";

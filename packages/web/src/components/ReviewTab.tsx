@@ -1,6 +1,6 @@
 import { useState, type FC } from "react";
 import { MemorizeReviewPage, type MemorizeReviewPageVerse } from "@spudly/ui";
-import { dueVerses, type MemorizeStore } from "@memorize/core";
+import { dueVerses, type MemorizeStore } from "@emindray/core";
 
 type Props = {
   /** The memorize store holding the verse library and its actions. */

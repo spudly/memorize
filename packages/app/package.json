@@ -5,8 +5,8 @@
     "@formatjs/intl-pluralrules": "^7.2.0",
     "@lingui/core": "^6.12.0",
     "@lingui/react": "^6.12.0",
-    "@memorize/core": "1.1.4",
-    "@memorize/types": "1.1.4",
+    "@emindray/core": "1.1.4",
+    "@emindray/types": "1.1.4",
     "@react-native-async-storage/async-storage": "3.1.1",
     "@spudly/ui": "^6.0.0",
     "expo": "~58.1.1",
@@ -29,7 +29,7 @@
     "jest": "^30.5.2"
   },
   "main": "index.ts",
-  "name": "@memorize/app",
+  "name": "@emindray/app",
   "private": true,
   "scripts": {
     "android": "expo start --android",

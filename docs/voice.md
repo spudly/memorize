@@ -1,6 +1,6 @@
-# The Memorize voice
+# The Emindray voice
 
-The voice chart for Memorize (#110, Stage 3), decided 2026-11-07 as
+The voice chart for Emindray (#110, Stage 3), decided 2026-11-07 as
 part of the i18n program (architecture: spudly/design-system#539 —
 voice-as-theme). This document is the single source both app
 packages (`packages/web`, `packages/app`) reference; the catalogs in
@@ -9,7 +9,7 @@ by string.
 
 ## Character
 
-Memorize speaks as a **steady, reverent companion**:
+Emindray speaks as a **steady, reverent companion**:
 
 - **Reverent** — the app sits next to scripture; its own words stay
   respectful of that, without performing piety.

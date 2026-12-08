@@ -1,4 +1,4 @@
-import type { Verse } from "@memorize/types";
+import type { Verse } from "@emindray/types";
 
 import { mapSearchItem } from "./scripture";
 import { DATA_KEY, LEGACY_SECRETS_KEY, LocalStore, type KeyValueStorage } from "./storage";

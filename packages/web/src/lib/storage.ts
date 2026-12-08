@@ -1,4 +1,4 @@
-import type { KeyValueStorage } from "@memorize/core";
+import type { KeyValueStorage } from "@emindray/core";
 
 /** KeyValueStorage backed by window.localStorage. */
 export const webStorage: KeyValueStorage = {

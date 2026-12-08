@@ -158,8 +158,8 @@ function webResolveOptions(
   assetsRegistryStub: string,
 ): NonNullable<UserConfig["resolve"]> {
   return {
-    // Keep workspace symlinks (node_modules/@memorize/* -> packages/*) intact
-    // so the CommonJS transform applies to @memorize/core's dist output.
+    // Keep workspace symlinks (node_modules/@emindray/* -> packages/*) intact
+    // so the CommonJS transform applies to @emindray/core's dist output.
     preserveSymlinks: true,
     extensions: WEB_EXTENSIONS,
     alias: [

@@ -1,4 +1,4 @@
-# Memorize
+# Emindray
 
 A scripture memorization app — web and mobile, **no backend server**. Search
 for verses, drill them with a progressive word-blanking memorizer, and review
@@ -40,7 +40,7 @@ Prerequisites: Node 22+ (see `.nvmrc`).
 ```sh
 npm install
 npm run dev:web        # web app (Vite dev server)
-npm run start --workspace=@memorize/app   # mobile app (Expo — scan with Expo Go)
+npm run start --workspace=@emindray/app   # mobile app (Expo — scan with Expo Go)
 ```
 
 Other scripts: `npm run typecheck`, `npm run lint`, `npm run test`,
@@ -139,7 +139,7 @@ for real-key search (demo data and the mobile app are unaffected).
 
 One dev-server gotcha is handled automatically: Vite's dep-optimizer cache
 (`node_modules/.vite`) does not notice when a linked workspace package's
-dist changes, so after rebuilding `@memorize/core` / `@memorize/types` (or
+dist changes, so after rebuilding `@emindray/core` / `@emindray/types` (or
 switching branches) the client could keep running the old bundle. A
 `predev` guard (`packages/web/scripts/clearStaleViteCache.ts`)
 fingerprints both dist trees and wipes the cache only when they changed.

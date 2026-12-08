@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Playwright e2e for the Memorize web app (issue #30).
+ * Playwright e2e for the Emindray web app (issue #30).
  *
  * Two projects, two in-job builds of the web package, both served by
  * `vite preview` (which also stands in for the Vercel edge proxy — see

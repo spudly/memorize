@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * Settings (issue #45; Drive sync removed in #96; API key removed
  * in #101): at @spudly/ui 6.0.0 the settings page renders no
- * API-key section at all (DS #439) — Memorize search is
+ * API-key section at all (DS #439) — Emindray search is
  * server-key-only on web and there is no user key on any
  * platform, so there is no key field, Save/Clear key controls, or
  * local secret storage left to exercise. The Google Drive sync

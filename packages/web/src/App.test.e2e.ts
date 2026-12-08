@@ -28,7 +28,7 @@ test(
   async ({ page }) => {
     const errors = trackPageErrors(page);
     await page.goto("/");
-    await expect(page.getByText("Memorize", { exact: true })).toBeVisible();
+    await expect(page.getByText("Emindray", { exact: true })).toBeVisible();
     for (const tab of ["My verses", "Search", "Review", "Settings"]) {
       await expect(page.getByRole("tab", { name: tab })).toBeVisible();
     }
@@ -291,7 +291,7 @@ test.describe("chunk-load failure recovery", () => {
         page.getByRole("button", { name: "Reload the app" }).click(),
       ]);
       await expect(page.getByText("This section failed to load.")).toHaveCount(0);
-      await expect(page.getByText("Memorize", { exact: true })).toBeVisible();
+      await expect(page.getByText("Emindray", { exact: true })).toBeVisible();
       await expect(page.getByRole("tab", { name: "My verses" })).toBeVisible();
       await page.getByRole("tab", { name: "Search" }).click();
       await expect(page.getByText("Searching the built-in demo set.")).toBeVisible();

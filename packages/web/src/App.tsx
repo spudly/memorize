@@ -1,7 +1,7 @@
 import { lazy, useEffect, useMemo, useState, type FC } from "react";
 import { Spinner, TamaguiProvider, Text, YStack } from "tamagui";
 import { TabbedShellPage, type TabbedShellPageTab } from "@spudly/ui";
-import { createMemorizeStore, type MemorizeStore } from "@memorize/core";
+import { createMemorizeStore, type MemorizeStore } from "@emindray/core";
 import { I18nProvider } from "@lingui/react";
 
 import { webTamaguiConfig } from "./tamaguiConfig";
@@ -106,9 +106,9 @@ const App: FC<Props> = () => {
           <YStack flex={1} alignItems="center" justifyContent="center" gap="$3" padding="$4">
             <Spinner
               size="large"
-              accessibilityLabel={i18n._({ id: "app.loading", message: "Loading Memorize" })}
+              accessibilityLabel={i18n._({ id: "app.loading", message: "Loading Emindray" })}
             />
-            <Text>{i18n._({ id: "app.loading", message: "Loading Memorize" })}</Text>
+            <Text>{i18n._({ id: "app.loading", message: "Loading Emindray" })}</Text>
           </YStack>
         </TamaguiProvider>
       </I18nProvider>
@@ -142,8 +142,8 @@ const App: FC<Props> = () => {
     <I18nProvider i18n={i18n}>
       <TamaguiProvider config={webTamaguiConfig} defaultTheme="light">
         <TabbedShellPage
-          title={i18n._({ id: "app.title", message: "Memorize" })}
-          tabsLabel={i18n._({ id: "app.tabsLabel", message: "Memorize sections" })}
+          title={i18n._({ id: "app.title", message: "Emindray" })}
+          tabsLabel={i18n._({ id: "app.tabsLabel", message: "Emindray sections" })}
           tabs={tabs}
           activeTabId={drillingId ? null : tab}
           onTabSelect={handleTabChange}

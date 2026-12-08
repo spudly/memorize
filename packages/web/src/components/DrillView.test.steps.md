@@ -28,12 +28,12 @@ demo set) in the library.
    fresh page load. **Expected:** the app loads straight into that
    verse's drill session; Back returns to My verses, and the browser
    Back button re-enters the drill. On native, opening
-   `memorize://drill/<verse-id>` (e.g. via `adb shell am start -a
-android.intent.action.VIEW -d memorize://drill/<verse-id>`) lands
+   `emindray://drill/<verse-id>` (e.g. via `adb shell am start -a
+android.intent.action.VIEW -d emindray://drill/<verse-id>`) lands
    on the same verse's drill.
 
 **Run when:** `packages/web/src/components/DrillView.tsx`,
 `packages/app` drill/session screens, `packages/core/src/drill.ts`,
 the `@spudly/ui` `MemorizationSessionPage`, drill routing in
 `packages/web/src/App.tsx` (`/drill/:id`) or `packages/app/src/App.tsx`
-(`memorize://drill/<id>` deep links).
+(`emindray://drill/<id>` deep links).

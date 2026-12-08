@@ -1,4 +1,4 @@
-// Public API of @memorize/core. Named re-exports (rather than `export *`) so
+// Public API of @emindray/core. Named re-exports (rather than `export *`) so
 // bundlers can statically analyze the CommonJS dist output.
 
 export type {
@@ -8,8 +8,8 @@ export type {
   ReviewOutcome,
   Verse,
   VerseStatus,
-} from "@memorize/types";
-export { createEmptyAppData, DATA_VERSION, DEFAULT_SETTINGS } from "@memorize/types";
+} from "@emindray/types";
+export { createEmptyAppData, DATA_VERSION, DEFAULT_SETTINGS } from "@emindray/types";
 
 export type { ScriptureDataSource } from "./scripture";
 export {

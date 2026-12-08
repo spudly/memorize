@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { MyVersesPage } from "@spudly/ui";
-import type { MemorizeStore } from "@memorize/core";
+import type { MemorizeStore } from "@emindray/core";
 
 import { toMyVersesPageItems } from "./versesPageModel";
 
@@ -13,7 +13,7 @@ type Props = {
  * "My verses" tab — a thin host over the DS MyVersesPage (#49).
  * All state and business logic stay app-side: the memorize store
  * and the remove mutation. Drill navigation is NOT a callback:
- * each row carries its canonical `memorize://drill/<id>` href
+ * each row carries its canonical `emindray://drill/<id>` href
  * (see versesPageModel) and App handles that deep link. There is
  * no loading state here — App gates on store readiness before
  * any tab renders.

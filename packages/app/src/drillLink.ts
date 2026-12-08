@@ -1,12 +1,15 @@
 /**
  * The canonical drill destination on native (DS #425):
- * `memorize://drill/<id>`. MyVersesPage rows link here (the DS
+ * `emindray://drill/<id>`. MyVersesPage rows link here (the DS
  * Button href form opens the href through the platform link
  * path); the host handles the deep link and opens the drill
  * screen for that verse. Returns null for every other URL.
+ * The pre-rename `memorize://` scheme is still accepted as a
+ * fallback so links shared before the Emindray rename (#163)
+ * keep working.
  */
 export function drillIdFromUrl(url: string): string | null {
-  const match = /^memorize:\/\/drill\/([^/?#]+)\/?$/.exec(url);
+  const match = /^(?:emindray|memorize):\/\/drill\/([^/?#]+)\/?$/.exec(url);
   if (!match?.[1]) {
     return null;
   }

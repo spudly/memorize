@@ -1,6 +1,6 @@
 import { useState, type FC } from "react";
 import { MemorizeReviewPage } from "@spudly/ui";
-import type { MemorizeStore } from "@memorize/core";
+import type { MemorizeStore } from "@emindray/core";
 
 import { reviewPageProps } from "./reviewPageModel";
 
