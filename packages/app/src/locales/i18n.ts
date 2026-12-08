@@ -3,7 +3,7 @@ import { i18n as globalI18n, setupI18n, type I18n, type Messages } from "@lingui
 import { messages as enUSMessages } from "./en-US";
 
 /**
- * Lingui activation for @memorize/app (#110). Locale precedence
+ * Lingui activation for @emindray/app (#110). Locale precedence
  * (decided 2026-11-07): a stored user choice wins, then device /
  * `Accept-Language` candidates in order, then en-US (the only real
  * locale; en-XA is the test pseudo-locale). Isomorphic — no browser

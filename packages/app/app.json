@@ -1,15 +1,15 @@
 {
   "expo": {
     "android": {
-      "package": "com.memorize.app"
+      "package": "com.emindray.app"
     },
     "ios": {
-      "bundleIdentifier": "com.memorize.app"
+      "bundleIdentifier": "com.emindray.app"
     },
-    "name": "Memorize",
+    "name": "Emindray",
     "platforms": ["ios", "android", "web"],
-    "scheme": "memorize",
-    "slug": "memorize",
+    "scheme": "emindray",
+    "slug": "emindray",
     "version": "1.1.4",
     "plugins": ["expo-status-bar"]
   }

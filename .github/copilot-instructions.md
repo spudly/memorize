@@ -1,4 +1,4 @@
-# Copilot instructions — memorize
+# Copilot instructions — emindray
 
 Review pull requests against these repository conventions. Flag violations
 of the rules below; do not flag the patterns they prescribe.

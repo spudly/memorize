@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@memorize/types": "1.1.4"
+    "@emindray/types": "1.1.4"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
@@ -16,7 +16,7 @@
     "dist"
   ],
   "main": "./dist/index.js",
-  "name": "@memorize/core",
+  "name": "@emindray/core",
   "private": true,
   "scripts": {
     "build": "node ../../node_modules/typescript7/bin/tsc -p tsconfig.json",

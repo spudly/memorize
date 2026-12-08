@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { DemoDataSource, type KeyValueStorage, type ScriptureDataSource } from "@memorize/core";
+import { DemoDataSource, type KeyValueStorage, type ScriptureDataSource } from "@emindray/core";
 
 /** KeyValueStorage backed by AsyncStorage. */
 export const appStorage: KeyValueStorage = {

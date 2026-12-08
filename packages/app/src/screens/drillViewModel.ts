@@ -3,15 +3,15 @@ import type { MemorizationSessionPageWord } from "@spudly/ui";
 import { i18n } from "../locales/i18n";
 
 // The drill persistence flows (#91) are shared with the web host
-// and live in @memorize/core (drillFlow); they are re-exported
+// and live in @emindray/core (drillFlow); they are re-exported
 // here so this module stays the screen's single view-model import.
-export { finishDrill, persistDrillProgress } from "@memorize/core";
+export { finishDrill, persistDrillProgress } from "@emindray/core";
 
 /**
  * View-model mapping for the memorization session (#49): the pure
  * half of DrillScreen's contract with the design system's
  * MemorizationSessionPage. The session engine stays app-side in
- * @memorize/core (tokenizing, blank selection, grading, peek
+ * @emindray/core (tokenizing, blank selection, grading, peek
  * counting, round advancement, persistence); these helpers only
  * shape what crosses to the view, so the mapping is testable
  * without rendering the screen.

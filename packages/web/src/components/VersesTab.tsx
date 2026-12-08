@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { MyVersesPage, type MyVersesPageItem } from "@spudly/ui";
-import type { MemorizeStore } from "@memorize/core";
+import type { MemorizeStore } from "@emindray/core";
 import { useLingui } from "@lingui/react";
 
 type Props = {

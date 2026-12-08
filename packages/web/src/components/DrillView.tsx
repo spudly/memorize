@@ -9,7 +9,7 @@ import {
   persistDrillProgress,
   tokenize,
   type MemorizeStore,
-} from "@memorize/core";
+} from "@emindray/core";
 
 type Props = {
   /** The memorize store holding the verse library and its actions. */
@@ -22,7 +22,7 @@ type Props = {
 
 /**
  * The memorization session view (#96): the session engine stays
- * here and in @memorize/core — tokenizing, blank selection,
+ * here and in @emindray/core — tokenizing, blank selection,
  * grading, peek counting, round advancement, and the awaited
  * persistence of #91 — and the rendered surface is the design
  * system's MemorizationSessionPage, driven entirely through

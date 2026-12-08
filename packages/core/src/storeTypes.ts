@@ -1,4 +1,4 @@
-import type { AppData, ReviewOutcome, Verse } from "@memorize/types";
+import type { AppData, ReviewOutcome, Verse } from "@emindray/types";
 
 export type MemorizeState = {
   data: AppData;

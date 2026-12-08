@@ -79,11 +79,11 @@ jobs:
           CI: true
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
 
-      # Workspace packages (@memorize/core, @memorize/types) resolve to
+      # Workspace packages (@emindray/core, @emindray/types) resolve to
       # dist/ builds that are not committed — build them before Vite can
       # bundle the web app.
       - name: Build workspace dependencies of the web app
-        run: npx turbo run build --filter=@memorize/web^...
+        run: npx turbo run build --filter=@emindray/web^...
 
       - name: Install Chromium for Playwright
         working-directory: packages/web

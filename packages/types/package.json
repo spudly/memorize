@@ -11,7 +11,7 @@
     "dist"
   ],
   "main": "./dist/index.js",
-  "name": "@memorize/types",
+  "name": "@emindray/types",
   "private": true,
   "scripts": {
     "build": "node ../../node_modules/typescript7/bin/tsc -p tsconfig.json",

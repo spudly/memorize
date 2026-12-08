@@ -1,4 +1,4 @@
-import type { Verse } from "@memorize/types";
+import type { Verse } from "@emindray/types";
 
 import type { ScriptureDataSource } from "./scripture";
 import {

@@ -1,4 +1,4 @@
-import { createEmptyAppData, type AppData, type MemorizedVerse, type Verse } from "@memorize/types";
+import { createEmptyAppData, type AppData, type MemorizedVerse, type Verse } from "@emindray/types";
 
 import { applyReview, markMemorized, nextReviewDate } from "./schedule";
 import { isSameVerse, suppliesMissingVerseIdentity } from "./scripture";

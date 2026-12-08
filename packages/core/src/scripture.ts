@@ -1,4 +1,4 @@
-import type { Verse } from "@memorize/types";
+import type { Verse } from "@emindray/types";
 
 /** Abstraction over wherever verse text comes from. */
 export type ScriptureDataSource = {

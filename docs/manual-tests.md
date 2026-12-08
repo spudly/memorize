@@ -26,10 +26,10 @@ test-data rules, and the Maestro suite notes.
   full regression is run when explicitly requested, and is the right
   scope for major `@spudly/ui` upgrades or changes to storage or the
   spaced repetition schedule.
-- **Environment.** Runs execute against the Memorize web preview
+- **Environment.** Runs execute against the Emindray web preview
   deployment (Vercel preview for the change under test), or
   production (https://memorize-ivory.vercel.app) for smoke checks of
-  a release. Memorize has no accounts of its own: all state is local
+  a release. Emindray has no accounts of its own: all state is local
   to the browser, so test data never touches another user's data.
 - **Who runs it.** An AI agent driving a browser, or a person by
   hand. Steps are written so either can execute them.
@@ -73,7 +73,7 @@ time.
 
 1. Open the site root (`/`). **Expected:** the app loads with no blank
    screen, no error overlay, and no uncaught console errors; the
-   "Memorize" heading and the four tabs (My verses, Search, Review,
+   "Emindray" heading and the four tabs (My verses, Search, Review,
    Settings) render.
 2. Open each tab in turn. **Expected:** each renders its view (empty
    states are fine) with no console errors.
@@ -129,7 +129,7 @@ passes on the skip, and fails if the suite fails when it does run.
 ### Run locally
 
 > **Warning:** the flows launch the app with `clearState`, which
-> wipes all `com.memorize.app` data on the device — saved verses,
+> wipes all `com.emindray.app` data on the device — saved verses,
 > drill progress, and any gospel-engine API key in Settings. Run
 > them on a dedicated emulator, or back that data up first.
 
@@ -142,7 +142,7 @@ does (from the repository root). `npm ci` installs the private
 ```sh
 corepack enable npm
 npm ci
-npx turbo run build --filter=@memorize/app^...
+npx turbo run build --filter=@emindray/app^...
 (cd packages/app && npx expo prebuild --platform android --no-install)
 (cd packages/app/android && ./gradlew assembleRelease)
 adb install -r packages/app/android/app/build/outputs/apk/release/app-release.apk

@@ -1,4 +1,4 @@
-import type { MemorizedVerse, ReviewOutcome } from "@memorize/types";
+import type { MemorizedVerse, ReviewOutcome } from "@emindray/types";
 
 /**
  * Spaced-repetition intervals in days, indexed by `reviewsCompleted`:

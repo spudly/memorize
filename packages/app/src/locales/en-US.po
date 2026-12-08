@@ -25,12 +25,12 @@ msgstr "Couldn't save your progress — it isn't saved yet if you leave now."
 #. js-lingui-explicit-id
 #: src/App.tsx
 msgid "app.title"
-msgstr "Memorize"
+msgstr "Emindray"
 
 #. js-lingui-explicit-id
 #: src/App.tsx
 msgid "app.tabsLabel"
-msgstr "Memorize sections"
+msgstr "Emindray sections"
 
 #. js-lingui-explicit-id
 #: src/screens/versesPageModel.ts

@@ -7,7 +7,7 @@ import {
   gradeRound,
   tokenize,
   type MemorizeStore,
-} from "@memorize/core";
+} from "@emindray/core";
 
 import {
   finishDrill,
@@ -28,7 +28,7 @@ type Props = {
 
 /**
  * The memorization session screen (#49): the session engine stays
- * here and in @memorize/core — tokenizing, blank selection,
+ * here and in @emindray/core — tokenizing, blank selection,
  * grading, peek counting, round advancement, and persistence —
  * and the rendered surface is the DS MemorizationSessionPage,
  * driven entirely through props (see drillViewModel). Finishing

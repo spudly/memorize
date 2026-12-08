@@ -1,5 +1,5 @@
 /**
- * i18n foundation tests for @memorize/web (#110): these run in
+ * i18n foundation tests for @emindray/web (#110): these run in
  * node --test against the i18n module itself — its compiled
  * catalogs loaded through createI18n/loadCatalog (the exact
  * artifacts and code paths the app activates), its locale
@@ -25,7 +25,7 @@ const RETRY = {
 
 await test("the en-US compiled catalog renders the migrated strings", () => {
   const instance = createI18n("en-US");
-  assert.equal(instance._({ id: "app.title", message: "Memorize" }), "Memorize");
+  assert.equal(instance._({ id: "app.title", message: "Emindray" }), "Emindray");
   assert.equal(instance._({ id: "tab.myVerses", message: "My verses" }), "My verses");
   assert.equal(
     instance._({

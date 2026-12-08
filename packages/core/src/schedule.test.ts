@@ -1,4 +1,4 @@
-import type { MemorizedVerse } from "@memorize/types";
+import type { MemorizedVerse } from "@emindray/types";
 
 import {
   REVIEW_INTERVALS_DAYS,

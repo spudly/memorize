@@ -1,4 +1,4 @@
-// Lingui configuration for @memorize/web (#110).
+// Lingui configuration for @emindray/web (#110).
 // Catalogs live in src/locales: en-US is the source locale and en-XA is
 // the standing pseudo-locale (generated from en-US, accented/expanded)
 // used in the test matrix until real translations arrive.

@@ -37,12 +37,12 @@
       "github-actionlint"
     ]
   },
-  "name": "memorize",
+  "name": "emindray",
   "packageManager": "npm@10.9.4",
   "private": true,
   "scripts": {
     "build": "turbo build",
-    "dev:web": "turbo dev --filter=@memorize/web",
+    "dev:web": "turbo dev --filter=@emindray/web",
     "jscpd": "jscpd packages",
     "knip": "knip",
     "lint": "eslint packages",

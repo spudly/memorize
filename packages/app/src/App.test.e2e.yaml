@@ -1,6 +1,6 @@
 # Phase 2 of #29: the installed app launches to its initial screen
 # (the Verses tab) without crashing and shows the empty state.
-appId: com.memorize.app
+appId: com.emindray.app
 ---
 - launchApp:
     clearState: true
@@ -9,7 +9,7 @@ appId: com.memorize.app
 # AOSP image, "Pixel Launcher isn't responding" on google_apis;
 # its window hides the app's hierarchy from Maestro (#94). The
 # selector names system titles only, so an ANR of the app itself
-# ("Memorize isn't responding") still fails the flow instead of
+# ("Emindray isn't responding") still fails the flow instead of
 # being dismissed. The dismissal polls while the target below is
 # not yet visible: runFlow's `when` is evaluated once and
 # waitForAnimationToEnd returns as soon as the UI is static, so a
@@ -36,7 +36,7 @@ appId: com.memorize.app
 - extendedWaitUntil:
     visible: "My verses"
     timeout: 30000
-- assertVisible: "Memorize"
+- assertVisible: "Emindray"
 - assertVisible: "No verses yet"
 - assertVisible: "Find one in the Search tab to get started."
 - assertVisible: "^Verses$"

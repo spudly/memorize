@@ -47,7 +47,7 @@ jobs:
       - run: npm run workflows:lint
       - run: npm run check-drift
       - run: npm run test
-      - run: npx turbo build --filter=@memorize/web
+      - run: npx turbo build --filter=@emindray/web
 
   # Copy-paste detection in ENFORCE MODE (memorize#117, Phase 3): the
   # Phase 2 burn-down (#123) set the baseline at 40 clones / 671

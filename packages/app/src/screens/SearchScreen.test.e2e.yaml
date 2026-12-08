@@ -2,7 +2,7 @@
 # passage text, then add it to My verses. No API key is configured in
 # CI, so the app searches its bundled demo set — the demo banner
 # assertion proves the data is self-contained (no live API/account).
-appId: com.memorize.app
+appId: com.emindray.app
 ---
 - launchApp:
     clearState: true

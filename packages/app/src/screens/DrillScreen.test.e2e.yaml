@@ -2,7 +2,7 @@
 # drill renders with blanks and accepts input (tap a blank to peek) —
 # and session progress persists: advance two rounds, leave, kill and
 # relaunch the app, and the verse and its round are still there.
-appId: com.memorize.app
+appId: com.emindray.app
 ---
 - launchApp:
     clearState: true
@@ -77,7 +77,7 @@ appId: com.memorize.app
 - tapOn:
     point: "17%, 19%"
 - assertVisible: "My verses"
-- stopApp: com.memorize.app
+- stopApp: com.emindray.app
 - launchApp
 - repeat:
     times: 10
