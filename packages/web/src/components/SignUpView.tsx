@@ -1,9 +1,11 @@
 import { useState, type FC } from "react";
-import { AuthConfirmationPage, SignUpPage } from "@spudly/ui";
+import { SignUpPage } from "@spudly/ui";
 import { useLingui } from "@lingui/react";
 
 import { useAuthStore } from "../auth/AuthProvider";
+import { useAuthAction } from "../auth/useAuthAction";
 import { AUTH_HREFS } from "../lib/auth";
+import EmailConfirmationView from "./EmailConfirmationView";
 
 type Props = {
   /** Invoked when sign-up returns a session (email confirmation off). */
@@ -11,11 +13,11 @@ type Props = {
 };
 
 /**
- * Create-account screen (#149 T2): a thin host over the DS
- * SignUpPage, mirroring Eciperay's SignUpView. Email/password
- * only (Stephen's Q2(a)); the display name crosses to Supabase as
- * profile metadata. With email confirmation on, sign-up returns no
- * session and the screen lands on the check-your-email confirmation.
+ * Create-account view (#149 T2): a thin host over the DS SignUpPage,
+ * mirroring Eciperay's SignUpScreen structure. Email/password only
+ * (Stephen's Q2(a)); the display name crosses to Supabase as profile
+ * metadata. With email confirmation on, sign-up returns no session
+ * and the view lands on the check-your-email confirmation.
  */
 const SignUpView: FC<Props> = ({ onSignedIn }) => {
   const { i18n } = useLingui();
@@ -23,34 +25,18 @@ const SignUpView: FC<Props> = ({ onSignedIn }) => {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-
-  const handleSubmit = (): void => {
-    setLoading(true);
-    setError(null);
-    auth.signUp(email.trim(), password, displayName.trim() || undefined).then(
-      (result) => {
-        setLoading(false);
-        if (result.error) {
-          setError(result.error);
-        } else if (auth.getState().session) {
-          onSignedIn?.();
-        } else {
-          setConfirming(true);
-        }
-      },
-      () => {
-        setLoading(false);
-        setError("Something went wrong. Try again.");
-      },
-    );
-  };
+  const { loading, error, run } = useAuthAction(() => {
+    if (auth.getState().session) {
+      onSignedIn?.();
+    } else {
+      setConfirming(true);
+    }
+  });
 
   if (confirming) {
     return (
-      <AuthConfirmationPage
+      <EmailConfirmationView
         title={i18n._({ id: "auth.checkEmail.title", message: "Check your email" })}
         body={i18n._({
           id: "auth.signUpCheckEmail.body",
@@ -72,7 +58,9 @@ const SignUpView: FC<Props> = ({ onSignedIn }) => {
       onPasswordChange={setPassword}
       loading={loading}
       error={error}
-      onSubmit={handleSubmit}
+      onSubmit={() => {
+        run(() => auth.signUp(email.trim(), password, displayName.trim() || undefined));
+      }}
       signInHref={AUTH_HREFS.signIn}
     />
   );

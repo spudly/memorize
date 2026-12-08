@@ -42,7 +42,7 @@ function isTab(value: string): value is Tab {
  * that verse. Returns null for every other path.
  */
 /** The auth destinations on web (#149 T2): the @spudly/ui auth pages link to these paths. */
-export type AuthRoute = "sign-in" | "sign-up" | "forgot-password" | "reset-password";
+type AuthRoute = "sign-in" | "sign-up" | "forgot-password" | "reset-password";
 
 const AUTH_PATHS: Record<string, AuthRoute> = {
   "/sign-in": "sign-in",

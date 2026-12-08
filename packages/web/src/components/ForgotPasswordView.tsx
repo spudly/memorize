@@ -1,49 +1,33 @@
 import { useState, type FC } from "react";
-import { AuthConfirmationPage, ForgotPasswordPage } from "@spudly/ui";
+import { ForgotPasswordPage } from "@spudly/ui";
 import { useLingui } from "@lingui/react";
 
 import { useAuthStore } from "../auth/AuthProvider";
+import { useAuthAction } from "../auth/useAuthAction";
 import { AUTH_HREFS } from "../lib/auth";
+import EmailConfirmationView from "./EmailConfirmationView";
 
 type Props = Record<string, never>;
 
 /**
- * Password-reset request screen (#149 T2): a thin host over the DS
+ * Password-reset request view (#149 T2): a thin host over the DS
  * ForgotPasswordPage. Submitting emails a reset link; the link
- * lands on the reset-password deep link, whose screen completes
- * the flow. The confirmation renders whether or not the address
- * has an account, so the screen never reveals which emails exist.
+ * lands on /reset-password, whose view completes the flow. The
+ * confirmation renders whether or not the address has an account,
+ * so the view never reveals which emails exist.
  */
 const ForgotPasswordView: FC<Props> = () => {
   const { i18n } = useLingui();
   const auth = useAuthStore();
   const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
-
-  const handleSubmit = (): void => {
-    setLoading(true);
-    setError(null);
-    auth.resetPassword(email.trim()).then(
-      (result) => {
-        setLoading(false);
-        if (result.error) {
-          setError(result.error);
-        } else {
-          setSent(true);
-        }
-      },
-      () => {
-        setLoading(false);
-        setError("Something went wrong. Try again.");
-      },
-    );
-  };
+  const { loading, error, run } = useAuthAction(() => {
+    setSent(true);
+  });
 
   if (sent) {
     return (
-      <AuthConfirmationPage
+      <EmailConfirmationView
         title={i18n._({ id: "auth.checkEmail.title", message: "Check your email" })}
         body={i18n._({
           id: "auth.resetCheckEmail.body",
@@ -61,7 +45,9 @@ const ForgotPasswordView: FC<Props> = () => {
       onEmailChange={setEmail}
       loading={loading}
       error={error}
-      onSubmit={handleSubmit}
+      onSubmit={() => {
+        run(() => auth.resetPassword(email.trim()));
+      }}
       signInHref={AUTH_HREFS.signIn}
     />
   );

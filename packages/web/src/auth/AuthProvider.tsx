@@ -1,4 +1,4 @@
-import { createContext, useContext, useSyncExternalStore, type FC, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type FC, type ReactNode } from "react";
 import type { AuthState, AuthStore } from "@emindray/core";
 
 import { authStore } from "../lib/auth";
@@ -27,5 +27,9 @@ export function useAuthStore(): AuthStore {
 /** The current auth state: the session (or null) and whether the initial restore is still settling. */
 export function useAuth(): AuthState {
   const store = useAuthStore();
-  return useSyncExternalStore(store.subscribe, store.getState, store.getState);
+  const [state, setState] = useState<AuthState>(() => store.getState());
+  useEffect(() => store.subscribe(() => {
+    setState(store.getState());
+  }), [store]);
+  return state;
 }

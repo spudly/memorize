@@ -56,11 +56,11 @@ export type AuthClientLike = {
   ): { unsubscribe(): void };
   signInWithPassword(credentials: {
     email: string;
-    password: <redacted>;
+    password: string;
   }): Promise<{ session: RawAuthSession | null; error: string | null }>;
   signUp(credentials: {
     email: string;
-    password: <redacted>;
+    password: string;
     displayName?: string;
   }): Promise<{ session: RawAuthSession | null; error: string | null }>;
   signOut(): Promise<{ error: string | null }>;
@@ -73,8 +73,8 @@ export type AuthStore = {
   subscribe(listener: () => void): () => void;
   /** Resolves once the initial session restore has settled. */
   ready: Promise<void>;
-  signIn(email: string, password: <redacted>): Promise<AuthActionResult>;
-  signUp(email: string, password: <redacted>, displayName?: string): Promise<AuthActionResult>;
+  signIn(email: string, password: string): Promise<AuthActionResult>;
+  signUp(email: string, password: string, displayName?: string): Promise<AuthActionResult>;
   signOut(): Promise<AuthActionResult>;
   resetPassword(email: string): Promise<AuthActionResult>;
   updatePassword(newPassword: string): Promise<AuthActionResult>;
@@ -147,7 +147,7 @@ export function createSupabaseAuthClient(client: SupabaseClient): AuthClientLike
       return { error: error?.message ?? null };
     },
     async updatePassword(newPassword) {
-      const { error } = await client.auth.updateUser({ password: <redacted> });
+      const { error } = await client.auth.updateUser({ password: newPassword });
       return { error: error?.message ?? null };
     },
   };
