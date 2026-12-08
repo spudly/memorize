@@ -1,5 +1,5 @@
 import type { TabbedShellPageTab } from "@spudly/ui";
-import type { MemorizeStore, ScriptureDataSource } from "@emindray/core";
+import type { MemorizeStore, ScriptureDataSource, SyncController } from "@emindray/core";
 
 import { i18n } from "./locales/i18n";
 import ReviewScreen from "./screens/ReviewScreen";
@@ -12,7 +12,11 @@ import VersesScreen from "./screens/VersesScreen";
  * from App for max-lines, like TabButton was before it): each tab's
  * label and its screen, composed as data for the frame.
  */
-export function shellTabs(store: MemorizeStore, dataSource: ScriptureDataSource): TabbedShellPageTab[] {
+export function shellTabs(
+  store: MemorizeStore,
+  dataSource: ScriptureDataSource,
+  syncController: SyncController | null = null,
+): TabbedShellPageTab[] {
   return [
     {
       id: "verses",
@@ -32,7 +36,7 @@ export function shellTabs(store: MemorizeStore, dataSource: ScriptureDataSource)
     {
       id: "settings",
       label: i18n._({ id: "tab.settings", message: "Settings" }),
-      content: <SettingsScreen />,
+      content: <SettingsScreen syncController={syncController} />,
     },
   ];
 }

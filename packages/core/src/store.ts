@@ -1,8 +1,15 @@
 import { createEmptyAppData, type AppData, type MemorizedVerse, type Verse } from "@emindray/types";
 
-import { applyReview, markMemorized, nextReviewDate } from "./schedule";
-import { isSameVerse, suppliesMissingVerseIdentity } from "./scripture";
-import { LocalStore, type KeyValueStorage } from "./storage";
+import { applyReview, markMemorized } from "./schedule";
+import { isSameVerse } from "./scripture";
+import {
+  LocalStore,
+  upgradeLoadedAppData,
+  withDeletionTombstone,
+  withoutDeletionTombstone,
+  type KeyValueStorage,
+} from "./storage";
+import { createLearningEntry, reconciledData, uniqueVerseToAdd } from "./storeEntries";
 import type { MemorizeActions, MemorizeState, MemorizeStore } from "./storeTypes";
 
 export type { MemorizeActions, MemorizeState, MemorizeStore } from "./storeTypes";
@@ -56,7 +63,11 @@ async function updateStoredVerse(
   if (!findStoredVerse(box, id)) return;
   box.data = {
     ...box.data,
-    verses: box.data.verses.map((v) => (v.verse.id === id ? update(v) : v)),
+    verses: box.data.verses.map((v) =>
+      // Every per-verse mutation stamps the record's own updatedAt
+      // (#149 T3): sync reconciles per record by this timestamp.
+      v.verse.id === id ? { ...update(v), updatedAt: new Date().toISOString() } : v,
+    ),
   };
   await persistData(box);
 }
@@ -64,72 +75,13 @@ async function updateStoredVerse(
 async function loadInitialData(box: StoreBox): Promise<void> {
   await box.local.clearLegacySecrets();
   const loaded = await box.local.loadData();
-  if (loaded) box.data = loaded;
+  if (loaded) box.data = upgradeLoadedAppData(loaded);
   emitChange(box);
 }
 
 function subscribeToStore(box: StoreBox, listener: () => void): () => void {
   box.listeners.add(listener);
   return () => box.listeners.delete(listener);
-}
-
-// A pre-chunkKey save matched by the bridge in isSameVerse has been
-// VERIFIED as this chunk, so persist the incoming verse's source +
-// chunk identity onto the stored entry — keeping its id and all
-// progress — instead of leaving it key-less. Returns the reconciled
-// data, or null when the incoming verse fills no field the stored
-// verse lacks (persisting that no-op would advance updatedAt for
-// no change in the data). Fields already on the stored verse are
-// never overwritten.
-function reconciledData(box: StoreBox, matchIndex: number, verse: Verse): AppData | null {
-  const entry = box.data.verses[matchIndex];
-  if (!entry || !suppliesMissingVerseIdentity(entry.verse, verse)) {
-    return null;
-  }
-  const annotated: Verse = { ...entry.verse };
-  if (annotated.chunkKey === undefined && verse.chunkKey !== undefined)
-    annotated.chunkKey = verse.chunkKey;
-  if (annotated.sourceType === undefined && verse.sourceType !== undefined)
-    annotated.sourceType = verse.sourceType;
-  if (annotated.sourceId === undefined && verse.sourceId !== undefined)
-    annotated.sourceId = verse.sourceId;
-  return {
-    ...box.data,
-    verses: box.data.verses.map((v, i) => (i === matchIndex ? { ...v, verse: annotated } : v)),
-  };
-}
-
-// The incoming verse is a distinct item (its chunk identity matched
-// no saved entry), but its id can still collide with a saved entry's
-// id: source-less results carry the bare reference-slug id, and
-// withUniqueIds only disambiguates WITHIN one response. Persist the
-// new item under an unused id instead: duplicate ids give library
-// cards duplicate React keys and make id-based progress updates and
-// removal hit both entries. Existing entries keep their ids and
-// progress untouched, and the new item's chunkKey is unchanged, so
-// identity-based membership/dedupe is unaffected.
-function uniqueVerseToAdd(box: StoreBox, verse: Verse): Verse {
-  if (!box.data.verses.some((entry) => entry.verse.id === verse.id)) return verse;
-  let suffix = 2;
-  let candidate = `${verse.id}~${suffix}`;
-  while (box.data.verses.some((entry) => entry.verse.id === candidate)) {
-    suffix += 1;
-    candidate = `${verse.id}~${suffix}`;
-  }
-  return { ...verse, id: candidate };
-}
-
-function createLearningEntry(verse: Verse): MemorizedVerse {
-  const now = new Date();
-  return {
-    verse,
-    status: "learning",
-    addedAt: now.toISOString(),
-    drillRound: 0,
-    drillPeeks: 0,
-    reviewsCompleted: 0,
-    nextReviewAt: nextReviewDate(now, 0).toISOString(),
-  };
 }
 
 async function addVerseToStore(box: StoreBox, verse: Verse): Promise<void> {
@@ -141,21 +93,32 @@ async function addVerseToStore(box: StoreBox, verse: Verse): Promise<void> {
   const matchIndex = box.data.verses.findIndex((entry) => isSameVerse(entry.verse, verse));
   if (matchIndex !== -1) {
     // Legacy reconciliation (#79): see reconciledData.
-    const next = reconciledData(box, matchIndex, verse);
+    const next = reconciledData(box.data, matchIndex, verse);
     if (next) {
       box.data = next;
       await persistData(box);
     }
     return;
   }
-  const verseToAdd = uniqueVerseToAdd(box, verse);
-  box.data = { ...box.data, verses: [...box.data.verses, createLearningEntry(verseToAdd)] };
+  const verseToAdd = uniqueVerseToAdd(box.data, verse);
+  // Re-adding a verse clears its tombstone (the add is the newer fact).
+  box.data = withoutDeletionTombstone(
+    { ...box.data, verses: [...box.data.verses, createLearningEntry(verseToAdd)] },
+    verseToAdd.id,
+  );
   await persistData(box);
 }
 
 async function removeVerseFromStore(box: StoreBox, id: string): Promise<void> {
   if (!findStoredVerse(box, id)) return;
-  box.data = { ...box.data, verses: box.data.verses.filter((v) => v.verse.id !== id) };
+  // Deletions leave a tombstone (#149 T3) so sync can propagate the
+  // removal to the user's other devices — and recognise a record
+  // whose progress postdates the deletion.
+  box.data = withDeletionTombstone(
+    { ...box.data, verses: box.data.verses.filter((v) => v.verse.id !== id) },
+    id,
+    new Date().toISOString(),
+  );
   await persistData(box);
 }
 
