@@ -15,7 +15,7 @@ createPool(env);
 
 const verifyToken = async (token: string): Promise<User | null> => {
   const { data, error } = await supabase.auth.getUser(token);
-  return error || !data.user ? null : data.user;
+  return error ? null : data.user;
 };
 
 const app = createApp({ verifyToken });

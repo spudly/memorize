@@ -9,7 +9,7 @@ export type AuthedRequest = Request & {
 export type VerifyToken = (token: string) => Promise<User | null>;
 
 /** Extract a Bearer token from the Authorization header, or null. */
-export const extractBearerToken = (req: Request): string | null => {
+const extractBearerToken = (req: Request): string | null => {
   const header = req.headers.authorization ?? "";
   const [scheme, token] = header.split(" ");
   return scheme === "Bearer" && token ? token : null;

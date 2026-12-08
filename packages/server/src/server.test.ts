@@ -8,7 +8,7 @@ import { createApp } from "./app.ts";
 
 const fakeUser = { id: "user-1", email: "a@example.com" } as User;
 const app = createApp({
-  verifyToken: async (token) => (token === "good-token" ? fakeUser : null),
+  verifyToken: (token) => Promise.resolve(token === "good-token" ? fakeUser : null),
 });
 let server: Server;
 let baseUrl = "";
@@ -23,7 +23,15 @@ before(async () => {
 });
 
 after(async () => {
-  await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
+  await new Promise<void>((resolve, reject) => {
+    server.close((err) => {
+      if (err) {
+        reject(err);
+      } else {
+        resolve();
+      }
+    });
+  });
 });
 
 test("GET /api/health is public and returns ok", async () => {

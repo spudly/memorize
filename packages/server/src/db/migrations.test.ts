@@ -21,7 +21,7 @@ test("every table created in 001 has RLS enabled and no policies are created", (
 
 test("user_verses carries the progress and tombstone columns", () => {
   for (const column of ["verse_id", "reference", "text", "book", "chapter", "status", "added_at", "memorized_at", "drill_round", "drill_peeks", "reviews_completed", "last_reviewed_at", "next_review_at", "updated_at", "deleted_at"]) {
-    assert.match(sql, new RegExp(`\\b${column}\\b`));
+    assert.match(sql, new RegExp(String.raw`\b${column}\b`));
   }
   assert.match(sql, /primary key \(user_id, verse_id\)/);
 });

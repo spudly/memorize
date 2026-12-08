@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import type { PoolClient } from "pg";
 
 import { parseEnv } from "../env.js";
+
 import { createPool } from "./pool.js";
 
 const MIGRATIONS_DIR = join(fileURLToPath(import.meta.url), "..", "migrations");
