@@ -87,9 +87,24 @@ export default [
           "./packages/app/tsconfig.eslint.json",
           "./packages/core/tsconfig.eslint.json",
           "./packages/web/tsconfig.eslint.json",
+          "./packages/server/tsconfig.eslint.json",
         ],
         tsconfigRootDir: import.meta.dirname,
       },
+    },
+  },
+  {
+    // Server package: Node service code, so Node globals apply and
+    // console is its log interface (same reasoning as the scripts block).
+    files: ["packages/server/src/**/*.ts"],
+    languageOptions: {
+      globals: {
+        console: "readonly",
+        process: "readonly",
+      },
+    },
+    rules: {
+      "no-console": "off",
     },
   },
   {

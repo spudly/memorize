@@ -21,6 +21,12 @@
     "packages/core": {
       "project": ["src/**"],
     },
+    // @emindray/server is a standalone Express service: server.ts is the
+    // runtime entry and migrate.ts is the Fly release-command entry.
+    "packages/server": {
+      "entry": ["src/server.ts", "src/db/migrate.ts"],
+      "project": ["src/**"],
+    },
     // @emindray/web is a Vite app (entry src/main.tsx via index.html, a
     // knip default); the api/ directory holds Vercel functions invoked by
     // the platform rather than by imports, so it is an explicit entry.
