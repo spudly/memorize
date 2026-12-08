@@ -15,6 +15,7 @@ import Raleway from "../assets/fonts/Raleway.ttf";
 import { AuthProvider } from "./auth/AuthProvider";
 import AuthSurface from "./auth/AuthSurface";
 import { routeAuthUrl, type AuthRoute } from "./auth/authLink";
+import { useSyncController } from "./auth/useSyncController";
 import { routeDrillUrl } from "./drillLink";
 import { appStorage, dataSourceFor } from "./lib";
 import { appTamaguiConfig } from "./tamaguiConfig";
@@ -97,6 +98,9 @@ const App: FC<Props> = () => {
 
   const dataSource = useMemo(() => dataSourceFor(), []);
 
+  // Sync (#149 T3): sign-in / mutation / foreground triggers.
+  const syncController = useSyncController(store);
+
   if (!ready || !fontsLoaded || !localeReady) {
     return (
       <I18nProvider i18n={i18n}>
@@ -116,7 +120,7 @@ const App: FC<Props> = () => {
   // the hand-rolled TabButton's Tamagui import and inline styles
   // were the rule's only in-scope violations). Screens pass in as
   // tab content; the drill screen is the override surface.
-  const tabs = shellTabs(store, dataSource);
+  const tabs = shellTabs(store, dataSource, syncController);
 
   const handleTabSelect = (tabId: string): void => {
     if (!isTab(tabId)) {

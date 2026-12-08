@@ -10,6 +10,7 @@ import AuthSurface, { authRouteFromPath, type AuthRoute } from "./auth/AuthSurfa
 import VersesTab from "./components/VersesTab";
 import { dataSourceFor, isDemoDataSource } from "./lib/gospel";
 import { webStorage } from "./lib/storage";
+import { useSyncController } from "./lib/useSyncController";
 import { i18n } from "./locales/i18n";
 
 // Code-split the non-initial surfaces (memorize#54, Option B): the verses tab
@@ -96,6 +97,9 @@ const App: FC<Props> = () => {
 
   const dataSource = useMemo(() => dataSourceFor(), []);
 
+  // Sync (#149 T3): sign-in / mutation / foreground triggers.
+  const syncController = useSyncController(store);
+
   const closeDrill = (): void => {
     setDrillingId(null);
     if (drillIdFromPath(window.location.pathname) !== null) {
@@ -154,7 +158,7 @@ const App: FC<Props> = () => {
     {
       id: "settings",
       label: i18n._({ id: "tab.settings", message: "Settings" }),
-      content: <SettingsTab />,
+      content: <SettingsTab syncController={syncController} />,
     },
   ];
 

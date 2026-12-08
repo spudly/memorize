@@ -101,3 +101,28 @@ msgstr "Back to sign in"
 #: src/screens/ResetPasswordScreen.tsx
 msgid "auth.backToSettings"
 msgstr "Back to settings"
+
+#. js-lingui-explicit-id
+#: src/screens/SyncSection.tsx
+msgid "sync.title"
+msgstr "Sync"
+
+#. js-lingui-explicit-id
+#: src/screens/SyncSection.tsx
+msgid "sync.lastSynced"
+msgstr "Last synced {date}"
+
+#. js-lingui-explicit-id
+#: src/screens/SyncSection.tsx
+msgid "sync.notSynced"
+msgstr "Not synced yet"
+
+#. js-lingui-explicit-id
+#: src/screens/SyncSection.tsx
+msgid "sync.now"
+msgstr "Sync now"
+
+#. js-lingui-explicit-id
+#: src/screens/SyncSection.tsx
+msgid "sync.syncing"
+msgstr "Syncing…"

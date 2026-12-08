@@ -33,7 +33,7 @@ export type Verse = {
    * Absent on verses saved before this field existed; `isSameVerse` bridges those legacy saves by reference + text (and, for a scripture key, by reference), and the store annotates a legacy entry with the verified key the first time it matches.
    */
   chunkKey?: string;
-}
+};
 
 export type VerseStatus = "learning" | "memorized";
 
@@ -55,7 +55,31 @@ export type MemorizedVerse = {
   lastReviewedAt?: string;
   /** ISO-8601 timestamp of when the next review is due. */
   nextReviewAt?: string;
-}
+  /**
+   * ISO-8601 timestamp of the last mutation of THIS record (#149 T3).
+   * Sync reconciles per record by this timestamp (with monotonic
+   * guards on progress), so the store stamps it on every verse
+   * mutation. Verses saved before T3 carry no value in the persisted
+   * blob; the store upgrades them in place on load, defaulting from
+   * the blob's {@link AppData.updatedAt}. Optional in the type only
+   * so legacy blobs type-check during that upgrade — after load,
+   * every verse in memory has one.
+   */
+  updatedAt?: string;
+};
+
+/**
+ * A deletion tombstone (#149 T3): the record of a verse removed on
+ * some device, kept so the deletion can propagate through sync —
+ * and so a record with progress newer than the deletion can be
+ * recognised (and resurrected) instead of silently discarded.
+ */
+export type DeletedVerse = {
+  /** The removed verse's id (its {@link Verse.id}). */
+  verseId: string;
+  /** ISO-8601 timestamp of the deletion. */
+  deletedAt: string;
+};
 
 /**
  * App settings. There is no user API key (#101): web search is
@@ -65,16 +89,22 @@ export type MemorizedVerse = {
  */
 export type AppSettings = {
   gospelEngineBaseUrl: string;
-}
+};
 
 /** Everything persisted locally. */
 export type AppData = {
   version: 1;
   verses: MemorizedVerse[];
+  /**
+   * Deletion tombstones (#149 T3). Absent in blobs written before
+   * T3; the store defaults it to an empty list on load (the blob
+   * format stays version 1 — read-and-upgrade in place).
+   */
+  deletedVerses?: DeletedVerse[];
   settings: AppSettings;
   /** ISO-8601 timestamp of the last local mutation. */
   updatedAt: string;
-}
+};
 
 export type ReviewOutcome = "remembered" | "forgot";
 
@@ -88,6 +118,7 @@ export function createEmptyAppData(): AppData {
   return {
     version: DATA_VERSION,
     verses: [],
+    deletedVerses: [],
     settings: { ...DEFAULT_SETTINGS },
     updatedAt: new Date().toISOString(),
   };

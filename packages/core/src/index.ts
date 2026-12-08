@@ -4,6 +4,7 @@
 export type {
   AppData,
   AppSettings,
+  DeletedVerse,
   MemorizedVerse,
   ReviewOutcome,
   Verse,
@@ -48,8 +49,28 @@ export {
   toSearchResultItems,
 } from "./searchFlow";
 
-export type { KeyValueStorage } from "./storage";
-export { DATA_KEY, LEGACY_SECRETS_KEY, LocalStore } from "./storage";
+export type { KeyValueStorage, SyncState } from "./storage";
+export {
+  createEmptySyncState,
+  DATA_KEY,
+  LEGACY_SECRETS_KEY,
+  LocalStore,
+  SYNC_KEY,
+} from "./storage";
+
+export type {
+  SyncClient,
+  SyncOutcome,
+  SyncPullResult,
+  SyncPushPayload,
+  SyncPushResult,
+} from "./sync";
+export { syncWithServer } from "./sync";
+export type { SyncSettings } from "./syncMerge";
+export { mergeSettings, mergeVerseRecords, resolveTombstone } from "./syncMerge";
+export { createHttpSyncClient } from "./syncClient";
+export type { SyncController, SyncControllerDeps, SyncControllerState } from "./syncController";
+export { createSyncController } from "./syncController";
 
 export type { MemorizeActions, MemorizeState, MemorizeStore } from "./store";
 export { createMemorizeStore } from "./store";
@@ -64,4 +85,9 @@ export type {
   AuthUser,
   SupabaseClientConfig,
 } from "./auth";
-export { createAuthStore, createSupabaseAuthClient, createSupabaseClient, parseAuthEnv } from "./auth";
+export {
+  createAuthStore,
+  createSupabaseAuthClient,
+  createSupabaseClient,
+  parseAuthEnv,
+} from "./auth";
