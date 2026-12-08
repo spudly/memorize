@@ -109,3 +109,38 @@ msgstr ""
 
 #~ msgid "verses.nextReview"
 #~ msgstr "⟦Ñéxţ révíéw: ·····⟧{date}"
+
+#. js-lingui-explicit-id
+#: src/components/SignUpView.tsx
+msgid "auth.checkEmail.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/components/SignUpView.tsx
+msgid "auth.signUpCheckEmail.body"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/components/ForgotPasswordView.tsx
+msgid "auth.resetCheckEmail.body"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/components/ResetPasswordView.tsx
+msgid "auth.passwordUpdated.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/components/ResetPasswordView.tsx
+msgid "auth.passwordUpdated.body"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/components/SignUpView.tsx
+msgid "auth.backToSignIn"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/components/ResetPasswordView.tsx
+msgid "auth.backToSettings"
+msgstr ""

@@ -1,5 +1,5 @@
 import "./locales/polyfills";
-import { useEffect, useMemo, useState, type FC } from "react";
+import { useEffect, useMemo, useState, type FC, type ReactNode } from "react";
 import { Linking, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -13,11 +13,17 @@ import { getLocales } from "expo-localization";
 import Alegreya from "../assets/fonts/Alegreya.ttf";
 import Raleway from "../assets/fonts/Raleway.ttf";
 
+import { AuthProvider } from "./auth/AuthProvider";
+import { routeAuthUrl, type AuthRoute } from "./auth/authLink";
 import { routeDrillUrl } from "./drillLink";
 import { appStorage, dataSourceFor } from "./lib";
 import { appTamaguiConfig } from "./tamaguiConfig";
 import { activateForDevice, i18n, LOCALE_STORAGE_KEY } from "./locales/i18n";
 import DrillScreen from "./screens/DrillScreen";
+import ForgotPasswordScreen from "./screens/ForgotPasswordScreen";
+import ResetPasswordScreen from "./screens/ResetPasswordScreen";
+import SignInScreen from "./screens/SignInScreen";
+import SignUpScreen from "./screens/SignUpScreen";
 import { shellTabs } from "./shellTabs";
 import { isTab, type Tab } from "./tabs";
 
@@ -41,6 +47,7 @@ const App: FC<Props> = () => {
   const [localeReady, setLocaleReady] = useState(false);
   const [tab, setTab] = useState<Tab>("verses");
   const [drillingId, setDrillingId] = useState<string | null>(null);
+  const [authRoute, setAuthRoute] = useState<AuthRoute | null>(null);
 
   // Locale activation (#110): stored choice (AsyncStorage) >
   // device locales (expo-localization) > en-US. Rendering gates on
@@ -87,12 +94,21 @@ const App: FC<Props> = () => {
 
   // Canonical drill deep links: cold start (initial URL) and
   // warm opens (URL events) both land on the verse's drill.
+  // Auth deep links (#149 T2) ride the same channel: an auth link
+  // opens its screen as the override surface, and the settings
+  // link closes it back to the Settings tab.
   useEffect(() => {
     let cancelled = false;
+    const openSettings = (): void => {
+      setAuthRoute(null);
+      setDrillingId(null);
+      setTab("settings");
+    };
     Linking.getInitialURL().then(
       (url) => {
         if (!cancelled) {
           routeDrillUrl(url, setDrillingId);
+          routeAuthUrl(url, setAuthRoute, openSettings);
         }
       },
       () => {
@@ -102,6 +118,7 @@ const App: FC<Props> = () => {
     );
     const subscription = Linking.addEventListener("url", (event) => {
       routeDrillUrl(event.url, setDrillingId);
+      routeAuthUrl(event.url, setAuthRoute, openSettings);
     });
     return () => {
       cancelled = true;
@@ -138,22 +155,45 @@ const App: FC<Props> = () => {
     }
     setTab(tabId);
     setDrillingId(null);
+    setAuthRoute(null);
   };
+
+  const closeAuth = (): void => {
+    setAuthRoute(null);
+  };
+
+  // The auth override surface (#149 T2): an auth deep link replaces
+  // the tab content the way a drill link does, inside the same shell.
+  const renderAuthSurface = (route: AuthRoute): ReactNode => {
+    switch (route) {
+      case "sign-in":
+        return <SignInScreen onSignedIn={closeAuth} />;
+      case "sign-up":
+        return <SignUpScreen onSignedIn={closeAuth} />;
+      case "forgot-password":
+        return <ForgotPasswordScreen />;
+      case "reset-password":
+        return <ResetPasswordScreen />;
+    }
+  };
+
+  const authSurface = authRoute ? renderAuthSurface(authRoute) : null;
 
   return (
     <I18nProvider i18n={i18n}>
-      <TamaguiProvider config={appTamaguiConfig} defaultTheme="light">
-        <SafeAreaView style={styles.safeArea}>
-          <StatusBar style="auto" />
-          <TabbedShellPage
+      <AuthProvider>
+        <TamaguiProvider config={appTamaguiConfig} defaultTheme="light">
+          <SafeAreaView style={styles.safeArea}>
+            <StatusBar style="auto" />
+            <TabbedShellPage
             title={i18n._({ id: "app.title", message: "Emindray" })}
             tabsLabel={i18n._({ id: "app.tabsLabel", message: "Emindray sections" })}
             tabs={tabs}
-            activeTabId={drillingId ? null : tab}
+            activeTabId={drillingId || authRoute ? null : tab}
             onTabSelect={handleTabSelect}
-            contentKey={drillingId ?? tab}
+            contentKey={authRoute ?? drillingId ?? tab}
           >
-            {drillingId ? (
+            {authSurface ?? (drillingId ? (
               // Keyed by the verse id: a warm drill link for a different
               // verse must remount the screen, not carry the previous
               // verse's round/peeks state into the new verse's drill.
@@ -163,10 +203,11 @@ const App: FC<Props> = () => {
                 verseId={drillingId}
                 onBack={() => { setDrillingId(null); }}
               />
-            ) : undefined}
-          </TabbedShellPage>
-        </SafeAreaView>
-      </TamaguiProvider>
+            ) : undefined)}
+            </TabbedShellPage>
+          </SafeAreaView>
+        </TamaguiProvider>
+      </AuthProvider>
     </I18nProvider>
   );
 };

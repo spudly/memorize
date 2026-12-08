@@ -1,10 +1,11 @@
-import { lazy, useEffect, useMemo, useState, type FC } from "react";
+import { lazy, useEffect, useMemo, useState, type FC, type ReactNode } from "react";
 import { Spinner, TamaguiProvider, Text, YStack } from "tamagui";
 import { TabbedShellPage, type TabbedShellPageTab } from "@spudly/ui";
 import { createMemorizeStore, type MemorizeStore } from "@emindray/core";
 import { I18nProvider } from "@lingui/react";
 
 import { webTamaguiConfig } from "./tamaguiConfig";
+import { AuthProvider } from "./auth/AuthProvider";
 import VersesTab from "./components/VersesTab";
 import { dataSourceFor, isDemoDataSource } from "./lib/gospel";
 import { webStorage } from "./lib/storage";
@@ -17,6 +18,10 @@ import { i18n } from "./locales/i18n";
 // frame's internal LazySlot wraps them with its chunk-error boundary
 // and Suspense, so this host never imports the boundary (memorize#100).
 const DrillView = lazy(() => import("./components/DrillView"));
+const SignInView = lazy(() => import("./components/SignInView"));
+const SignUpView = lazy(() => import("./components/SignUpView"));
+const ForgotPasswordView = lazy(() => import("./components/ForgotPasswordView"));
+const ResetPasswordView = lazy(() => import("./components/ResetPasswordView"));
 const ReviewTab = lazy(() => import("./components/ReviewTab"));
 const SearchTab = lazy(() => import("./components/SearchTab"));
 const SettingsTab = lazy(() => import("./components/SettingsTab"));
@@ -36,6 +41,21 @@ function isTab(value: string): value is Tab {
  * (and on history navigation) and opens the drill session for
  * that verse. Returns null for every other path.
  */
+/** The auth destinations on web (#149 T2): the @spudly/ui auth pages link to these paths. */
+export type AuthRoute = "sign-in" | "sign-up" | "forgot-password" | "reset-password";
+
+const AUTH_PATHS: Record<string, AuthRoute> = {
+  "/sign-in": "sign-in",
+  "/sign-up": "sign-up",
+  "/forgot-password": "forgot-password",
+  "/reset-password": "reset-password",
+};
+
+/** The auth route a pathname names, or null for every other path. */
+function authRouteFromPath(pathname: string): AuthRoute | null {
+  return AUTH_PATHS[pathname.replace(/\/$/, "") || "/"] ?? null;
+}
+
 function drillIdFromPath(pathname: string): string | null {
   const match = /^\/drill\/([^/]+)\/?$/.exec(pathname);
   if (!match?.[1]) {
@@ -58,6 +78,9 @@ const App: FC<Props> = () => {
   const [drillingId, setDrillingId] = useState<string | null>(() =>
     drillIdFromPath(window.location.pathname),
   );
+  const [authRoute, setAuthRoute] = useState<AuthRoute | null>(() =>
+    authRouteFromPath(window.location.pathname),
+  );
 
   useEffect(() => {
     const unsubscribe = store.subscribe(() => { setTick((t) => t + 1); });
@@ -77,6 +100,7 @@ const App: FC<Props> = () => {
   useEffect(() => {
     const onPopState = (): void => {
       setDrillingId(drillIdFromPath(window.location.pathname));
+      setAuthRoute(authRouteFromPath(window.location.pathname));
     };
     window.addEventListener("popstate", onPopState);
     return () => { window.removeEventListener("popstate", onPopState); };
@@ -91,12 +115,20 @@ const App: FC<Props> = () => {
     }
   };
 
+  const closeAuth = (): void => {
+    setAuthRoute(null);
+    if (authRouteFromPath(window.location.pathname) !== null) {
+      window.history.pushState({}, "", "/");
+    }
+  };
+
   const handleTabChange = (next: string): void => {
     if (!isTab(next)) {
       return;
     }
     setTab(next);
     closeDrill();
+    closeAuth();
   };
 
   if (!ready) {
@@ -138,21 +170,41 @@ const App: FC<Props> = () => {
     },
   ];
 
+  // The auth override surface (#149 T2): an auth path replaces the
+  // tab content the way a drill path does, inside the same shell.
+  const renderAuthSurface = (route: AuthRoute): ReactNode => {
+    switch (route) {
+      case "sign-in":
+        return <SignInView onSignedIn={closeAuth} />;
+      case "sign-up":
+        return <SignUpView onSignedIn={closeAuth} />;
+      case "forgot-password":
+        return <ForgotPasswordView />;
+      case "reset-password":
+        return <ResetPasswordView />;
+    }
+  };
+
+  const authSurface = authRoute ? renderAuthSurface(authRoute) : null;
+
   return (
     <I18nProvider i18n={i18n}>
-      <TamaguiProvider config={webTamaguiConfig} defaultTheme="light">
-        <TabbedShellPage
-          title={i18n._({ id: "app.title", message: "Emindray" })}
-          tabsLabel={i18n._({ id: "app.tabsLabel", message: "Emindray sections" })}
-          tabs={tabs}
-          activeTabId={drillingId ? null : tab}
-          onTabSelect={handleTabChange}
-        >
-          {drillingId ? (
-            <DrillView store={store} verseId={drillingId} onBack={closeDrill} />
-          ) : undefined}
-        </TabbedShellPage>
-      </TamaguiProvider>
+      <AuthProvider>
+        <TamaguiProvider config={webTamaguiConfig} defaultTheme="light">
+          <TabbedShellPage
+            title={i18n._({ id: "app.title", message: "Emindray" })}
+            tabsLabel={i18n._({ id: "app.tabsLabel", message: "Emindray sections" })}
+            tabs={tabs}
+            activeTabId={drillingId || authRoute ? null : tab}
+            onTabSelect={handleTabChange}
+          >
+            {authSurface ??
+              (drillingId ? (
+                <DrillView store={store} verseId={drillingId} onBack={closeDrill} />
+              ) : undefined)}
+          </TabbedShellPage>
+        </TamaguiProvider>
+      </AuthProvider>
     </I18nProvider>
   );
 };

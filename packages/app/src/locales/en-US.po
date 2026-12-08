@@ -66,3 +66,38 @@ msgstr "Settings"
 #: src/App.tsx
 msgid "tab.verses"
 msgstr "Verses"
+
+#. js-lingui-explicit-id
+#: src/screens/SignUpScreen.tsx
+msgid "auth.checkEmail.title"
+msgstr "Check your email"
+
+#. js-lingui-explicit-id
+#: src/screens/SignUpScreen.tsx
+msgid "auth.signUpCheckEmail.body"
+msgstr "We emailed you a confirmation link. Confirm your account, then sign in."
+
+#. js-lingui-explicit-id
+#: src/screens/ForgotPasswordScreen.tsx
+msgid "auth.resetCheckEmail.body"
+msgstr "We emailed you a password reset link. Open it to choose a new password."
+
+#. js-lingui-explicit-id
+#: src/screens/ResetPasswordScreen.tsx
+msgid "auth.passwordUpdated.title"
+msgstr "Password updated"
+
+#. js-lingui-explicit-id
+#: src/screens/ResetPasswordScreen.tsx
+msgid "auth.passwordUpdated.body"
+msgstr "Your password has been updated. You can keep using Emindray."
+
+#. js-lingui-explicit-id
+#: src/screens/SignUpScreen.tsx
+msgid "auth.backToSignIn"
+msgstr "Back to sign in"
+
+#. js-lingui-explicit-id
+#: src/screens/ResetPasswordScreen.tsx
+msgid "auth.backToSettings"
+msgstr "Back to settings"
