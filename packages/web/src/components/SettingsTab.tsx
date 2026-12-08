@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { MemorizeSettingsPage, ProfilePage } from "@spudly/ui";
 
 import { useAuth, useAuthStore } from "../auth/AuthProvider";
+
 import SignInView from "./SignInView";
 
 /**

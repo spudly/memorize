@@ -23,7 +23,11 @@ function fakeClient(overrides: Partial<AuthClientLike> = {}) {
     getSession: () => Promise.resolve({ session: null, error: null }),
     onAuthStateChange: (callback) => {
       listener = callback;
-      return { unsubscribe: () => undefined };
+      return {
+        unsubscribe: () => {
+          // The fake has no subscription to tear down.
+        },
+      };
     },
     signInWithPassword: () => Promise.resolve({ session: SESSION, error: null }),
     signUp: () => Promise.resolve({ session: null, error: null }),
@@ -145,8 +149,10 @@ describe("auth store", () => {
     });
     const store = createAuthStore(client);
     await store.ready;
-    expect((await store.resetPassword("ada@example.com")).error).toBeNull();
-    expect((await store.updatePassword("new password")).error).toBeNull();
+    const reset = await store.resetPassword("ada@example.com");
+    expect(reset.error).toBeNull();
+    const update = await store.updatePassword("new password");
+    expect(update.error).toBeNull();
     expect(seen).toEqual(["reset:ada@example.com", "update:new password"]);
   });
 
@@ -167,14 +173,18 @@ describe("auth store", () => {
     const store = createAuthStore(null);
     await store.ready;
     expect(store.getState()).toEqual({ session: null, isLoading: false });
-    expect((await store.signIn("ada@example.com", "pw")).error).toMatch(/not configured/);
-    expect((await store.signOut()).error).toMatch(/not configured/);
+    const signIn = await store.signIn("ada@example.com", "pw");
+    expect(signIn.error).toMatch(/not configured/);
+    const signOut = await store.signOut();
+    expect(signOut.error).toMatch(/not configured/);
   });
 });
 
 describe("parseAuthEnv", () => {
   test("reads the configured keys and returns null when unset", () => {
-    expect(parseAuthEnv({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_ANON_KEY: "anon" })).toEqual({
+    expect(
+      parseAuthEnv({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_ANON_KEY: "anon" }),
+    ).toEqual({
       url: "https://x.supabase.co",
       anonKey: "anon",
     });

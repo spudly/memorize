@@ -1,11 +1,13 @@
-import { createContext, useContext, useSyncExternalStore, type FC, type ReactNode } from "react";
+import { createContext, use, useSyncExternalStore, type FC, type ReactNode } from "react";
 import type { AuthState, AuthStore } from "@emindray/core";
 
 import { authStore } from "./client";
 
 const AuthContext = createContext<AuthStore>(authStore);
+AuthContext.displayName = "AuthContext";
 
 type Props = {
+  /** The app subtree that reads auth state through {@link useAuth}. */
   children: ReactNode;
 };
 
@@ -16,16 +18,20 @@ type Props = {
  * unconfigured builds) the app renders exactly as before T2.
  */
 export const AuthProvider: FC<Props> = ({ children }) => {
-  return <AuthContext.Provider value={authStore}>{children}</AuthContext.Provider>;
+  return <AuthContext value={authStore}>{children}</AuthContext>;
 };
 
 /** The auth store itself, for calling sign-in/sign-out actions. */
 export function useAuthStore(): AuthStore {
-  return useContext(AuthContext);
+  return use(AuthContext);
 }
 
 /** The current auth state: the session (or null) and whether the initial restore is still settling. */
 export function useAuth(): AuthState {
   const store = useAuthStore();
-  return useSyncExternalStore(store.subscribe, store.getState, store.getState);
+  return useSyncExternalStore(
+    (onStoreChange) => store.subscribe(onStoreChange),
+    () => store.getState(),
+    () => store.getState(),
+  );
 }

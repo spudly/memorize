@@ -5,6 +5,7 @@ import { useLingui } from "@lingui/react";
 import { useAuthStore } from "../auth/AuthProvider";
 import { useAuthAction } from "../auth/useAuthAction";
 import { AUTH_HREFS } from "../lib/auth";
+
 import EmailConfirmationView from "./EmailConfirmationView";
 
 type Props = Record<string, never>;
