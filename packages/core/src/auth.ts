@@ -61,7 +61,7 @@ export type AuthClientLike = {
   signUp(credentials: {
     email: string;
     password: string;
-    displayName?: string;
+    displayName?: string | undefined;
   }): Promise<{ session: RawAuthSession | null; error: string | null }>;
   signOut(): Promise<{ error: string | null }>;
   resetPasswordForEmail(email: string): Promise<{ error: string | null }>;
