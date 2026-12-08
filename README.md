@@ -1,6 +1,6 @@
 # Emindray
 
-A scripture memorization app — web and mobile, **no backend server**. Search
+A scripture memorization app — web and mobile. A sync backend (`packages/server`, #149) is being built in tranches; the apps remain local-only until the sync tranches land. Search
 for verses, drill them with a progressive word-blanking memorizer, and review
 them on a spaced-repetition schedule (daily for a week, weekly for a month,
 monthly for a year, then annually). Everything is stored locally on the
@@ -32,6 +32,7 @@ of the Eciperay project:
 | `packages/core`  | Scripture API client, spaced-repetition engine, drill logic, storage |
 | `packages/web`   | Web app — Vite + React + React Router + Tailwind                     |
 | `packages/app`   | Mobile app — Expo + React Native + React Navigation                  |
+| `packages/server` | Sync backend — Express + Supabase JWT + Postgres (Fly; see its README) |
 
 ## Getting started
 
