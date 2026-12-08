@@ -66,3 +66,38 @@ msgstr ""
 #: src/App.tsx
 msgid "tab.verses"
 msgstr ""
+
+#. js-lingui-explicit-id
+#: src/screens/SignUpScreen.tsx
+msgid "auth.checkEmail.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/screens/SignUpScreen.tsx
+msgid "auth.signUpCheckEmail.body"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/screens/ForgotPasswordScreen.tsx
+msgid "auth.resetCheckEmail.body"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/screens/ResetPasswordScreen.tsx
+msgid "auth.passwordUpdated.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/screens/ResetPasswordScreen.tsx
+msgid "auth.passwordUpdated.body"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/screens/SignUpScreen.tsx
+msgid "auth.backToSignIn"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/screens/ResetPasswordScreen.tsx
+msgid "auth.backToSettings"
+msgstr ""

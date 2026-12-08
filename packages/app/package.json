@@ -37,7 +37,7 @@
     "ios": "expo start --ios",
     "lint": "eslint src index.ts --max-warnings 0",
     "start": "expo start",
-    "test": "npm run i18n:check && lingui compile --strict && jest --config ../../jest.config.cjs --selectProjects app && tsx --test src/App.test.ts src/screens/ReviewScreen.test.ts",
+    "test": "npm run i18n:check && lingui compile --strict && jest --config ../../jest.config.cjs --selectProjects app && tsx --test src/App.test.ts src/screens/ReviewScreen.test.ts src/auth/authLink.test.ts",
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit",
     "web": "expo start --web",
     "i18n:extract": "lingui extract && lingui compile",

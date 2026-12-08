@@ -5,6 +5,8 @@ import { createMemorizeStore, type MemorizeStore } from "@emindray/core";
 import { I18nProvider } from "@lingui/react";
 
 import { webTamaguiConfig } from "./tamaguiConfig";
+import { AuthProvider } from "./auth/AuthProvider";
+import AuthSurface, { authRouteFromPath, type AuthRoute } from "./auth/AuthSurface";
 import VersesTab from "./components/VersesTab";
 import { dataSourceFor, isDemoDataSource } from "./lib/gospel";
 import { webStorage } from "./lib/storage";
@@ -58,11 +60,18 @@ const App: FC<Props> = () => {
   const [drillingId, setDrillingId] = useState<string | null>(() =>
     drillIdFromPath(window.location.pathname),
   );
+  const [authRoute, setAuthRoute] = useState<AuthRoute | null>(() =>
+    authRouteFromPath(window.location.pathname),
+  );
 
   useEffect(() => {
-    const unsubscribe = store.subscribe(() => { setTick((t) => t + 1); });
+    const unsubscribe = store.subscribe(() => {
+      setTick((t) => t + 1);
+    });
     store.ready.then(
-      () => { setReady(true); },
+      () => {
+        setReady(true);
+      },
       () => {
         // A failed initial load has no error surface before the
         // store is ready — the loading gate stays up, as before.
@@ -77,9 +86,12 @@ const App: FC<Props> = () => {
   useEffect(() => {
     const onPopState = (): void => {
       setDrillingId(drillIdFromPath(window.location.pathname));
+      setAuthRoute(authRouteFromPath(window.location.pathname));
     };
     window.addEventListener("popstate", onPopState);
-    return () => { window.removeEventListener("popstate", onPopState); };
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+    };
   }, []);
 
   const dataSource = useMemo(() => dataSourceFor(), []);
@@ -91,12 +103,20 @@ const App: FC<Props> = () => {
     }
   };
 
+  const closeAuth = (): void => {
+    setAuthRoute(null);
+    if (authRouteFromPath(window.location.pathname) !== null) {
+      window.history.pushState({}, "", "/");
+    }
+  };
+
   const handleTabChange = (next: string): void => {
     if (!isTab(next)) {
       return;
     }
     setTab(next);
     closeDrill();
+    closeAuth();
   };
 
   if (!ready) {
@@ -138,21 +158,26 @@ const App: FC<Props> = () => {
     },
   ];
 
+  const authSurface = authRoute ? <AuthSurface route={authRoute} onClose={closeAuth} /> : null;
+
   return (
     <I18nProvider i18n={i18n}>
-      <TamaguiProvider config={webTamaguiConfig} defaultTheme="light">
-        <TabbedShellPage
-          title={i18n._({ id: "app.title", message: "Emindray" })}
-          tabsLabel={i18n._({ id: "app.tabsLabel", message: "Emindray sections" })}
-          tabs={tabs}
-          activeTabId={drillingId ? null : tab}
-          onTabSelect={handleTabChange}
-        >
-          {drillingId ? (
-            <DrillView store={store} verseId={drillingId} onBack={closeDrill} />
-          ) : undefined}
-        </TabbedShellPage>
-      </TamaguiProvider>
+      <AuthProvider>
+        <TamaguiProvider config={webTamaguiConfig} defaultTheme="light">
+          <TabbedShellPage
+            title={i18n._({ id: "app.title", message: "Emindray" })}
+            tabsLabel={i18n._({ id: "app.tabsLabel", message: "Emindray sections" })}
+            tabs={tabs}
+            activeTabId={drillingId || authRoute ? null : tab}
+            onTabSelect={handleTabChange}
+          >
+            {authSurface ??
+              (drillingId ? (
+                <DrillView store={store} verseId={drillingId} onBack={closeDrill} />
+              ) : undefined)}
+          </TabbedShellPage>
+        </TamaguiProvider>
+      </AuthProvider>
     </I18nProvider>
   );
 };

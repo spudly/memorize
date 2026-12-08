@@ -53,3 +53,15 @@ export { DATA_KEY, LEGACY_SECRETS_KEY, LocalStore } from "./storage";
 
 export type { MemorizeActions, MemorizeState, MemorizeStore } from "./store";
 export { createMemorizeStore } from "./store";
+
+export type {
+  AuthActionResult,
+  AuthClientLike,
+  AuthEnv,
+  AuthSession,
+  AuthState,
+  AuthStore,
+  AuthUser,
+  SupabaseClientConfig,
+} from "./auth";
+export { createAuthStore, createSupabaseAuthClient, createSupabaseClient, parseAuthEnv } from "./auth";

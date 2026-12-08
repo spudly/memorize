@@ -1,17 +1,46 @@
 import type { FC } from "react";
-import { MemorizeSettingsPage } from "@spudly/ui";
+import { MemorizeSettingsPage, ProfilePage } from "@spudly/ui";
+
+import { useAuth, useAuthStore } from "../auth/AuthProvider";
+
+import SignInView from "./SignInView";
 
 /**
- * Settings tab host (#101): at @spudly/ui 6.0.0 the DS
- * MemorizeSettingsPage renders no API-key section and takes no
- * key props (DS #439) — Emindray search is server-key-only on web
- * and there is no user key on any platform, so the host has no
- * state or store wiring left to pass.
+ * Settings tab host (#101; Account section #149 T2): the DS
+ * MemorizeSettingsPage renders no API-key section and takes no key
+ * props (DS #439) — Emindray search is server-key-only on web.
+ *
+ * Below it sits the Account section: signed out, the sign-in form
+ * (with its create-account and forgot-password links); signed in,
+ * the profile view with the user's email and Sign out. While the
+ * initial session restore is settling, the section renders
+ * nothing. Sync UI (sync now / last synced) belongs to tranche T3
+ * and is deliberately absent here.
  */
 type Props = Record<string, never>;
 
 const SettingsTab: FC<Props> = () => {
-  return <MemorizeSettingsPage />;
+  const auth = useAuthStore();
+  const { session, isLoading } = useAuth();
+
+  return (
+    <>
+      <MemorizeSettingsPage />
+      {isLoading ? null : session ? (
+        <ProfilePage
+          email={session.user.email}
+          onSignOut={() => {
+            auth.signOut().catch(() => {
+              // A failed sign-out leaves the session in place; the
+              // profile stays rendered and the user can retry.
+            });
+          }}
+        />
+      ) : (
+        <SignInView />
+      )}
+    </>
+  );
 };
 
 export default SettingsTab;

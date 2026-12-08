@@ -1,6 +1,7 @@
 {
   "dependencies": {
-    "@emindray/types": "1.1.4"
+    "@emindray/types": "1.1.4",
+    "@supabase/supabase-js": "^2.0.0"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
