@@ -5,7 +5,7 @@ export type KeyValueStorage = {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
   removeItem(key: string): Promise<void>;
-}
+};
 
 export const DATA_KEY = "memorize:data:v1";
 
@@ -25,8 +25,7 @@ export const LEGACY_SECRETS_KEY = "memorize:secrets:v1";
  * has run the first-sign-in adoption merge for. This is device-local
  * state ABOUT sync — it is never itself synced, and it holds no
  * credentials (auth tokens live in the Supabase client's own
- * storage). The pre-#101 Drive-era fields are not reused: Drive sync
- * is untouched by T3 and comes out in T4.
+ * storage).
  */
 export const SYNC_KEY = "memorize:sync:v1";
 

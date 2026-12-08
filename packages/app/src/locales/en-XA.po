@@ -126,3 +126,19 @@ msgstr ""
 #: src/screens/SyncSection.tsx
 msgid "sync.syncing"
 msgstr ""
+
+#. js-lingui-explicit-id
+msgid "export.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "export.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "export.action"
+msgstr ""
+
+#. js-lingui-explicit-id
+msgid "export.failed"
+msgstr ""
