@@ -26,8 +26,8 @@ export const memorizeFooterFixture: BigFooterData = {
     },
   ],
   storeLinks: [
-    { label: "Download on the App Store", href: "/app-store", store: "app-store" },
-    { label: "Get it on Google Play", href: "/google-play", store: "google-play" },
+    { label: "Download on the App Store", href: "/app-store" },
+    { label: "Get it on Google Play", href: "/google-play" },
   ],
   socialLinks: [
     { label: "Memorize on YouTube", href: "/social/youtube", icon: "youtube" },

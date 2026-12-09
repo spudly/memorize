@@ -54,7 +54,7 @@ type PageProps = Record<string, unknown>;
 type PageComponent = (props: PageProps) => TestElement;
 
 async function loadPage(): Promise<PageComponent> {
-  const page = (await import("./MemorizationSessionPage")) as {
+  const page = (await import("./MemorizationSessionPage")) as unknown as {
     MemorizationSessionPage: PageComponent;
   };
   return page.MemorizationSessionPage;
@@ -66,6 +66,12 @@ function screenChildren(tree: TestElement): TestElement[] {
   assert.equal(container.type, ScreenContainer);
   const children = container.props.children as TestElement | TestElement[];
   return (Array.isArray(children) ? children : [children]) as TestElement[];
+}
+
+function at<T>(items: readonly T[], index: number): T {
+  const item = items[index];
+  assert.ok(item !== undefined, `expected an element at index ${String(index)}`);
+  return item;
 }
 
 function childElements(element: TestElement): TestElement[] {
@@ -135,7 +141,9 @@ void test("the not-found branch renders the missing-verse line and a Back button
       backs += 1;
     },
   });
-  const [line, back] = screenChildren(tree);
+  const notFoundChildren = screenChildren(tree);
+  const line = at(notFoundChildren, 0);
+  const back = at(notFoundChildren, 1);
   assert.equal(line.type, Text);
   assert.equal(line.props.children, "Verse not found.", "the missing-verse line matches the app's");
   assert.equal(back.type, Button);
@@ -152,7 +160,11 @@ void test("the drill chrome renders in order: BackLink, heading, hint, dots, car
   };
   const tree = MemorizationSessionPage(readyProps({ onBack }));
   const children = screenChildren(tree);
-  const [backLink, heading, hint, dots, card] = children;
+  const backLink = at(children, 0);
+  const heading = at(children, 1);
+  const hint = at(children, 2);
+  const dots = at(children, 3);
+  const card = at(children, 4);
   assert.equal(backLink.type, BackLink, "Back is the shared BackLink (#95)");
   assert.equal(backLink.props.onPress, onBack, "BackLink reports through onBack, not an href");
   assert.equal(backLink.props.href, undefined);
@@ -184,14 +196,14 @@ void test("the passage renders as VerseText, blanks as BlankWord reporting their
       },
     }),
   );
-  const card = screenChildren(tree)[4];
+  const card = at(screenChildren(tree), 4);
   const verseText = card.props.children as TestElement;
   assert.equal(verseText.type, VerseText, "the passage renders in VerseText");
   const wordEls = childElements(verseText);
   assert.equal(wordEls.length, WORDS.length);
   for (const el of wordEls) assert.equal(el.type, Text, "each word renders as verse text");
-  assert.equal(textOf(wordEls[0]), "For ", "a plain word renders its text");
-  const firstBlank = childElements(wordEls[1])[0];
+  assert.equal(textOf(at(wordEls, 0)), "For ", "a plain word renders its text");
+  const firstBlank = at(childElements(at(wordEls, 1)), 0);
   assert.equal(firstBlank.type, BlankWord, "a blanked word renders via BlankWord");
   assert.equal(firstBlank.props.word, "God", "a blank carries its word");
   assert.equal(firstBlank.props.revealed, false, "the revealed flag crosses from props");
@@ -199,7 +211,7 @@ void test("the passage renders as VerseText, blanks as BlankWord reporting their
   assert.equal(firstBlank.props.total, 2, "BlankWord numbers blanks against the round's total");
   (firstBlank.props.onReveal as () => void)();
   assert.deepEqual(revealed, [1], "a blank press reports the word's index in the words array");
-  const secondBlank = childElements(wordEls[3])[0];
+  const secondBlank = at(childElements(at(wordEls, 3)), 0);
   assert.equal(secondBlank.type, BlankWord);
   assert.equal(secondBlank.props.revealed, true);
   assert.equal(secondBlank.props.index, 1, "the second blank's ordinal");
@@ -216,11 +228,11 @@ void test("feedback renders as the warning alert only when present; advance labe
   const withFeedback = screenChildren(
     MemorizationSessionPage(readyProps({ feedback: "Not quite — try again.", onAdvance })),
   );
-  const alert = withFeedback[5];
+  const alert = at(withFeedback, 5);
   assert.equal(alert.type, Alert);
   assert.equal(alert.props.severity, "warning");
   assert.equal(alert.props.children, "Not quite — try again.");
-  const advance = withFeedback[6];
+  const advance = at(withFeedback, 6);
   assert.equal(advance.type, Button);
   assert.equal(advance.props.children, "Next round");
   assert.equal(advance.props.variant, "primary", "an ordinary round keeps the primary variant");
@@ -231,12 +243,12 @@ void test("feedback renders as the warning alert only when present; advance labe
   assert.equal(withoutFeedback[5], null, "no feedback renders no alert");
   const final = screenChildren(MemorizationSessionPage(readyProps({ isFinalRound: true })));
   assert.equal(
-    final[6].props.children,
+    at(final, 6).props.children,
     "Finish — mark memorized",
     "the advance label switches on the final round, as the app's does",
   );
   assert.equal(
-    final[6].props.variant,
+    at(final, 6).props.variant,
     "accent",
     "the final round's completion action takes the accent (mastery) variant (#850)",
   );
