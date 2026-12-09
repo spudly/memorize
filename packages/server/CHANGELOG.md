@@ -1,0 +1,8 @@
+# @emindray/server
+
+## 0.1.1
+
+### Patch Changes
+
+- 5ccec0d: Add the @emindray/server package (#149 tranche T1): an Express skeleton mirroring Eciperay's server shape — `GET /api/health`, Supabase JWT `requireAuth` middleware, a `pg` pool, env validation, the Fly/Docker deploy files, and the initial migration (`profiles`, `user_verses`, `user_settings`) with row level security enabled and no policies, so authorization is enforced in server code and the Supabase REST API stays deny-all.
+- 219d243: Add the sync engine (#149 tranche T3): MemorizedVerse gains a per-verse `updatedAt` (stamped by the store on every mutation; legacy verses default it from the blob `updatedAt` on load — AppData stays version 1) and AppData gains deletion tombstones. @emindray/core gains `sync.ts`: the §3.5 merge rules (per-record last-write-wins plus monotonic guards — reviewsCompleted max, status never regresses, memorizedAt earliest, lastReviewedAt latest, nextReviewAt recomputed, drill state from the later side; tombstone vs. newer-review resurrection; settings last-write-wins), a sync pass against an injectable client, an HTTP client for the Fly API server, and a controller wiring sign-in / debounced-mutation / foreground / manual triggers with the cursor persisted device-locally. The server gains `GET /api/sync/pull` and `POST /api/sync/push` behind requireAuth (user id from the verified JWT only), applying the same merge rules server-side over the T1 schema. Both apps' Settings Account sections gain a sync block (last synced + Sync now) when a server URL is configured. The first sync for an account runs the adoption merge over local on-device data only. Drive code is untouched — its removal remains T4.
