@@ -10,7 +10,13 @@
       // eslint-import-resolver-node is never imported by name: it is
       // eslint-plugin-import-x's default Node resolver, loaded by the
       // plugin at lint time once TypeScript files are linted (#128).
-      "ignoreDependencies": ["eslint-import-resolver-node"],
+      // expo is never imported by root code either: it is declared at
+      // the root so the hoisted expo-constants Gradle script
+      // (node_modules/expo-constants/scripts/getAppConfig.js) can
+      // resolve 'expo/config' during the Android release build —
+      // with legacy-peer-deps the app's own expo copy nests under
+      // packages/app/node_modules and is invisible from the root.
+      "ignoreDependencies": ["eslint-import-resolver-node", "expo"],
     },
     // @emindray/types and @emindray/core are published packages whose public
     // surface is src/index.ts (exports "." -> dist); knip's defaults already
