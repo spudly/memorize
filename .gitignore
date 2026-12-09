@@ -14,3 +14,7 @@ playwright-report/
 
 # jscpd local report output
 jscpd-report/
+
+# Storybook build output (web build-storybook, Chromatic RN artifact)
+storybook-static/
+packages/app/build/

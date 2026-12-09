@@ -1,0 +1,154 @@
+name: React Native storybook (Chromatic)
+
+# Publishes this host's on-device Storybook (packages/app/.rnstorybook
+# — one of the host's two Storybooks, memorize #180 / DS #1137 §2;
+# the web Storybook is covered by chromatic.yml) to a SEPARATE
+# Chromatic React Native project. Chromatic captures the stories on
+# its hosted Android emulator and diffs them against the accepted
+# baseline. Android only, matching the design system's RN wiring.
+#
+# Trigger model mirrors the design system's chromatic-rn.yml
+# (release-finalization model): pushes to main never run; PR runs
+# happen only on the release (Version Packages) PR when the
+# one-shot `visual-check-rn` label is added — TurboSnap is not
+# supported for React Native, so every RN build snapshots the full
+# story set and the label discipline carries the budget.
+# workflow_dispatch is the manual escape hatch.
+#
+# Build/publish split follows the design system's: one job builds
+# the Storybook artifact with the CLI's `react-native-build`
+# sub-command, a second publishes it with
+# `chromatic --storybook-build-dir`.
+#
+# Setup (one-time, Stephen): create a Chromatic React Native
+# project for this repo and store its token as the
+# CHROMATIC_RN_PROJECT_TOKEN repository secret. Until then the
+# publish step fails, confined to this workflow's own checks.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled]
+  workflow_dispatch:
+
+jobs:
+  chromatic-rn:
+    name: Build RN Storybook artifact
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'visual-check-rn') &&
+      startsWith(github.head_ref, 'changeset-release/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: chromatic-rn-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      packages: read
+      issues: write
+      pull-requests: write
+    outputs:
+      run: ${{ steps.mark.outputs.run }}
+    steps:
+      - name: Mark run
+        id: mark
+        run: echo "run=true" >> "$GITHUB_OUTPUT"
+
+      - name: Consume the visual-check-rn label (one-shot)
+        if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --method DELETE "repos/${{ github.repository }}/issues/${PR_NUMBER}/labels/visual-check-rn" || true
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@spudly"
+
+      - name: Enable Corepack (pinned npm)
+        run: corepack enable npm
+
+      - name: Setup Java (gradle build)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build RN Storybook artifact
+        working-directory: packages/app
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm run storybook:generate
+          npx --yes chromatic react-native-build --platform=android --output-dir=build
+
+      - name: Upload RN Storybook artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: rn-storybook-build
+          path: packages/app/build
+          if-no-files-found: error
+
+  publish-chromatic-rn:
+    name: Publish RN Storybook to Chromatic
+    needs: chromatic-rn
+    if: needs.chromatic-rn.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@spudly"
+
+      - name: Enable Corepack (pinned npm)
+        run: corepack enable npm
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download RN Storybook artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: rn-storybook-build
+          path: packages/app/build
+
+      - name: Publish RN Storybook to Chromatic
+        working-directory: packages/app
+        env:
+          CHROMATIC_RN_PROJECT_TOKEN: ${{ secrets.CHROMATIC_RN_PROJECT_TOKEN }}
+        run: |
+          npx --yes chromatic --project-token "$CHROMATIC_RN_PROJECT_TOKEN" --ci --exit-zero-on-changes --storybook-build-dir build/storybook-static
