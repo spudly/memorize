@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
  * Fixture-mocked gospel-engine flows (issue #30). The proxy build calls
  * /api/* on its own origin; these specs intercept the requests in the
  * browser and fulfill them with the documented response shapes
- * (packages/core/docs/api-notes.md), so CI pins the field mapping the app
+ * (packages/client/docs/api-notes.md), so CI pins the field mapping the app
  * relies on — reference/text inside the /api/get `verses` envelope, and
  * reference/text inside the /api/search `results` array (the /api/search
  * shape is still unverified against the live engine; if it differs, this
@@ -12,7 +12,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 
 // Verbatim /api/get shape captured from the live API on 2026-10-16 (the
-// same sample pinned in packages/core/src/scripture.test.ts), narrowed
+// same sample pinned in packages/client/src/scripture.test.ts), narrowed
 // to the single verse the spec asks for.
 const GET_ETHER_12_27 = {
   reference_query: "Ether 12:27",

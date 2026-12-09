@@ -1497,7 +1497,7 @@ export class GospelEngineDataSource implements ScriptureDataSource {
     const items = resultItems(data);
     if (!items) {
       throw new ScriptureApiError(
-        "Unexpected search response shape. See packages/core/docs/api-notes.md to verify the field mapping.",
+        "Unexpected search response shape. See packages/client/docs/api-notes.md to verify the field mapping.",
       );
     }
     return withUniqueIds(items.map(mapSearchItem).filter((v): v is Verse => v !== null));

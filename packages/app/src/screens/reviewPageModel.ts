@@ -1,4 +1,4 @@
-import { dueVerses, type MemorizeStore } from "@emindray/core";
+import { dueVerses, type MemorizeStore } from "@emindray/client";
 import type { MemorizeReviewPageVerse } from "@spudly/ui";
 
 /**

@@ -1,6 +1,7 @@
 /**
  * Story fixture for the migrated MemorizationSessionPage
- * stories (memorize #181): a copy of the design system's
+ * stories (memorize #181; consolidated into @emindray/client
+ * under memorize #190): a copy of the design system's
  * memorize footer fixture, so the host stories render the
  * page inside the same footer shell the DS stories used.
  */

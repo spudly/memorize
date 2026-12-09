@@ -1,6 +1,6 @@
 import { useSyncExternalStore, type FC } from "react";
 import { Pressable, Text, View } from "react-native";
-import type { SyncController } from "@emindray/core";
+import type { SyncController } from "@emindray/client";
 
 import { i18n } from "../locales/i18n";
 

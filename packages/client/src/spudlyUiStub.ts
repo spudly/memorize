@@ -1,6 +1,7 @@
 /**
  * Test double for @spudly/ui, loaded only by
  * MemorizationSessionPage.test.ts through spudlyUiStub.hooks.ts.
+ * (Consolidated into @emindray/client under memorize #190.)
  *
  * The migrated page imports its widgets from @spudly/ui, whose
  * published entry pulls in react-native and react-native-svg —

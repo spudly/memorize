@@ -1,5 +1,6 @@
 /**
  * Contract test for MemorizationSessionPage (memorize #181;
+ * consolidated into @emindray/client under memorize #190;
  * copied from spudly/design-system#49's contract test and
  * adapted to this host's test setup).
  *
@@ -21,8 +22,11 @@
  * local spudlyUiStub (see spudlyUiStub.hooks.ts) — the
  * published @spudly/ui entry pulls in react-native /
  * react-native-svg, which a plain Node test process cannot
- * parse. The DS test's built-barrel pin is dropped: the host
- * page is not exported from any barrel.
+ * parse. The DS test's built-barrel pin is dropped: the page
+ * is exported from @emindray/client's MemorizationSessionPage
+ * subpath, not from the package barrel — the barrel stays
+ * free of @spudly/ui so plain-Node consumers of the engine
+ * (e.g. the hosts' model tests) never load it.
  */
 import assert from "node:assert/strict";
 import { register } from "node:module";

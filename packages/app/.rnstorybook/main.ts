@@ -6,7 +6,12 @@ import type { StorybookConfig } from "@storybook/react-native";
 // the web suite. Migrated page stories move here with their page
 // files (#181–#186).
 const main: StorybookConfig = {
-  stories: ["../src/**/*.stories.@(ts|tsx)"],
+  stories: [
+    "../src/**/*.stories.@(ts|tsx)",
+    // The shared MemorizationSessionPage lives in @emindray/client
+    // (#190); its stories render in this host Storybook too.
+    "../../client/src/**/*.stories.@(ts|tsx)",
+  ],
   // Required by Storybook Core when it loads this config server-side
   // (Chromatic's RN manifest generation fails without a framework
   // field); the on-device runtime ignores it.

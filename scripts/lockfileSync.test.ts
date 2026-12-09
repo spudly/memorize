@@ -168,7 +168,7 @@ void test("checker accepts hoisted entries, workspace links, and skips non-regis
       manifest: {
         dependencies: {
           react: "^19.0.0",
-          "@emindray/core": "1.1.4",
+          "@emindray/client": "1.1.4",
           local: "workspace:*",
         },
       },
@@ -176,8 +176,8 @@ void test("checker accepts hoisted entries, workspace links, and skips non-regis
   ];
   const lockPackages = {
     "node_modules/react": { version: "19.3.0" },
-    "node_modules/@emindray/core": { link: true, resolved: "packages/core" },
-    "packages/core": { version: "1.1.4" },
+    "node_modules/@emindray/client": { link: true, resolved: "packages/client" },
+    "packages/client": { version: "1.1.4" },
   };
   assert.deepEqual(findLockfileMismatches(manifests, lockPackages), []);
 });

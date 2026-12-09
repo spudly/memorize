@@ -21,13 +21,20 @@
       // tree, while packages/web's own copy nests under its workspace.
       "ignoreDependencies": ["eslint-import-resolver-node", "expo", "vite"],
     },
-    // @emindray/types and @emindray/core are published packages whose public
+    // @emindray/types and @emindray/client are published packages whose public
     // surface is src/index.ts (exports "." -> dist); knip's defaults already
     // treat that entry as the public API, so no per-workspace entry is needed.
     "packages/types": {
       "project": ["src/**"],
     },
-    "packages/core": {
+    "packages/client": {
+      // src/spudlyUiStub.hooks.ts is loaded by path via
+      // node:module register() from the MemorizationSessionPage
+      // contract test (#181/#190), not by a static import, so knip
+      // cannot see the reference and it is an explicit entry. The
+      // page's stories are likewise entries: the hosts' Storybooks
+      // glob them from this package (#190), outside this workspace.
+      "entry": ["src/**/*.stories.tsx", "src/spudlyUiStub.hooks.ts"],
       "project": ["src/**"],
     },
     // @emindray/server is a standalone Express service: server.ts is the
@@ -44,10 +51,6 @@
         "api/**/*.ts",
         ".storybook/**/*.{ts,tsx}",
         "src/**/*.stories.tsx",
-        // Loaded by path via node:module register() from the
-        // MemorizationSessionPage contract test (#181), not by a
-        // static import, so knip cannot see the reference.
-        "src/components/spudlyUiStub.hooks.ts",
       ],
       "project": ["src/**", "api/**", ".storybook/**"],
       // react-native-web is never imported by name: vite.config.ts
@@ -58,14 +61,9 @@
     // @emindray/app is an Expo app whose package entry index.ts re-exports
     // src/App.tsx (a knip default); Expo/Metro resolve the rest dynamically.
     "packages/app": {
-      // src/screens/spudlyUiStub.hooks.ts is loaded by path via
-      // node:module register() from the MemorizationSessionPage
-      // contract test (#181), not by a static import, so knip
-      // cannot see the reference and it is an explicit entry.
       "entry": [
         ".rnstorybook/**/*.{ts,tsx}",
         "src/**/*.stories.tsx",
-        "src/screens/spudlyUiStub.hooks.ts",
       ],
       "project": ["src/**", ".rnstorybook/**"],
       // expo-updates is reported from app.json by knip's Expo plugin,

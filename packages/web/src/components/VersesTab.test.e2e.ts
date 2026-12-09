@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * My Verses against seeded local state (issue #45). The store persists to
- * localStorage under `memorize:data:v1` (packages/core/src/storage.ts), so
+ * localStorage under `memorize:data:v1` (packages/client/src/storage.ts), so
  * seeding that key before the app boots exercises the real load path with
  * no demo-mode searching and no external accounts.
  */

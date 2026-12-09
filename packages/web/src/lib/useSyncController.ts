@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import type { MemorizeStore, SyncController } from "@emindray/core";
+import type { MemorizeStore, SyncController } from "@emindray/client";
 
 import { createWebSyncController } from "./sync";
 

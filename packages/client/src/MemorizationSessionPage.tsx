@@ -22,13 +22,15 @@ import {
  * user intents out. Nothing here imports an app package,
  * computes a blank, grades a round, or holds state.
  *
- * Placement: migrated from @spudly/ui into this host under
- * memorize #181 (DS #1137 copy-then-fix migration) — the page
- * now lives beside the screen/view that drives it in each host
- * package (web + native copies, per this repo's duplicated
- * host-screen pattern), and its widget imports stay on
- * @spudly/ui. Behavior is preserved by the copy; any behavior
- * change is a separate issue.
+ * Placement: migrated from @spudly/ui under memorize #181
+ * (DS #1137 copy-then-fix migration) as twin host copies, then
+ * consolidated under memorize #190 into this single copy in
+ * @emindray/client — the shared package both hosts depend on,
+ * which now also carries @spudly/ui as a dependency so it can
+ * host pages. DrillScreen (app) and DrillView (web) both import
+ * this copy; its widget imports stay on @spudly/ui. Behavior is
+ * preserved by the moves; any behavior change is a separate
+ * issue.
  *
  * The screen inventory this mirrors (DrillScreen in
  * spudly/memorize packages/app), in render order: the shared
@@ -66,8 +68,8 @@ import {
  * round, marking the verse memorized and leaving the screen.
  * So:
  *
- * - The session ENGINE stays app-side in @memorize/core and
- *   the app screen: tokenizing, choosing which words blank,
+ * - The session ENGINE stays in this package's engine modules
+ *   and the host screens: tokenizing, choosing which words blank,
  *   grading, peek counting, round advancement, and
  *   persistence (drill progress is saved on every peek and
  *   round change; completion is recorded on finish). This

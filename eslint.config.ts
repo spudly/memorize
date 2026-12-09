@@ -87,7 +87,7 @@ export default [
         project: [
           "./tsconfig.eslint.json",
           "./packages/app/tsconfig.eslint.json",
-          "./packages/core/tsconfig.eslint.json",
+          "./packages/client/tsconfig.eslint.json",
           "./packages/web/tsconfig.eslint.json",
           "./packages/server/tsconfig.eslint.json",
         ],
@@ -144,7 +144,7 @@ export default [
     // with `new` by both apps and the test suite), and whose length
     // is dominated by its book/alias data tables. Splitting it and
     // converting its classes are their own refactors, not lint fixes.
-    files: ["packages/core/src/scripture.ts"],
+    files: ["packages/client/src/scripture.ts"],
     rules: {
       "max-lines": "off",
       "no-restricted-syntax": "off",
@@ -153,7 +153,7 @@ export default [
   {
     // LocalStore is likewise a constructed public API (`new
     // LocalStore(storage)` in the store factory and tests).
-    files: ["packages/core/src/storage.ts"],
+    files: ["packages/client/src/storage.ts"],
     rules: {
       "no-restricted-syntax": "off",
     },

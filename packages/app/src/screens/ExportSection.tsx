@@ -1,6 +1,6 @@
 import { useState, type FC } from "react";
 import { Pressable, Share, Text, View } from "react-native";
-import { serializeDataExport, type MemorizeStore } from "@emindray/core";
+import { serializeDataExport, type MemorizeStore } from "@emindray/client";
 
 import { i18n } from "../locales/i18n";
 
@@ -13,7 +13,7 @@ type Props = {
  * — signed in or not, because the data is local first. Native has
  * no file-download affordance in the codebase, so the export goes
  * through React Native's built-in Share sheet (no new dependency).
- * The payload comes from @emindray/core's builder, which picks
+ * The payload comes from @emindray/client's builder, which picks
  * fields explicitly so no secret can ever be included. Plain RN
  * primitives, no styling (all styling lives in @spudly/ui).
  */

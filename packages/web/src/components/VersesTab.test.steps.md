@@ -24,4 +24,4 @@ library (one learning, one memorized).
 
 **Run when:** `packages/web/src/components/VersesTab.tsx`,
 `packages/app` verses screens, the `@spudly/ui` `MyVersesPage`,
-`packages/core/src/store.ts` verse actions.
+`packages/client/src/store.ts` verse actions.

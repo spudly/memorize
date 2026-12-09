@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FC } from "react";
-import { MemorizationSessionPage, type MemorizationSessionPageWord } from "./MemorizationSessionPage";
+import {
+  MemorizationSessionPage,
+  type MemorizationSessionPageWord,
+} from "@emindray/client/MemorizationSessionPage";
 import { useLingui } from "@lingui/react";
 import {
   BLANK_FRACTIONS,
@@ -9,7 +12,7 @@ import {
   persistDrillProgress,
   tokenize,
   type MemorizeStore,
-} from "@emindray/core";
+} from "@emindray/client";
 
 type Props = {
   /** The memorize store holding the verse library and its actions. */
@@ -22,11 +25,12 @@ type Props = {
 
 /**
  * The memorization session view (#96): the session engine stays
- * here and in @emindray/core — tokenizing, blank selection,
+ * here and in @emindray/client — tokenizing, blank selection,
  * grading, peek counting, round advancement, and the awaited
- * persistence of #91 — and the rendered surface is the host-local
- * MemorizationSessionPage (migrated from @spudly/ui under
- * memorize #181), driven entirely through props. Finishing the
+ * persistence of #91 — and the rendered surface is the shared
+ * MemorizationSessionPage in @emindray/client (migrated from
+ * @spudly/ui under memorize #181; consolidated there under
+ * memorize #190), driven entirely through props. Finishing the
  * final round completes the drill and navigates back, so the
  * view has no "complete" state; a missing
  * verse is the page's not-found branch.

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { AuthActionResult } from "@emindray/core";
+import type { AuthActionResult } from "@emindray/client";
 
 /**
  * Shared submit plumbing for the web auth views (#149 T2): runs one

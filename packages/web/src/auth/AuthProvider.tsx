@@ -1,5 +1,5 @@
 import { createContext, use, useEffect, useState, type FC, type ReactNode } from "react";
-import type { AuthState, AuthStore } from "@emindray/core";
+import type { AuthState, AuthStore } from "@emindray/client";
 
 import { authStore } from "../lib/auth";
 

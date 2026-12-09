@@ -159,7 +159,7 @@ function webResolveOptions(
 ): NonNullable<UserConfig["resolve"]> {
   return {
     // Keep workspace symlinks (node_modules/@emindray/* -> packages/*) intact
-    // so the CommonJS transform applies to @emindray/core's dist output.
+    // so the CommonJS transform applies to @emindray/client's dist output.
     preserveSymlinks: true,
     extensions: WEB_EXTENSIONS,
     alias: [

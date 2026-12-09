@@ -1,5 +1,5 @@
 import { createContext, use, useSyncExternalStore, type FC, type ReactNode } from "react";
-import type { AuthState, AuthStore } from "@emindray/core";
+import type { AuthState, AuthStore } from "@emindray/client";
 
 import { authStore } from "./client";
 

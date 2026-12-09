@@ -6,8 +6,9 @@ import { MemorizationSessionPage, type MemorizationSessionPageWord } from "./Mem
 
 /**
  * Stories for the real MemorizationSessionPage component
- * (#49), migrated into this host with the page under
- * memorize #181 (DS #1137) — not a made-up page composition:
+ * (#49), migrated with the page under memorize #181
+ * (DS #1137) and consolidated into @emindray/client under
+ * memorize #190 — not a made-up page composition:
  * this renders the same component the host screens consume,
  * driven by fixture props. The #44 Pages/Memorize MemorizationSession
  * demo imagined a ProgressBar, an "End session" button, and

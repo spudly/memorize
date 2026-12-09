@@ -6,7 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Spinner, TamaguiProvider, YStack } from "tamagui";
 import { TabbedShellPage } from "@spudly/ui";
-import { createMemorizeStore, type MemorizeStore } from "@emindray/core";
+import { createMemorizeStore, type MemorizeStore } from "@emindray/client";
 import { I18nProvider } from "@lingui/react";
 
 import Alegreya from "../assets/fonts/Alegreya.ttf";

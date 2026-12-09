@@ -1,4 +1,4 @@
-// Public API of @emindray/core. Named re-exports (rather than `export *`) so
+// Public API of @emindray/client. Named re-exports (rather than `export *`) so
 // bundlers can statically analyze the CommonJS dist output.
 
 export type {

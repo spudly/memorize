@@ -16,7 +16,7 @@ import { defineConfig, devices } from "@playwright/test";
  * - "proxy" (port 4174): built with VITE_USE_GOSPEL_PROXY=1, so search
  *   goes through GospelEngineDataSource against /api/*. The specs
  *   intercept those requests and fulfill them with fixtures in the
- *   documented gospel-engine shapes (packages/core/docs/api-notes.md),
+ *   documented gospel-engine shapes (packages/client/docs/api-notes.md),
  *   which pins the API field mapping in CI. No test talks to the live
  *   engine or a real account.
  */

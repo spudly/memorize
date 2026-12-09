@@ -67,7 +67,7 @@
   "type": "module",
   "workspaces": [
     "packages/types",
-    "packages/core",
+    "packages/client",
     "packages/web",
     "packages/app",
     "packages/server"

@@ -33,7 +33,7 @@ android.intent.action.VIEW -d emindray://drill/<verse-id>`) lands
    on the same verse's drill.
 
 **Run when:** `packages/web/src/components/DrillView.tsx`,
-`packages/app` drill/session screens, `packages/core/src/drill.ts`,
+`packages/app` drill/session screens, `packages/client/src/drill.ts`,
 the `@spudly/ui` `MemorizationSessionPage`, drill routing in
 `packages/web/src/App.tsx` (`/drill/:id`) or `packages/app/src/App.tsx`
 (`emindray://drill/<id>` deep links).

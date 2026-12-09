@@ -21,7 +21,7 @@ state the suites deliberately do not destroy._
    gone (browser semantics) and the app presents its normal first-run
    empty states rather than errors.
 
-**Run when:** `packages/core/src/storage.ts`,
-`packages/core/src/store.ts` persistence path,
+**Run when:** `packages/client/src/storage.ts`,
+`packages/client/src/store.ts` persistence path,
 `packages/web/src/lib/storage.ts`, store initialization in
 `packages/web/src/App.tsx` or `packages/app`.

@@ -1,7 +1,7 @@
 import { lazy, useEffect, useMemo, useState, type FC } from "react";
 import { Spinner, TamaguiProvider, Text, YStack } from "tamagui";
 import { TabbedShellPage, type TabbedShellPageTab } from "@spudly/ui";
-import { createMemorizeStore, type MemorizeStore } from "@emindray/core";
+import { createMemorizeStore, type MemorizeStore } from "@emindray/client";
 import { I18nProvider } from "@lingui/react";
 
 import { webTamaguiConfig } from "./tamaguiConfig";

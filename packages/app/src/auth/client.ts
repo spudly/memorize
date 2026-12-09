@@ -1,4 +1,4 @@
-import { createAuthStore, createSupabaseClient, parseAuthEnv, type AuthStore } from "@emindray/core";
+import { createAuthStore, createSupabaseClient, parseAuthEnv, type AuthStore } from "@emindray/client";
 
 import { appStorage } from "../lib";
 
