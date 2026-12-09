@@ -12,6 +12,13 @@ name: Release
 # Production Branch for this project is `production`, so that push —
 # and only that push — is what deploys production. Merging to main no
 # longer deploys.
+#
+# When the publish step actually publishes a release, the deploy-fly
+# job below calls fly-deploy.yml on the same commit (github.sha — the
+# exact commit changesetRelease.ts tags), so the Fly server deploys
+# automatically with the release, mirroring Eciperay (issue #171).
+# Runs that only maintain the Pending Release PR publish nothing, so
+# the deploy is skipped.
 
 on:
   push:
@@ -30,6 +37,8 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -52,6 +61,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
 
       - name: Changesets
+        id: changesets
         uses: changesets/action@v2
         with:
           github-token: ${{ secrets.CHANGESETS_TOKEN || secrets.GITHUB_TOKEN }}
@@ -63,3 +73,12 @@ jobs:
           push-git-tags: false
         env:
           GITHUB_TOKEN: ${{ secrets.CHANGESETS_TOKEN || secrets.GITHUB_TOKEN }}
+
+  deploy-fly:
+    name: Deploy Fly
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    uses: ./.github/workflows/fly-deploy.yml
+    with:
+      ref: ${{ github.sha }}
+    secrets: inherit
