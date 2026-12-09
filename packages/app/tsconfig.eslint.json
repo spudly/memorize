@@ -10,7 +10,7 @@
   "include": [
     "src",
     "index.ts",
-    ".rnstorybook",
+    ".rnstorybook/**/*",
     "metro.config.js"
   ],
   "exclude": []

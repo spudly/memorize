@@ -1,7 +1,8 @@
 /* eslint-disable import-x/no-commonjs, no-undef -- Metro configs are loaded as CommonJS. */
+const path = require("node:path");
+
 const { getDefaultConfig } = require("expo/metro-config");
 const { withStorybook } = require("@storybook/react-native/metro/withStorybook");
-const path = require("node:path");
 
 const config = getDefaultConfig(__dirname);
 

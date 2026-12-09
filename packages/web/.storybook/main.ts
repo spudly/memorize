@@ -1,5 +1,7 @@
 import { join } from "node:path";
+
 import type { StorybookConfig } from "@storybook/react-vite";
+import type { UserConfig } from "vite";
 
 // This host's web Storybook (memorize #180, DS #1137 §2): migrated
 // page stories move here with their page files (#181–#186) and run
@@ -45,47 +47,56 @@ const tamaguiEnvVars = [
   "TEST_NATIVE_PLATFORM",
 ];
 
+const tamaguiDefine = Object.fromEntries(
+  tamaguiEnvVars.map((name) => [`process.env.${name}`, JSON.stringify("")]),
+);
+
+// Platform extensions, web first: react-native-svg ships parallel
+// .web.js builds; without this Vite resolves the native entry, whose
+// fabric components import codegenNativeComponent from
+// "react-native", which the react-native-web alias cannot provide.
+// Same as vite.config.ts.
+const WEB_EXTENSIONS = [
+  ".web.tsx",
+  ".web.ts",
+  ".web.jsx",
+  ".web.js",
+  ".mjs",
+  ".mts",
+  ".tsx",
+  ".ts",
+  ".jsx",
+  ".js",
+  ".json",
+];
+
+function storybookResolve(
+  existing: UserConfig["resolve"],
+): NonNullable<UserConfig["resolve"]> {
+  return {
+    ...existing,
+    extensions: WEB_EXTENSIONS,
+    alias: [
+      // react-native-svg's sound module is native-only — see
+      // scripts/svgSoundModuleStub.ts. Must precede the
+      // react-native alias below.
+      { find: /^.*NativeSvgSoundModule(\.js)?$/, replacement: svgSoundModuleStub },
+      { find: /^@react-native\/assets-registry\/registry$/, replacement: assetsRegistryStub },
+      { find: /^react-native$/, replacement: "react-native-web" },
+    ],
+  };
+}
+
 const config: StorybookConfig = {
   stories: ["../src/**/*.stories.@(ts|tsx)"],
   framework: {
     name: "@storybook/react-vite",
     options: {},
   },
-  viteFinal: async (config) => {
-    const tamaguiDefine = Object.fromEntries(
-      tamaguiEnvVars.map((name) => [`process.env.${name}`, JSON.stringify("")]),
-    );
+  viteFinal: (config) => {
     return {
       ...config,
-      resolve: {
-        ...config.resolve,
-        // Platform extensions, web first: react-native-svg ships
-        // parallel .web.js builds; without this Vite resolves the
-        // native entry, whose fabric components import
-        // codegenNativeComponent from "react-native", which the
-        // react-native-web alias cannot provide. Same as vite.config.ts.
-        extensions: [
-          ".web.tsx",
-          ".web.ts",
-          ".web.jsx",
-          ".web.js",
-          ".mjs",
-          ".mts",
-          ".tsx",
-          ".ts",
-          ".jsx",
-          ".js",
-          ".json",
-        ],
-        alias: [
-          // react-native-svg's sound module is native-only — see
-          // scripts/svgSoundModuleStub.ts. Must precede the
-          // react-native alias below.
-          { find: /^.*NativeSvgSoundModule(\.js)?$/, replacement: svgSoundModuleStub },
-          { find: /^@react-native\/assets-registry\/registry$/, replacement: assetsRegistryStub },
-          { find: /^react-native$/, replacement: "react-native-web" },
-        ],
-      },
+      resolve: storybookResolve(config.resolve),
       define: {
         ...config.define,
         ...tamaguiDefine,

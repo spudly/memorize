@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FC } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { SignInPage } from "@spudly/ui";
 
@@ -14,7 +14,12 @@ const meta: Meta<typeof SignInPage> = {
 export default meta;
 type Story = StoryObj<typeof SignInPage>;
 
-function Interactive({ error, initialLoading = false }: { error?: string; initialLoading?: boolean }) {
+type InteractiveProps = {
+  error?: string;
+  initialLoading?: boolean;
+};
+
+const Interactive: FC<InteractiveProps> = ({ error, initialLoading = false }) => {
   const [email, setEmail] = useState("reader@example.com");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(initialLoading);
@@ -33,7 +38,7 @@ function Interactive({ error, initialLoading = false }: { error?: string; initia
       forgotPasswordHref="emindray://forgot-password"
     />
   );
-}
+};
 
 export const Default: Story = {
   render: () => <Interactive />,
