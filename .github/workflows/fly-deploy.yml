@@ -3,9 +3,9 @@ name: Deploy
 # Deploys the Emindray server (packages/server) to Fly.io, patterned on
 # Eciperay's fly-deploy workflow so no local flyctl install is needed:
 # run it from the Actions tab, or call it from another workflow.
-# The deploy step runs in packages/server because that package owns the
-# fly.toml and Dockerfile — running flyctl at the monorepo root finds
-# neither and fails with "could not detect runtime or Dockerfile".
+# The deploy step runs at the repo root: the root fly.toml points Fly
+# at packages/server/Dockerfile, whose COPY paths are written for a
+# repo-root build context.
 
 on:
   workflow_call:
@@ -40,7 +40,6 @@ jobs:
         uses: superfly/flyctl-actions/setup-flyctl@master
 
       - name: Deploy
-        working-directory: packages/server
         run: flyctl deploy --remote-only
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

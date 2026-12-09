@@ -1,10 +1,13 @@
-# Fly.io app config for the Emindray server (#149 T1) — file only in T1:
-# no Fly app has been created and no deploy has run.
+# Fly.io app config for the Emindray server (#149). This file lives at
+# the repo root because packages/server/Dockerfile is written for a
+# repo-root build context (it COPYs the root manifests and each
+# package's package.json); when fly.toml sat in packages/server/, Fly
+# used that directory as the build context and the COPY paths failed.
 app = 'emindray'
 primary_region = 'iad'
 
 [build]
-  dockerfile = 'Dockerfile'
+  dockerfile = 'packages/server/Dockerfile'
 
 [env]
   NODE_ENV = 'production'
