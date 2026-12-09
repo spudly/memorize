@@ -78,6 +78,7 @@ module.exports = {
         "/node_modules/",
         String.raw`<rootDir>/src/App\.test\.ts$`,
         String.raw`<rootDir>/src/screens/ReviewScreen\.test\.ts$`,
+        String.raw`<rootDir>/src/screens/MemorizationSessionPage\.test\.ts$`,
         String.raw`<rootDir>/src/auth/authLink\.test\.ts$`,
       ],
       transform: appTransform,

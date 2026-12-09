@@ -40,7 +40,15 @@
     // knip default); the api/ directory holds Vercel functions invoked by
     // the platform rather than by imports, so it is an explicit entry.
     "packages/web": {
-      "entry": ["api/**/*.ts", ".storybook/**/*.{ts,tsx}", "src/**/*.stories.tsx"],
+      "entry": [
+        "api/**/*.ts",
+        ".storybook/**/*.{ts,tsx}",
+        "src/**/*.stories.tsx",
+        // Loaded by path via node:module register() from the
+        // MemorizationSessionPage contract test (#181), not by a
+        // static import, so knip cannot see the reference.
+        "src/components/spudlyUiStub.hooks.ts",
+      ],
       "project": ["src/**", "api/**", ".storybook/**"],
       // react-native-web is never imported by name: vite.config.ts
       // aliases every "react-native" import to it, so it must stay a
@@ -50,7 +58,15 @@
     // @emindray/app is an Expo app whose package entry index.ts re-exports
     // src/App.tsx (a knip default); Expo/Metro resolve the rest dynamically.
     "packages/app": {
-      "entry": [".rnstorybook/**/*.{ts,tsx}", "src/**/*.stories.tsx"],
+      // src/screens/spudlyUiStub.hooks.ts is loaded by path via
+      // node:module register() from the MemorizationSessionPage
+      // contract test (#181), not by a static import, so knip
+      // cannot see the reference and it is an explicit entry.
+      "entry": [
+        ".rnstorybook/**/*.{ts,tsx}",
+        "src/**/*.stories.tsx",
+        "src/screens/spudlyUiStub.hooks.ts",
+      ],
       "project": ["src/**", ".rnstorybook/**"],
       // expo-updates is reported from app.json by knip's Expo plugin,
       // but the app configures no updates service and no code imports

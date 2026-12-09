@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FC } from "react";
-import { MemorizationSessionPage, type MemorizationSessionPageWord } from "@spudly/ui";
+import { MemorizationSessionPage, type MemorizationSessionPageWord } from "./MemorizationSessionPage";
 import { useLingui } from "@lingui/react";
 import {
   BLANK_FRACTIONS,
@@ -24,10 +24,11 @@ type Props = {
  * The memorization session view (#96): the session engine stays
  * here and in @emindray/core — tokenizing, blank selection,
  * grading, peek counting, round advancement, and the awaited
- * persistence of #91 — and the rendered surface is the design
- * system's MemorizationSessionPage, driven entirely through
- * props. Finishing the final round completes the drill and
- * navigates back, so the view has no "complete" state; a missing
+ * persistence of #91 — and the rendered surface is the host-local
+ * MemorizationSessionPage (migrated from @spudly/ui under
+ * memorize #181), driven entirely through props. Finishing the
+ * final round completes the drill and navigates back, so the
+ * view has no "complete" state; a missing
  * verse is the page's not-found branch.
  */
 const DrillView: FC<Props> = ({ store, verseId, onBack }) => {
