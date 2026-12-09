@@ -1,5 +1,11 @@
 # @emindray/server
 
+## 0.1.2
+
+### Patch Changes
+
+- 7aca9bd: Fix the server Docker build failing with "Missing: tailwindcss@4.3.5 from lock file": the repo resolves peers the legacy way via .npmrc (legacy-peer-deps=true), which the Docker build context does not include, so pass --legacy-peer-deps to the Dockerfile's npm ci to match the repo's install mode.
+
 ## 0.1.1
 
 ### Patch Changes
