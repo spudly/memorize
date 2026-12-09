@@ -18,7 +18,14 @@ name: Release
 # exact commit changesetRelease.ts tags), so the Fly server deploys
 # automatically with the release, mirroring Eciperay (issue #171).
 # Runs that only maintain the Pending Release PR publish nothing, so
-# the deploy is skipped.
+# the deploy is skipped. The gate does NOT use changesets/action's
+# `published` output — it never fires with this repo's custom publish
+# script (issue #177, release run 48332337909: the publish pushed
+# production but Deploy Fly was skipped). Instead the publish script
+# itself writes a `.release-published` marker, and the Detect
+# published release step below turns that marker — or, on a re-run of
+# an already-published commit, the release tag sitting on HEAD — into
+# the job output the deploy-fly job gates on.
 
 on:
   push:
@@ -38,7 +45,7 @@ jobs:
       issues: write
       pull-requests: write
     outputs:
-      published: ${{ steps.changesets.outputs.published }}
+      published: ${{ steps.detect-published.outputs.published }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -73,6 +80,22 @@ jobs:
           push-git-tags: false
         env:
           GITHUB_TOKEN: ${{ secrets.CHANGESETS_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Detect published release
+        id: detect-published
+        run: |
+          published=false
+          if [ -f .release-published ]; then
+            published=true
+          else
+            version="$(node -p "require('./packages/app/package.json').version")"
+            tag="v${version}"
+            if [ "$(git rev-parse -q --verify "refs/tags/${tag}^{commit}" || true)" = "${{ github.sha }}" ]; then
+              published=true
+            fi
+          fi
+          echo "published=${published}" >> "${GITHUB_OUTPUT}"
+          echo "Release published in this run: ${published}"
 
   deploy-fly:
     name: Deploy Fly

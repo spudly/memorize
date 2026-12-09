@@ -13,11 +13,17 @@
 //      push Vercel deploys, since the project's Production Branch is
 //      `production`.
 //   4. Create the GitHub Release for the tag (skipped if it exists).
+//   5. Record that this run published, in `.release-published` at the
+//      repo root. The release workflow's deploy gate reads this marker
+//      (issue #177): changesets/action's own `published` output does
+//      not fire with a custom publish script, so the gate must come
+//      from the publish step itself. The marker is a workflow-run
+//      artifact only — it is never committed.
 //
 // Idempotent: a re-run after a partial failure converges without
 // duplicating tags or releases.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 function run(cmd: string, args: string[]) {
   execFileSync(cmd, args, { stdio: "inherit" });
@@ -70,5 +76,8 @@ try {
 if (!releaseExists) {
   run("gh", ["release", "create", tag, "--title", tag, "--generate-notes"]);
 }
+
+// 5. Publish marker for the release workflow's deploy gate (issue #177).
+writeFileSync(".release-published", `${tag}\n`);
 
 console.log(`Released ${tag}: tag pushed, production updated.`);
