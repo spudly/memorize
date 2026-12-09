@@ -48,15 +48,19 @@ appId: com.emindray.app
 # blank's location directly instead — the emulator image/profile
 # are pinned, the verse and fonts are fixed, so the blank at this
 # point (the word "I" after "weakness.") is stable.
-# Blank labels carry the WORD index, not the blank ordinal (the
-# @spudly/ui BlankWord label changed with the DS version in the
-# 1.1.5 release): for Ether 12:27 round 2 the deterministic blank
-# set is words 10, 14, 15, 18, 21, 30, 34, 41, 42, 43, 54, so the
-# "I" after "weakness." is word 14 and its neighbours are words
-# 10 and 15 (verified against the CI failure screenshot/hierarchy
-# on PR #165, 2026-12-09 — the flow previously expected ordinal
-# labels 1/2/3, which no longer exist).
-# Proof the tap registered: assert blank word 14 is present
+# Blank labels are ORDINAL ("Reveal blank word N of 11", N = 1..11
+# for Ether 12:27 round 2 — verified in the CI failure hierarchies
+# on PR #165, 2026-12-09). The "I" after "weakness." is blank 2;
+# its neighbours are blanks 1 and 3. (An earlier fix on this branch
+# misread the hierarchy as word indices and expected word 14; the
+# labels never carried word indices.)
+# The original 1.1.5 failure was NOT the label: step 21
+# (assertNotVisible after the tap) failed because the tap point
+# 62%,43% now lands ABOVE blank 2 — the release's layout shift
+# moved the verse down; blank 2's hierarchy bounds are
+# [659,1092][678,1159] on the 1080x2400 profile, center
+# (62%, 47%). Tap that center.
+# Proof the tap registered: assert blank word 2 is present
 # BEFORE the tap so its disappearance cannot pass vacuously, then
 # verify the reveal two ways — the consumed button leaves the
 # hierarchy while its neighbours remain, and the revealed word
@@ -64,12 +68,12 @@ appId: com.emindray.app
 # are full-match regexes, so the sentence assertion needs .*
 # anchors; proof run 4, where the unanchored form failed even
 # though the word was visibly revealed in the screenshot).
-- assertVisible: "Reveal blank word 14 of .*"
+- assertVisible: "Reveal blank word 2 of .*"
 - tapOn:
-    point: "62%, 43%"
-- assertNotVisible: "Reveal blank word 14 of .*"
-- assertVisible: "Reveal blank word 10 of .*"
-- assertVisible: "Reveal blank word 15 of .*"
+    point: "62%, 47%"
+- assertNotVisible: "Reveal blank word 2 of .*"
+- assertVisible: "Reveal blank word 1 of .*"
+- assertVisible: "Reveal blank word 3 of .*"
 - assertVisible: ".*their weakness\\. I.*"
 - tapOn: "Next round"
 - assertVisible: "Round 3 of 7.*"
