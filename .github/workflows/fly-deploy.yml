@@ -1,0 +1,45 @@
+name: Deploy
+
+# Deploys the Emindray server (packages/server) to Fly.io, patterned on
+# Eciperay's fly-deploy workflow so no local flyctl install is needed:
+# run it from the Actions tab, or call it from another workflow.
+# The deploy step runs at the repo root: the root fly.toml points Fly
+# at packages/server/Dockerfile, whose COPY paths are written for a
+# repo-root build context.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to deploy
+        type: string
+        required: false
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to deploy (defaults to the selected branch)
+        type: string
+        required: false
+
+concurrency:
+  group: fly-deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Fly.io
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Setup Flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy
+        run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

@@ -31,14 +31,19 @@ Apply locally (against a database you intend to migrate):
 npm run migrate --workspace=@emindray/server
 ```
 
-## Deploy procedure (not yet performed — T1 ships files only)
+## Deploy procedure
 
-1. `fly apps create emindray` (one time).
-2. `fly secrets set DATABASE_URL=… SUPABASE_URL=… SUPABASE_SECRET_KEY=…`
-   from `packages/server/`.
-3. `fly deploy` from `packages/server/` — the `release_command` in
-   `fly.toml` runs `npm run migrate` before the new machines serve traffic,
-   and the health check polls `GET /api/health`.
+Deploys run from the GitHub Actions **Deploy** workflow
+(`.github/workflows/fly-deploy.yml` — Actions tab → Deploy → Run
+workflow), which runs `flyctl deploy --remote-only` at the repo root
+with the repo's `FLY_API_TOKEN` secret; no local flyctl is needed.
+The root `fly.toml` governs the deploy: its `[build]` section points
+at `packages/server/Dockerfile`, which is written for a repo-root
+build context. The `release_command` in `fly.toml` runs
+`npm run migrate` before the new machines serve traffic, and the
+health check polls `GET /api/health`. App secrets (`DATABASE_URL`,
+`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_ANON_KEY`) are set
+on the Fly app itself, from the Fly dashboard.
 
 ## Local development
 
