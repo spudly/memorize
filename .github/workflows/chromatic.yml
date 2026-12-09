@@ -1,0 +1,76 @@
+name: Web storybook (Chromatic)
+
+# Publishes this host's web Storybook (packages/web/.storybook —
+# one of the host's two Storybooks, memorize #180 / DS #1137 §2;
+# the React Native Storybook is covered by chromatic-rn.yml) to
+# Chromatic for visual snapshot diffs against the accepted baseline.
+#
+# Trigger model mirrors the design system's chromatic.yml
+# (release-finalization model, 2026-11-06): pushes to main never
+# run; PR runs are requested by adding the one-shot `visual-check`
+# label (the job removes it as soon as a run starts, so later pushes
+# do not silently re-burn snapshots — Chromatic's free tier is
+# 5,000 snapshots/month). TurboSnap (onlyChanged) scopes each run
+# to the stories affected by the change.
+#
+# Setup (one-time, Stephen): create a Chromatic project linked to
+# this repo and store its project token as the
+# CHROMATIC_PROJECT_TOKEN repository secret. Until then the
+# publish step fails, confined to this workflow's own check.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled]
+
+jobs:
+  chromatic:
+    if: contains(github.event.pull_request.labels.*.name, 'visual-check')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: chromatic-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      packages: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Consume the visual-check label (one-shot)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --method DELETE "repos/${{ github.repository }}/issues/${PR_NUMBER}/labels/visual-check" || true
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Chromatic needs full history for baseline builds and
+          # TurboSnap change detection; check out the PR head itself.
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@spudly"
+
+      - name: Enable Corepack (pinned npm)
+        run: corepack enable npm
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish web Storybook to Chromatic
+        uses: chromaui/action@v18
+        with:
+          projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          workingDir: packages/web
+          buildScriptName: build-storybook
+          onlyChanged: true

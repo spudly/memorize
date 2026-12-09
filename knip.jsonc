@@ -16,7 +16,10 @@
       // resolve 'expo/config' during the Android release build —
       // with legacy-peer-deps the app's own expo copy nests under
       // packages/app/node_modules and is invisible from the root.
-      "ignoreDependencies": ["eslint-import-resolver-node", "expo"],
+      // vite is likewise root-declared for hoisting: @storybook/builder-vite
+      // (a packages/web Storybook dep, #180) resolves vite from the root
+      // tree, while packages/web's own copy nests under its workspace.
+      "ignoreDependencies": ["eslint-import-resolver-node", "expo", "vite"],
     },
     // @emindray/types and @emindray/core are published packages whose public
     // surface is src/index.ts (exports "." -> dist); knip's defaults already
@@ -37,8 +40,8 @@
     // knip default); the api/ directory holds Vercel functions invoked by
     // the platform rather than by imports, so it is an explicit entry.
     "packages/web": {
-      "entry": ["api/**/*.ts"],
-      "project": ["src/**", "api/**"],
+      "entry": ["api/**/*.ts", ".storybook/**/*.{ts,tsx}", "src/**/*.stories.tsx"],
+      "project": ["src/**", "api/**", ".storybook/**"],
       // react-native-web is never imported by name: vite.config.ts
       // aliases every "react-native" import to it, so it must stay a
       // direct dependency even though no source file references it.
@@ -47,7 +50,8 @@
     // @emindray/app is an Expo app whose package entry index.ts re-exports
     // src/App.tsx (a knip default); Expo/Metro resolve the rest dynamically.
     "packages/app": {
-      "project": ["src/**"],
+      "entry": [".rnstorybook/**/*.{ts,tsx}", "src/**/*.stories.tsx"],
+      "project": ["src/**", ".rnstorybook/**"],
       // expo-updates is reported from app.json by knip's Expo plugin,
       // but the app configures no updates service and no code imports
       // it; the SDK's built-in updates module needs no direct dep.

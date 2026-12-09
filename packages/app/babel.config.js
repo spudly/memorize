@@ -8,6 +8,9 @@ module.exports = function (api) {
   api.cache(true);
   return {
     presets: ["babel-preset-expo"],
-    plugins: ["@lingui/babel-plugin-lingui-macro"],
+    // react-native-worklets (Reanimated 4, a @storybook/react-native
+    // peer brought in by the on-device Storybook, #180) requires its
+    // Babel plugin, listed last.
+    plugins: ["@lingui/babel-plugin-lingui-macro", "react-native-worklets/plugin"],
   };
 };
