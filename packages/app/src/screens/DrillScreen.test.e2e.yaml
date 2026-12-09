@@ -82,12 +82,14 @@ appId: com.emindray.app
 # The header's back link renders as "← Back", so "^Back$" matched
 # only the Android system back button in the nav bar and exited
 # the app (proof run 5, 2026-11-03). Tap the link's location
-# directly instead — measured from proof run 6's screenshot: the
-# link sits under the tab bar at about (17%, 19%) on the pinned
-# profile (an earlier estimate taken from the google_apis render
-# landed on the tab bar and no-oped).
+# directly instead. The point is re-measured whenever the shell
+# layout shifts: on PR #165 (2026-12-09, head c388341) the old
+# (17%, 19%) point no-oped — the release's taller shell (app title
+# + tab bar) pushed the link down, and the CI failure hierarchy
+# puts its bounds at [178,549][271,606] on the 1080x2400 profile,
+# center (21%, 24%).
 - tapOn:
-    point: "17%, 19%"
+    point: "21%, 24%"
 - assertVisible: "My verses"
 - stopApp: com.emindray.app
 - launchApp
