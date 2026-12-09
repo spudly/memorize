@@ -1,14 +1,20 @@
-# Fly.io app config for the Emindray server (#149 T1) — file only in T1:
-# no Fly app has been created and no deploy has run.
+# fly.toml app configuration file generated for emindray on 2026-12-09T01:29:46Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
 app = 'emindray'
 primary_region = 'iad'
 
 [build]
   dockerfile = 'Dockerfile'
 
+[deploy]
+  release_command = 'npm run migrate'
+
 [env]
-  NODE_ENV = 'production'
   HOST = '0.0.0.0'
+  NODE_ENV = 'production'
 
 [http_service]
   internal_port = 8080
@@ -26,9 +32,6 @@ primary_region = 'iad'
     path = '/api/health'
 
 [[vm]]
-  memory = '512mb'
+  memory = '256mb'
   cpu_kind = 'shared'
   cpus = 1
-
-[deploy]
-  release_command = 'npm run migrate'
