@@ -1,5 +1,12 @@
 # @memorize/types
 
+## 1.1.5
+
+### Patch Changes
+
+- 219d243: Add the sync engine (#149 tranche T3): MemorizedVerse gains a per-verse `updatedAt` (stamped by the store on every mutation; legacy verses default it from the blob `updatedAt` on load — AppData stays version 1) and AppData gains deletion tombstones. @emindray/core gains `sync.ts`: the §3.5 merge rules (per-record last-write-wins plus monotonic guards — reviewsCompleted max, status never regresses, memorizedAt earliest, lastReviewedAt latest, nextReviewAt recomputed, drill state from the later side; tombstone vs. newer-review resurrection; settings last-write-wins), a sync pass against an injectable client, an HTTP client for the Fly API server, and a controller wiring sign-in / debounced-mutation / foreground / manual triggers with the cursor persisted device-locally. The server gains `GET /api/sync/pull` and `POST /api/sync/push` behind requireAuth (user id from the verified JWT only), applying the same merge rules server-side over the T1 schema. Both apps' Settings Account sections gain a sync block (last synced + Sync now) when a server URL is configured. The first sync for an account runs the adoption merge over local on-device data only. Drive code is untouched by this tranche — its removal is completed by T4 in this same release.
+- a59b79b: Rename the app from Memorize to Emindray (#163, tranche 1): Expo name/slug/scheme and iOS bundle identifier / Android package are now `emindray` / `com.emindray.app`, workspace packages are now `@emindray/*`, deep links are built as `emindray://` (the drill-link parser still accepts the legacy `memorize://` scheme), and user-visible product strings (app titles, web page title, Lingui catalogs, README, voice doc) now say Emindray. Persisted storage keys (`memorize:data:v1`, `memorize:secrets:v1`, `memorize.locale`) are deliberately unchanged, so web users keep their data. On native, the new bundle identifier / Android package means the renamed app installs as a new app and starts without data stored under the old identifier.
+
 ## 1.1.4
 
 ### Patch Changes

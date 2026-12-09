@@ -5,8 +5,8 @@
     "@formatjs/intl-pluralrules": "^7.2.0",
     "@lingui/core": "^6.12.0",
     "@lingui/react": "^6.12.0",
-    "@emindray/core": "1.1.4",
-    "@emindray/types": "1.1.4",
+    "@emindray/core": "1.1.5",
+    "@emindray/types": "1.1.5",
     "@react-native-async-storage/async-storage": "3.1.1",
     "@spudly/ui": "^6.0.0",
     "expo": "~58.1.1",
@@ -44,5 +44,5 @@
     "i18n:compile": "lingui compile",
     "i18n:check": "tsx ../../scripts/checkI18n.ts"
   },
-  "version": "1.1.4"
+  "version": "1.1.5"
 }

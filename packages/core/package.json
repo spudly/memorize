@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@emindray/types": "1.1.4",
+    "@emindray/types": "1.1.5",
     "@supabase/supabase-js": "^2.0.0"
   },
   "devDependencies": {
@@ -27,5 +27,5 @@
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit -p tsconfig.check.json"
   },
   "types": "./dist/index.d.ts",
-  "version": "1.1.4"
+  "version": "1.1.5"
 }
