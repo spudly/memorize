@@ -47,21 +47,29 @@ appId: com.emindray.app
 # pressable's real touch region (proof run 2, 2026-11-03). Tap the
 # blank's location directly instead — the emulator image/profile
 # are pinned, the verse and fonts are fixed, so the blank at this
-# point (blank 2, the word "I" after "weakness.") is stable.
-# Proof the tap registered: assert blank 2 is present BEFORE the
-# tap so its disappearance cannot pass vacuously, then verify the
-# reveal two ways — the consumed button leaves the hierarchy
-# while its neighbours remain, and the revealed word appears in
-# the passage element's text (Maestro text selectors are
-# full-match regexes, so the sentence assertion needs .* anchors;
-# proof run 4, where the unanchored form failed even though the
-# word was visibly revealed in the screenshot).
-- assertVisible: "Reveal blank word 2 of .*"
+# point (the word "I" after "weakness.") is stable.
+# Blank labels carry the WORD index, not the blank ordinal (the
+# @spudly/ui BlankWord label changed with the DS version in the
+# 1.1.5 release): for Ether 12:27 round 2 the deterministic blank
+# set is words 10, 14, 15, 18, 21, 30, 34, 41, 42, 43, 54, so the
+# "I" after "weakness." is word 14 and its neighbours are words
+# 10 and 15 (verified against the CI failure screenshot/hierarchy
+# on PR #165, 2026-12-09 — the flow previously expected ordinal
+# labels 1/2/3, which no longer exist).
+# Proof the tap registered: assert blank word 14 is present
+# BEFORE the tap so its disappearance cannot pass vacuously, then
+# verify the reveal two ways — the consumed button leaves the
+# hierarchy while its neighbours remain, and the revealed word
+# appears in the passage element's text (Maestro text selectors
+# are full-match regexes, so the sentence assertion needs .*
+# anchors; proof run 4, where the unanchored form failed even
+# though the word was visibly revealed in the screenshot).
+- assertVisible: "Reveal blank word 14 of .*"
 - tapOn:
     point: "62%, 43%"
-- assertNotVisible: "Reveal blank word 2 of .*"
-- assertVisible: "Reveal blank word 1 of .*"
-- assertVisible: "Reveal blank word 3 of .*"
+- assertNotVisible: "Reveal blank word 14 of .*"
+- assertVisible: "Reveal blank word 10 of .*"
+- assertVisible: "Reveal blank word 15 of .*"
 - assertVisible: ".*their weakness\\. I.*"
 - tapOn: "Next round"
 - assertVisible: "Round 3 of 7.*"
