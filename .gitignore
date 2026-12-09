@@ -15,6 +15,10 @@ playwright-report/
 # jscpd local report output
 jscpd-report/
 
+# Release workflow publish marker (written by scripts/changesetRelease.ts,
+# read by the release workflow's deploy gate in the same run — never committed)
+.release-published
+
 # Storybook build output (web build-storybook, Chromatic RN artifact)
 storybook-static/
 packages/app/build/
