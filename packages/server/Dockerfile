@@ -13,7 +13,7 @@ COPY packages/web/package.json packages/web/
 COPY packages/app/package.json packages/app/
 COPY packages/server/package.json packages/server/
 
-RUN npm ci --omit=dev --ignore-scripts --workspace=@emindray/server --include-workspace-root
+RUN npm ci --omit=dev --ignore-scripts --legacy-peer-deps --workspace=@emindray/server --include-workspace-root
 
 COPY packages/server packages/server
 
