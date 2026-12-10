@@ -5,8 +5,13 @@
     "moduleResolution": "bundler",
     "outDir": "dist",
     "rootDir": "src",
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
   "extends": "../../tsconfig.base.json",
-  "include": ["src/MemorizationSessionPage.tsx"]
+  "include": [
+    "src/MemorizationSessionPage.tsx",
+    "src/MemorizeReviewPage.tsx"
+  ]
 }

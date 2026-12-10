@@ -60,3 +60,28 @@ export function Text(_props: { variant?: string; children?: ReactNode }): null {
 export function VerseText(_props: { children?: ReactNode }): null {
   return null;
 }
+
+export function ButtonRow(_props: { children?: ReactNode }): null {
+  return null;
+}
+
+export function Col(_props: {
+  center?: boolean;
+  middle?: boolean;
+  gap?: string;
+  p?: string;
+  children?: ReactNode;
+}): null {
+  return null;
+}
+
+/**
+ * Token scale stand-in: BoundedList (memorize #182) reads
+ * `tokens.spacing` from @spudly/ui at module load to size
+ * its separators and content inset. Only the spacing steps
+ * BoundedList indexes are pinned here, at the DS scale's
+ * values (spacing[n] = n * 4px).
+ */
+export const tokens = {
+  spacing: [0, 4, 8, 12, 16, 20, 24, 28, 32],
+};

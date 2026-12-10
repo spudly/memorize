@@ -1,5 +1,8 @@
 import { useState, type FC } from "react";
-import { MemorizeReviewPage, type MemorizeReviewPageVerse } from "@spudly/ui";
+import {
+  MemorizeReviewPage,
+  type MemorizeReviewPageVerse,
+} from "@emindray/client/MemorizeReviewPage";
 import { dueVerses, type MemorizeStore } from "@emindray/client";
 
 type Props = {
@@ -9,8 +12,9 @@ type Props = {
 
 /**
  * Review tab host (#96): the spaced-repetition logic — computing
- * due verses and recording outcomes — stays app-side and the DS
- * MemorizeReviewPage renders the heading, rows, and nothing-due
+ * due verses and recording outcomes — stays app-side and the
+ * MemorizeReviewPage in @emindray/client (migrated from
+ * @spudly/ui, #182) renders the heading, rows, and nothing-due
  * empty state from the view-models.
  */
 const ReviewTab: FC<Props> = ({ store }) => {

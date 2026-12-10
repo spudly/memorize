@@ -1,5 +1,5 @@
 import { dueVerses, type MemorizeStore } from "@emindray/client";
-import type { MemorizeReviewPageVerse } from "@spudly/ui";
+import type { MemorizeReviewPageVerse } from "@emindray/client/MemorizeReviewPage";
 
 /**
  * Compose the review page's due list from the store: the
