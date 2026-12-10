@@ -99,7 +99,8 @@ function press(element: TestElement, prop: string): void {
   const fn = element.props[prop];
   assert.equal(typeof fn, "function", `expected a function in the ${prop} prop`);
   if (typeof fn === "function") {
-    fn();
+    const handler = fn as () => void;
+    handler();
   }
 }
 
