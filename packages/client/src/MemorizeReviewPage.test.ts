@@ -125,22 +125,27 @@ function baseProps(overrides: PageProps = {}): PageProps {
 
 test("the heading carries the due count from the list; the empty state matches the app verbatim", async () => {
   const MemorizeReviewPage = await loadPage();
-  const [heading, list] = screenChildren(MemorizeReviewPage(baseProps()));
+  const headingChildren = screenChildren(MemorizeReviewPage(baseProps()));
+  const heading = at(headingChildren, 0);
+  const list = at(headingChildren, 1);
   assert.equal(heading.type, Text);
   assert.equal(heading.props.variant, "heading");
   assert.equal(textOf(heading), "Review (2 due)", "the heading composes the due count");
   assert.equal(typeof list.props.renderItem, "function", "a non-empty list renders rows");
 
-  const [emptyHeading, emptyState] = screenChildren(MemorizeReviewPage(baseProps({ verses: [] })));
-  assert.equal(textOf(emptyHeading as TestElement), "Review", "the empty branch renders the bare heading");
+  const emptyChildren = screenChildren(MemorizeReviewPage(baseProps({ verses: [] })));
+  const emptyHeading = at(emptyChildren, 0);
+  const emptyState = at(emptyChildren, 1);
+  assert.equal(textOf(emptyHeading), "Review", "the empty branch renders the bare heading");
   assert.equal(emptyState.type, EmptyState);
   assert.equal(emptyState.props.title, "Nothing due");
   assert.equal(emptyState.props.body, "Nice work.", "the nothing-due copy matches the app verbatim");
   // #856: no host href -> no action; with browseHref the empty state
   // carries the link-form Browse action.
   assert.equal(emptyState.props.actionHref, undefined);
-  const [, withAction] = screenChildren(
-    MemorizeReviewPage(baseProps({ verses: [], browseHref: "/verses" })),
+  const withAction = at(
+    screenChildren(MemorizeReviewPage(baseProps({ verses: [], browseHref: "/verses" }))),
+    1,
   );
   assert.equal(withAction.props.actionLabel, "Browse verses");
   assert.equal(withAction.props.actionHref, "/verses");
