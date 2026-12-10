@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, use, type ReactNode } from "react";
 
 /**
  * Internal loading-state context (#278): the mechanism composites
@@ -25,6 +25,7 @@ import { createContext, useContext, type ReactNode } from "react";
  */
 
 const LoadingScopeContext = createContext(false);
+LoadingScopeContext.displayName = "LoadingScopeContext";
 
 export type LoadingScopeProps = {
   /** Whether the enclosing composite is in its loading state. */
@@ -39,7 +40,7 @@ export type LoadingScopeProps = {
 };
 
 export function LoadingScope({ active = false, children }: LoadingScopeProps) {
-  return <LoadingScopeContext.Provider value={active}>{children}</LoadingScopeContext.Provider>;
+  return <LoadingScopeContext value={active}>{children}</LoadingScopeContext>;
 }
 
 /**
@@ -49,9 +50,11 @@ export function LoadingScope({ active = false, children }: LoadingScopeProps) {
  * callers write `useLoadingScope(loading)` instead of repeating
  * the `loading || scopedLoading` combination at every call site
  * (Stephen on #551).
+ *
+ * @public — copied LoadingScope contract (#184), retained for host composites that read the scope; knip must not prune it.
  */
 export function useLoadingScope(loadingProp?: boolean): boolean {
-  const scopedLoading = useContext(LoadingScopeContext);
+  const scopedLoading = use(LoadingScopeContext);
   // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- boolean scope: an explicit false prop must fall through to the context value; ?? would keep false.
   return loadingProp || scopedLoading;
 }
