@@ -64,12 +64,12 @@ async function expectFirstBlankInline(page: Page): Promise<void> {
 }
 
 async function addDemoVerse(page: Page, reference: string): Promise<void> {
-  await page.getByRole("tab", { name: "Search" }).click();
+  await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Search" }).click();
   await page.getByPlaceholder(/Ether 12:27/).fill(reference);
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByText(reference, { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Add to memorize list" }).click();
-  await page.getByRole("tab", { name: "My verses" }).click();
+  await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "My verses" }).click();
   await expect(page.getByText(reference, { exact: true })).toBeVisible();
 }
 

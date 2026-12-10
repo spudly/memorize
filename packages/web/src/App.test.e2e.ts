@@ -8,7 +8,7 @@ function trackPageErrors(page: Page): string[] {
 }
 
 async function searchDemoVerse(page: Page, query: string): Promise<void> {
-  await page.getByRole("tab", { name: "Search" }).click();
+  await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Search" }).click();
   await expect(page.getByText("Searching the built-in demo set.")).toBeVisible();
   await page.getByPlaceholder(/Ether 12:27/).fill(query);
   await page.getByRole("button", { name: "Search", exact: true }).click();
@@ -18,7 +18,7 @@ async function addDemoVerse(page: Page, reference: string): Promise<void> {
   await searchDemoVerse(page, reference);
   await expect(page.getByText(reference, { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Add to memorize list" }).click();
-  await page.getByRole("tab", { name: "My verses" }).click();
+  await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "My verses" }).click();
   await expect(page.getByText(reference, { exact: true })).toBeVisible();
 }
 
@@ -28,9 +28,9 @@ test(
   async ({ page }) => {
     const errors = trackPageErrors(page);
     await page.goto("/");
-    await expect(page.getByText("Emindray", { exact: true })).toBeVisible();
+    await expect(page.getByText("Emindray", { exact: true }).first()).toBeVisible();
     for (const tab of ["My verses", "Search", "Review", "Settings"]) {
-      await expect(page.getByRole("tab", { name: tab })).toBeVisible();
+      await expect(page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: tab })).toBeVisible();
     }
     await expect(page.getByText("No verses yet")).toBeVisible();
     expect(errors).toEqual([]);
@@ -95,7 +95,7 @@ test(
   async ({ page }) => {
     const errors = trackPageErrors(page);
     await page.goto("/");
-    await page.getByRole("tab", { name: "Search" }).click();
+    await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Search" }).click();
     await expect(page.getByText("Searching the built-in demo set.")).toBeVisible();
     // The demo set contains no "charity" verse (#59): the suggested keyword
     // example must be one the demo set can actually match.
@@ -202,20 +202,20 @@ test(
     await page.getByRole("link", { name: "Drill" }).click();
     await expect(page.getByText(/Round 1 of \d+/)).toBeVisible();
     await expect(page).toHaveURL(/\/drill\//);
-    // While the drill override shows, no tab is selected.
+    // While the drill override shows, no nav item is current.
     for (const tab of ["My verses", "Search", "Review", "Settings"]) {
-      await expect(page.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "false");
+      await expect(page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: tab })).not.toHaveAttribute("aria-current", "page");
     }
 
-    // Selecting a tab is the host's cue to close the drill: the tab's
-    // view replaces the drill and the URL returns to the root.
-    await page.getByRole("tab", { name: "Review" }).click();
-    await expect(page.getByRole("tab", { name: "Review" })).toHaveAttribute(
-      "aria-selected",
-      "true",
+    // Selecting a nav item is the host's cue to close the drill: the
+    // tab's view replaces the drill and the URL moves to its path.
+    await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Review" }).click();
+    await expect(page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Review" })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
     await expect(page.getByText(/Round 1 of \d+/)).toHaveCount(0);
-    await expect(page).toHaveURL(new URL("/", page.url()).href);
+    await expect(page).toHaveURL(new URL("/review", page.url()).href);
     expect(errors).toEqual([]);
   },
 );
@@ -269,13 +269,13 @@ test.describe("chunk-load failure recovery", () => {
       await page.route(/SearchTab-[^/]*\.js/, (route) => route.abort());
       await page.goto("/");
 
-      await page.getByRole("tab", { name: "Search" }).click();
+      await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Search" }).click();
       await expect(page.getByText("This section failed to load.")).toBeVisible();
       await expect(page.getByRole("button", { name: "Reload the app" })).toBeVisible();
 
       // The tab bar stays usable and switching surfaces clears the
       // failure (the slot is keyed by the active surface).
-      await page.getByRole("tab", { name: "My verses" }).click();
+      await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "My verses" }).click();
       await expect(page.getByText("No verses yet")).toBeVisible();
       await expect(page.getByText("This section failed to load.")).toHaveCount(0);
 
@@ -283,7 +283,7 @@ test.describe("chunk-load failure recovery", () => {
       // still fails, so restore the chunk, reload, and prove the app —
       // Search included — is fully usable afterwards rather than a
       // blank or still-broken shell.
-      await page.getByRole("tab", { name: "Search" }).click();
+      await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Search" }).click();
       await expect(page.getByText("This section failed to load.")).toBeVisible();
       await page.unroute(/SearchTab-[^/]*\.js/);
       await Promise.all([
@@ -291,9 +291,9 @@ test.describe("chunk-load failure recovery", () => {
         page.getByRole("button", { name: "Reload the app" }).click(),
       ]);
       await expect(page.getByText("This section failed to load.")).toHaveCount(0);
-      await expect(page.getByText("Emindray", { exact: true })).toBeVisible();
-      await expect(page.getByRole("tab", { name: "My verses" })).toBeVisible();
-      await page.getByRole("tab", { name: "Search" }).click();
+      await expect(page.getByText("Emindray", { exact: true }).first()).toBeVisible();
+      await expect(page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "My verses" })).toBeVisible();
+      await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Search" }).click();
       await expect(page.getByText("Searching the built-in demo set.")).toBeVisible();
       await page.getByPlaceholder(/Ether 12:27/).fill("Ether 12:27");
       await page.getByRole("button", { name: "Search", exact: true }).click();
@@ -302,3 +302,39 @@ test.describe("chunk-load failure recovery", () => {
     },
   );
 });
+
+test(
+  "the AppShellPage shell renders the BigFooter and the signed-out header actions (#199)",
+  { tag: "@demo" },
+  async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await page.goto("/");
+
+    // Signed out (no Supabase session in the demo build): the header
+    // carries Sign in / Create account actions.
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Create account" })).toBeVisible();
+
+    // The BigFooter renders the Explore and Account columns with only
+    // live destinations — no Legal column until the legal pages land
+    // (#200/#201/#202), so no Privacy/Terms links exist yet.
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByText("Explore")).toBeVisible();
+    await expect(footer.getByText("Account")).toBeVisible();
+    await expect(footer.getByRole("link", { name: "Review" })).toBeVisible();
+    await expect(footer.getByRole("link", { name: "Privacy Policy" })).toHaveCount(0);
+    await expect(footer.getByRole("link", { name: "Terms of Service" })).toHaveCount(0);
+
+    // A footer link is a real navigation the host routes in-page:
+    // following Review moves the URL to the tab's path and marks the
+    // header nav item current.
+    await footer.getByRole("link", { name: "Review" }).click();
+    await expect(page).toHaveURL(new URL("/review", page.url()).href);
+    await expect(
+      page
+        .getByRole("navigation", { name: "Emindray sections" })
+        .getByRole("link", { name: "Review" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(errors).toEqual([]);
+  },
+);

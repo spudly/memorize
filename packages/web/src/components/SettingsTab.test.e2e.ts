@@ -14,10 +14,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function openSettings(page: Page): Promise<void> {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Settings" }).click();
-  await expect(page.getByRole("tab", { name: "Settings" })).toHaveAttribute(
-    "aria-selected",
-    "true",
+  await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Settings" }).click();
+  await expect(page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Settings" })).toHaveAttribute(
+    "aria-current",
+    "page",
   );
 }
 

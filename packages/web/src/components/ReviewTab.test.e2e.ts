@@ -62,7 +62,7 @@ const NOT_DUE = {
 
 async function openReview(page: Page): Promise<void> {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Review" }).click();
+  await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Review" }).click();
 }
 
 test("review lists only due verses, not future ones", { tag: "@demo" }, async ({ page }) => {
@@ -96,7 +96,7 @@ test(
 
     // Still nothing due after a reload.
     await page.reload();
-    await page.getByRole("tab", { name: "Review" }).click();
+    await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Review" }).click();
     await expect(page.getByText("Nothing due")).toBeVisible();
     expect(errors).toEqual([]);
   },

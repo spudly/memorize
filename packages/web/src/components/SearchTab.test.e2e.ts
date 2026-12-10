@@ -60,7 +60,7 @@ async function mockUnmockedApi(page: Page): Promise<void> {
 }
 
 async function search(page: Page, query: string): Promise<void> {
-  await page.getByRole("tab", { name: "Search" }).click();
+  await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Search" }).click();
   await page.getByPlaceholder(/Ether 12:27/).fill(query);
   await page.getByRole("button", { name: "Search", exact: true }).click();
 }
@@ -136,13 +136,13 @@ test.describe("adding verses found through the proxy", () => {
       });
       await page.goto("/");
 
-      await page.getByRole("tab", { name: "Search" }).click();
+      await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "Search" }).click();
       await page.getByPlaceholder(/Ether 12:27/).fill("Ether 12:27");
       await page.getByRole("button", { name: "Search", exact: true }).click();
       await expect(page.getByText("Ether 12:27", { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Add to memorize list" }).click();
 
-      await page.getByRole("tab", { name: "My verses" }).click();
+      await page.getByRole("navigation", { name: "Emindray sections" }).getByRole("link", { name: "My verses" }).click();
       await expect(page.getByText("Ether 12:27", { exact: true })).toBeVisible();
       await expect(page.getByText(/willshow unto them their weakness/)).toBeVisible();
       await expect(page.getByText("learning", { exact: true })).toBeVisible();

@@ -8,6 +8,33 @@ msgstr ""
 "Language: en-US\n"
 
 #. js-lingui-explicit-id
+#: src/App.tsx
+msgid "shell.footerAccount"
+msgstr "Account"
+
+#. js-lingui-explicit-id
+#: src/components/ResetPasswordView.tsx
+msgid "auth.backToSettings"
+msgstr "Back to settings"
+
+#. js-lingui-explicit-id
+#: src/components/ForgotPasswordView.tsx
+#: src/components/SignUpView.tsx
+msgid "auth.backToSignIn"
+msgstr "Back to sign in"
+
+#. js-lingui-explicit-id
+#: src/components/ForgotPasswordView.tsx
+#: src/components/SignUpView.tsx
+msgid "auth.checkEmail.title"
+msgstr "Check your email"
+
+#. js-lingui-explicit-id
+#: src/components/ExportSection.tsx
+msgid "export.failed"
+msgstr "Couldn't export your data. Try again."
+
+#. js-lingui-explicit-id
 #: src/components/DrillView.tsx
 msgid "drill.finishSaveFailed"
 msgstr "Couldn't save finishing the drill. Try again before leaving."
@@ -24,8 +51,8 @@ msgstr "Couldn't save your progress — it isn't saved yet if you leave now."
 
 #. js-lingui-explicit-id
 #: src/App.tsx
-msgid "app.loading"
-msgstr "Loading Emindray"
+msgid "shell.signUp"
+msgstr "Create account"
 
 #. js-lingui-explicit-id
 #: src/App.tsx
@@ -43,6 +70,26 @@ msgstr "Emindray sections"
 
 #. js-lingui-explicit-id
 #: src/App.tsx
+msgid "shell.footerExplore"
+msgstr "Explore"
+
+#. js-lingui-explicit-id
+#: src/components/ExportSection.tsx
+msgid "export.action"
+msgstr "Export my data"
+
+#. js-lingui-explicit-id
+#: src/components/SyncSection.tsx
+msgid "sync.lastSynced"
+msgstr "Last synced {date}"
+
+#. js-lingui-explicit-id
+#: src/App.tsx
+msgid "app.loading"
+msgstr "Loading Emindray"
+
+#. js-lingui-explicit-id
+#: src/App.tsx
 msgid "tab.myVerses"
 msgstr "My verses"
 
@@ -57,9 +104,24 @@ msgid "drill.retryFeedback"
 msgstr "Not quite — you peeked {peeks, plural, one {# time} other {# times}} on {blanks, plural, one {# blank} other {# blanks}}. Try the round again."
 
 #. js-lingui-explicit-id
+#: src/components/SyncSection.tsx
+msgid "sync.notSynced"
+msgstr "Not synced yet"
+
+#. js-lingui-explicit-id
+#: src/components/ResetPasswordView.tsx
+msgid "auth.passwordUpdated.title"
+msgstr "Password updated"
+
+#. js-lingui-explicit-id
 #: src/App.tsx
 msgid "tab.review"
 msgstr "Review"
+
+#. js-lingui-explicit-id
+#: src/components/ExportSection.tsx
+msgid "export.description"
+msgstr "Save a copy of your verses and settings as JSON."
 
 #. js-lingui-explicit-id
 #: src/App.tsx
@@ -77,54 +139,14 @@ msgid "tab.settings"
 msgstr "Settings"
 
 #. js-lingui-explicit-id
-#: src/components/SignUpView.tsx
-msgid "auth.checkEmail.title"
-msgstr "Check your email"
-
-#. js-lingui-explicit-id
-#: src/components/SignUpView.tsx
-msgid "auth.signUpCheckEmail.body"
-msgstr "We emailed you a confirmation link. Confirm your account, then sign in."
-
-#. js-lingui-explicit-id
-#: src/components/ForgotPasswordView.tsx
-msgid "auth.resetCheckEmail.body"
-msgstr "We emailed you a password reset link. Open it to choose a new password."
-
-#. js-lingui-explicit-id
-#: src/components/ResetPasswordView.tsx
-msgid "auth.passwordUpdated.title"
-msgstr "Password updated"
-
-#. js-lingui-explicit-id
-#: src/components/ResetPasswordView.tsx
-msgid "auth.passwordUpdated.body"
-msgstr "Your password has been updated. You can keep using Emindray."
-
-#. js-lingui-explicit-id
-#: src/components/SignUpView.tsx
-msgid "auth.backToSignIn"
-msgstr "Back to sign in"
-
-#. js-lingui-explicit-id
-#: src/components/ResetPasswordView.tsx
-msgid "auth.backToSettings"
-msgstr "Back to settings"
+#: src/App.tsx
+msgid "shell.signIn"
+msgstr "Sign in"
 
 #. js-lingui-explicit-id
 #: src/components/SyncSection.tsx
 msgid "sync.title"
 msgstr "Sync"
-
-#. js-lingui-explicit-id
-#: src/components/SyncSection.tsx
-msgid "sync.lastSynced"
-msgstr "Last synced {date}"
-
-#. js-lingui-explicit-id
-#: src/components/SyncSection.tsx
-msgid "sync.notSynced"
-msgstr "Not synced yet"
 
 #. js-lingui-explicit-id
 #: src/components/SyncSection.tsx
@@ -137,21 +159,21 @@ msgid "sync.syncing"
 msgstr "Syncing…"
 
 #. js-lingui-explicit-id
+#: src/components/SignUpView.tsx
+msgid "auth.signUpCheckEmail.body"
+msgstr "We emailed you a confirmation link. Confirm your account, then sign in."
+
+#. js-lingui-explicit-id
+#: src/components/ForgotPasswordView.tsx
+msgid "auth.resetCheckEmail.body"
+msgstr "We emailed you a password reset link. Open it to choose a new password."
+
+#. js-lingui-explicit-id
 #: src/components/ExportSection.tsx
 msgid "export.title"
 msgstr "Your data"
 
 #. js-lingui-explicit-id
-#: src/components/ExportSection.tsx
-msgid "export.description"
-msgstr "Save a copy of your verses and settings as JSON."
-
-#. js-lingui-explicit-id
-#: src/components/ExportSection.tsx
-msgid "export.action"
-msgstr "Export my data"
-
-#. js-lingui-explicit-id
-#: src/components/ExportSection.tsx
-msgid "export.failed"
-msgstr "Couldn't export your data. Try again."
+#: src/components/ResetPasswordView.tsx
+msgid "auth.passwordUpdated.body"
+msgstr "Your password has been updated. You can keep using Emindray."
