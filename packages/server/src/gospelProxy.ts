@@ -33,7 +33,7 @@ export const createGospelProxyRouter = (fetchUpstream: GospelFetch = defaultFetc
 
   router.get("/:endpoint", async (req: Request, res: Response, next) => {
     const endpoint = req.params["endpoint"];
-    if (endpoint === undefined || !ALLOWED_ENDPOINTS.has(endpoint)) {
+    if (typeof endpoint !== "string" || !ALLOWED_ENDPOINTS.has(endpoint)) {
       next();
       return;
     }
