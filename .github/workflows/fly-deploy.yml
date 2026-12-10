@@ -40,6 +40,16 @@ jobs:
         uses: superfly/flyctl-actions/setup-flyctl@master
 
       - name: Deploy
-        run: flyctl deploy --remote-only
+        # The VITE_* build args are inlined into the web bundle the
+        # image builds (#198): the web app talks to this same origin
+        # for sync, and to Supabase with the public anon key.
+        run: |
+          flyctl deploy --remote-only \
+            --build-arg "VITE_SUPABASE_URL=${VITE_SUPABASE_URL}" \
+            --build-arg "VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}" \
+            --build-arg "VITE_SERVER_URL=${VITE_SERVER_URL}"
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SERVER_URL: https://emindray.fly.dev

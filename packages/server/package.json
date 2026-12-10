@@ -10,7 +10,7 @@
     "migrate": "tsx src/db/migrate.ts",
     "start": "tsx src/server.ts",
     "dev": "tsx watch src/server.ts",
-    "test": "tsx --test src/server.test.ts src/sync.test.ts src/env.test.ts src/db/migrations.test.ts",
+    "test": "tsx --test src/server.test.ts src/sync.test.ts src/env.test.ts src/staticWeb.test.ts src/gospelProxy.test.ts src/db/migrations.test.ts",
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
