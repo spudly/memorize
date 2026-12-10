@@ -1,5 +1,4 @@
 import { Suspense, type ReactNode } from "react";
-
 import { BoxSkeleton, SkeletonPanel, TextSkeleton } from "@spudly/ui";
 
 import { ChunkErrorBoundary } from "./ChunkErrorBoundary";

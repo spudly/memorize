@@ -144,6 +144,7 @@ export function TextSkeleton(_props: { lines?: number }): null {
  * the DS voice defaults' shape so the views can be called
  * directly in the contract test.
  */
+// eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- the stub must carry the hook's exact name: it stands in for @spudly/ui's useVoice export, which the copied views import by name.
 export function useVoice(): {
   consentBannerView: { acceptLabel: string; declineLabel: string };
   installBannerView: { dismissLabel: string };

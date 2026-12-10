@@ -186,6 +186,7 @@ export default [
       "packages/client/src/MemorizeSettingsPage.tsx",
       "packages/client/src/TabbedShellPage.tsx",
       "packages/client/src/ChunkErrorBoundary.tsx",
+      "packages/client/src/ConsentBannerView.tsx",
     ],
     rules: {
       "react-native/no-raw-text": "off",

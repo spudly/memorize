@@ -1,5 +1,4 @@
 import { Platform } from "react-native";
-
 import { Col, Spacer, Text, tokens } from "@spudly/ui";
 
 export type StatusMessageProps = {

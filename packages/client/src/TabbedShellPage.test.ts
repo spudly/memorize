@@ -95,6 +95,14 @@ const onTabSelect = (): void => {
   /* noop */
 };
 
+function press(element: TestElement, prop: string): void {
+  const fn = element.props[prop];
+  assert.equal(typeof fn, "function", `expected a function in the ${prop} prop`);
+  if (typeof fn === "function") {
+    fn();
+  }
+}
+
 const TABS = [
   { id: "verses", label: "My verses", content: "VERSES SURFACE" },
   { id: "tags", label: "Tags", content: "TAGS SURFACE" },
@@ -237,7 +245,7 @@ test("notice (#765): absent by default; when present it forwards message + actio
   assert.ok(action !== null);
   assert.equal(action.type, Button);
   assert.equal(action.props.children, "Try again");
-  (action.props.onPress as () => void)();
+  press(action, "onPress");
   assert.equal(presses, 1, "the notice action callback fires");
   const slot = at(screenChildren(withNotice), 4);
   assert.ok(slot !== null);
@@ -281,8 +289,8 @@ test("banners (#879): absent by default; when present the shell renders the bann
   assert.ok(consent !== null);
   assert.equal(consent.type, ConsentBannerView, "the consent banner renders through ConsentBannerView");
   assert.deepEqual(consent.props, consentBanner, "the consent banner data crosses unchanged");
-  (consent.props.onAccept as () => void)();
-  (install.props.onDismiss as () => void)();
+  press(consent, "onAccept");
+  press(install, "onDismiss");
   assert.equal(accepts, 1, "the accept callback fires");
   assert.equal(dismissals, 1, "the dismiss callback fires");
 });

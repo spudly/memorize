@@ -1,7 +1,6 @@
 /* eslint-disable max-lines -- single component's story catalog is one cohesive demo unit; splitting it across files would scatter the stories Chromatic and reviewers browse together (#902 T4) */
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-
 import { Card, SectionCard, Text } from "@spudly/ui";
 
 import { TabbedShellPage, type TabbedShellPageTab } from "./TabbedShellPage";
