@@ -82,6 +82,7 @@ export default [
       // never build), so the project service cannot find them
       // either — lint them against the eslint tsconfigs like
       // the test files above.
+      "packages/client/src/AppShellPage.tsx",
       "packages/client/src/MemorizationSessionPage.tsx",
       "packages/client/src/MemorizeReviewPage.tsx",
       "packages/client/src/MyVersesPage.tsx",
