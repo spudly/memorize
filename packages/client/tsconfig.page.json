@@ -14,6 +14,7 @@
     "src/MemorizationSessionPage.tsx",
     "src/MemorizeReviewPage.tsx",
     "src/MyVersesPage.tsx",
-    "src/MemorizeSettingsPage.tsx"
+    "src/MemorizeSettingsPage.tsx",
+    "src/TabbedShellPage.tsx"
   ]
 }

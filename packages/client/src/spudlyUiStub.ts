@@ -63,7 +63,13 @@ export function StepDots(_props: { count: number; activeIndex: number }): null {
   return null;
 }
 
-export function Text(_props: { variant?: string; children?: ReactNode }): null {
+export function Text(_props: {
+  variant?: string;
+  textAlign?: string;
+  fontSize?: number;
+  color?: string;
+  children?: ReactNode;
+}): null {
   return null;
 }
 
@@ -80,9 +86,73 @@ export function Col(_props: {
   middle?: boolean;
   gap?: string;
   p?: string;
+  collapsable?: boolean;
   children?: ReactNode;
 }): null {
   return null;
+}
+
+export function Row(_props: {
+  middle?: boolean;
+  between?: boolean;
+  wrap?: boolean;
+  gap?: string;
+  children?: ReactNode;
+}): null {
+  return null;
+}
+
+export function Spacer(_props: { y?: string }): null {
+  return null;
+}
+
+export function AppTopBar(_props: { brand?: { label: string } }): null {
+  return null;
+}
+
+export function Tabs(_props: Record<string, unknown>): null {
+  return null;
+}
+
+export function FixedActionBanner(_props: Record<string, unknown>): null {
+  return null;
+}
+
+export function TextLink(_props: { href?: string; children?: ReactNode }): null {
+  return null;
+}
+
+export function BoxSkeleton(_props: { height?: number }): null {
+  return null;
+}
+
+export function SkeletonPanel(_props: {
+  accessibilityState?: { busy?: boolean };
+  children?: ReactNode;
+}): null {
+  return null;
+}
+
+export function TextSkeleton(_props: { lines?: number }): null {
+  return null;
+}
+
+/**
+ * Voice stand-in: the copied ConsentBannerView and
+ * InstallBannerView (memorize #185) read their default
+ * action labels from `useVoice()`. The labels below mirror
+ * the DS voice defaults' shape so the views can be called
+ * directly in the contract test.
+ */
+// eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- the stub must carry the hook's exact name: it stands in for @spudly/ui's useVoice export, which the copied views import by name.
+export function useVoice(): {
+  consentBannerView: { acceptLabel: string; declineLabel: string };
+  installBannerView: { dismissLabel: string };
+} {
+  return {
+    consentBannerView: { acceptLabel: "Accept", declineLabel: "Decline" },
+    installBannerView: { dismissLabel: "Dismiss" },
+  };
 }
 
 /**
@@ -94,4 +164,5 @@ export function Col(_props: {
  */
 export const tokens = {
   spacing: [0, 4, 8, 12, 16, 20, 24, 28, 32],
+  typography: { fontSize: { sm: 14 } },
 };

@@ -29,6 +29,10 @@
       "default": "./dist/MyVersesPage.js",
       "types": "./dist/MyVersesPage.d.ts"
     },
+    "./TabbedShellPage": {
+      "default": "./dist/TabbedShellPage.js",
+      "types": "./dist/TabbedShellPage.d.ts"
+    },
     "./MemorizeSettingsPage": {
       "default": "./dist/MemorizeSettingsPage.js",
       "types": "./dist/MemorizeSettingsPage.d.ts"
