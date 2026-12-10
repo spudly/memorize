@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { authRouteFromPath, type AuthRoute } from "../auth/AuthSurface";
+
 import { tabFromPath, type Tab } from "./tabRouting";
 
 const isModifiedClick = (event: MouseEvent): boolean =>

@@ -12,6 +12,7 @@ import AuthSurface, { type AuthRoute } from "../auth/AuthSurface";
 import { isDemoDataSource } from "../lib/gospel";
 import { TAB_HREFS, type Tab } from "../lib/tabRouting";
 import { i18n } from "../locales/i18n";
+
 import { buildShellFooter } from "./shellFooter";
 import VersesTab from "./VersesTab";
 

@@ -9,7 +9,7 @@
  */
 export type Tab = "verses" | "search" | "review" | "settings";
 
-export const TAB_IDS: Tab[] = ["verses", "search", "review", "settings"];
+const TAB_IDS: Tab[] = ["verses", "search", "review", "settings"];
 
 /** The tabs' canonical paths: My verses is home; the others are root-relative tab paths. */
 export const TAB_HREFS: Record<Tab, string> = {
