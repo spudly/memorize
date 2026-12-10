@@ -34,7 +34,7 @@ export type ChunkErrorBoundaryState = {
  * recovery, and the fallback's button performs one by default on
  * web (`window.location.reload()`, guarded the way this repo's
  * other web-only code is: the web-platform check plus a
- * `typeof window` check, so non-web renders never touch `window`).
+ * window-presence check, so non-web renders never touch it).
  * Callers key this boundary by the active surface, so switching
  * surfaces clears the error state and the other surfaces stay
  * usable.
@@ -63,9 +63,23 @@ export type ChunkErrorBoundaryState = {
  * not a package export). This copy derives the same flag
  * from react-native's `Platform.OS` — "web" under
  * react-native-web, the host's web runtime — which is the
- * same platform distinction with no Tamagui import.
+ * same platform distinction with no Tamagui import. The
+ * default reload reads `window` through globalThis for the
+ * same reason: this package's typecheck program carries no
+ * DOM lib, so the bare name does not resolve here.
  */
 const isWeb = Platform.OS === "web";
+
+/**
+ * The web window, read through globalThis: this package's
+ * typecheck program carries no DOM lib (its types are node +
+ * jest), so the bare `window` name does not resolve here. The
+ * shape is the one member the boundary uses — the reload the
+ * default recovery performs.
+ */
+function webWindow(): { location: { reload: () => void } } | undefined {
+  return (globalThis as { window?: { location: { reload: () => void } } }).window;
+}
 
 // eslint-disable-next-line no-restricted-syntax -- React error boundaries must be class components: getDerivedStateFromError/componentDidCatch exist only on classes, so the plain-function rule cannot apply here
 export class ChunkErrorBoundary extends Component<
@@ -83,8 +97,8 @@ export class ChunkErrorBoundary extends Component<
       this.props.onReload();
       return;
     }
-    if (isWeb && typeof window !== "undefined") {
-      window.location.reload();
+    if (isWeb && webWindow() !== undefined) {
+      webWindow()?.location.reload();
     }
   };
 
@@ -96,7 +110,7 @@ export class ChunkErrorBoundary extends Component<
    * pressed is worse than no control.
    */
   get canReload(): boolean {
-    return this.props.onReload !== undefined || (isWeb && typeof window !== "undefined");
+    return this.props.onReload !== undefined || (isWeb && webWindow() !== undefined);
   }
 
   render(): ReactNode {
