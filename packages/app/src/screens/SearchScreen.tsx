@@ -1,5 +1,5 @@
 import { useState, type FC } from "react";
-import { VerseSearchPage } from "@spudly/ui";
+import { VerseSearchPage } from "@emindray/client/VerseSearchPage";
 import { useLingui } from "@lingui/react";
 import {
   findVerseById,
@@ -12,7 +12,8 @@ import {
 } from "@emindray/client";
 
 /**
- * Search tab host (#49): renders the DS VerseSearchPage; all state
+ * Search tab host (#49): renders the VerseSearchPage in
+ * @emindray/client (migrated from @spudly/ui, #186); all state
  * and business logic stay app-side — query, search, error
  * composition (caught message or "Search failed" fallback), and
  * store mutation live in @emindray/client (searchFlow); this screen

@@ -15,6 +15,7 @@
     "src/MemorizeReviewPage.tsx",
     "src/MyVersesPage.tsx",
     "src/MemorizeSettingsPage.tsx",
-    "src/TabbedShellPage.tsx"
+    "src/TabbedShellPage.tsx",
+    "src/VerseSearchPage.tsx"
   ]
 }

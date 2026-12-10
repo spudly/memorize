@@ -38,6 +38,7 @@ export function Button(_props: {
   href?: string;
   size?: string;
   variant?: string;
+  disabled?: boolean;
   children?: ReactNode;
 }): null {
   return null;
@@ -55,7 +56,29 @@ export function Card(_props: { children?: ReactNode }): null {
   return null;
 }
 
-export function Alert(_props: { severity?: string; children?: ReactNode }): null {
+export function Alert(_props: {
+  severity?: string;
+  actions?: { label: string; onPress: () => void }[];
+  children?: ReactNode;
+}): null {
+  return null;
+}
+
+export function FieldRow(_props: { children?: ReactNode }): null {
+  return null;
+}
+
+export function SearchField(_props: {
+  value?: string;
+  onChangeText?: (value: string) => void;
+  placeholder?: string;
+  onSubmitEditing?: () => void;
+  grow?: boolean;
+}): null {
+  return null;
+}
+
+export function Spinner(_props: { label?: string }): null {
   return null;
 }
 
