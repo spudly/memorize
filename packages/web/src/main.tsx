@@ -1,5 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { VoiceProvider } from "@spudly/ui";
+import { emindrayVoice } from "@emindray/client";
 
 import App from "./App";
 import "./index.css";
@@ -20,7 +22,11 @@ if (!root) {
 const render = (): void => {
   ReactDOM.createRoot(root).render(
     <React.StrictMode>
-      <App />
+      {/* @spudly/ui 17.2.0 voice (DS #539): useVoice components
+          (Alert, BackLink, auth pages) throw without this (#189). */}
+      <VoiceProvider voice={emindrayVoice}>
+        <App />
+      </VoiceProvider>
     </React.StrictMode>,
   );
 };

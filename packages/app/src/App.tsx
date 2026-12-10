@@ -5,8 +5,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Spinner, TamaguiProvider, YStack } from "tamagui";
-import { TabbedShellPage } from "@spudly/ui";
-import { createMemorizeStore, type MemorizeStore } from "@emindray/client";
+import { TabbedShellPage, VoiceProvider } from "@spudly/ui";
+import { createMemorizeStore, emindrayVoice, type MemorizeStore } from "@emindray/client";
 import { I18nProvider } from "@lingui/react";
 
 import Alegreya from "../assets/fonts/Alegreya.ttf";
@@ -143,7 +143,12 @@ const App: FC<Props> = () => {
         <TamaguiProvider config={appTamaguiConfig} defaultTheme="light">
           <SafeAreaView style={styles.safeArea}>
             <StatusBar style="auto" />
-            <TabbedShellPage
+            {/* @spudly/ui 17.2.0's voice system (DS #539): see the
+                web host's note in packages/web/src/main.tsx — the
+                host supplies its voice object once at the root or
+                useVoice components (Alert, BackLink) throw. */}
+            <VoiceProvider voice={emindrayVoice}>
+              <TabbedShellPage
               title={i18n._({ id: "app.title", message: "Emindray" })}
               tabsLabel={i18n._({ id: "app.tabsLabel", message: "Emindray sections" })}
               tabs={tabs}
@@ -165,7 +170,8 @@ const App: FC<Props> = () => {
                     }}
                   />
                 ) : undefined)}
-            </TabbedShellPage>
+              </TabbedShellPage>
+            </VoiceProvider>
           </SafeAreaView>
         </TamaguiProvider>
       </AuthProvider>

@@ -77,6 +77,8 @@ export { createSyncController } from "./syncController";
 export type { MemorizeActions, MemorizeState, MemorizeStore } from "./store";
 export { createMemorizeStore } from "./store";
 
+export { emindrayVoice } from "./voice";
+
 export type {
   AuthActionResult,
   AuthClientLike,
