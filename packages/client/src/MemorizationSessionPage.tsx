@@ -1,7 +1,6 @@
 import {
   Alert,
   BackLink,
-  BigFooterShell,
   BlankWord,
   Button,
   Card,
@@ -9,8 +8,6 @@ import {
   StepDots,
   Text,
   VerseText,
-  type BigFooterData,
-  type BigFooterShellHeader,
 } from "@spudly/ui";
 
 /**
@@ -31,6 +28,21 @@ import {
  * this copy; its widget imports stay on @spudly/ui. Behavior is
  * preserved by the moves; any behavior change is a separate
  * issue.
+ *
+ * Shell adaptation (memorize #189 fix round, @spudly/ui
+ * 17.2.0): the DS original wraps its content in BigFooterShell
+ * and takes `footer` / `header` data props, but 17.2.0 exports
+ * no footer shell at all — BigFooterShell and BigFooter are
+ * internal to the DS (only the BigFooter data TYPES are public,
+ * for DS pages' own props), and the 17.2.0 widgets barrel that
+ * #1150 added does not include them. Neither host ever supplied
+ * footer/header data (both compose this page inside their own
+ * shells — TabbedShellPage on web, the app shell on native —
+ * which own the page chrome), so this copy drops the shell
+ * wrapper and the footer/header props and renders its content
+ * directly. Restoring a DS footer inside this page needs the
+ * DS to export the shell — a design-system follow-up, not a
+ * host-side reimplementation.
  *
  * The screen inventory this mirrors (DrillScreen in
  * spudly/memorize packages/app), in render order: the shared
@@ -153,10 +165,6 @@ export type MemorizationSessionPageWord = {
 };
 
 export type MemorizationSessionPageReadyProps = {
-  /** The page footer data (#410): one footer object supplied by the host; see BigFooter. */
-  footer?: BigFooterData;
-  /** The page header data (#857): when supplied, the shell renders the full AppTopBar above the content. */
-  header?: BigFooterShellHeader;
   state: "ready";
   /** The verse's reference, rendered as the heading. */
   reference: string;
@@ -191,7 +199,7 @@ export type MemorizationSessionPageReadyProps = {
 };
 
 export type MemorizationSessionPageProps =
-  | { state: "not-found"; onBack: () => void; footer?: BigFooterData; header?: BigFooterShellHeader }
+  | { state: "not-found"; onBack: () => void }
   | MemorizationSessionPageReadyProps;
 
 /**
@@ -204,12 +212,10 @@ export type MemorizationSessionPageProps =
 export function MemorizationSessionPage(props: MemorizationSessionPageProps) {
   if (props.state === "not-found") {
     return (
-      <BigFooterShell footer={props.footer} header={props.header}>
-        <ScreenContainer>
-          <Text>Verse not found.</Text>
-          <Button onPress={props.onBack}>Back</Button>
-        </ScreenContainer>
-      </BigFooterShell>
+      <ScreenContainer>
+        <Text>Verse not found.</Text>
+        <Button onPress={props.onBack}>Back</Button>
+      </ScreenContainer>
     );
   }
 
@@ -239,44 +245,42 @@ export function MemorizationSessionPage(props: MemorizationSessionPageProps) {
   );
 
   return (
-    <BigFooterShell footer={props.footer} header={props.header}>
-      <ScreenContainer>
-        <BackLink onPress={onBack} />
-        <Text variant="heading">{reference}</Text>
-        <Text variant="hint">
-          Round {roundIndex + 1} of {roundCount} — tap a blank to peek at the word.
-        </Text>
-        <StepDots count={roundCount} activeIndex={roundIndex} />
-        <Card>
-          <VerseText>
-            {words.map((word, i) => {
-              if (word.blank) {
-                const ordinal = blankOrdinals[i] ?? 0;
-                return (
-                  <Text key={i} variant="verse">
-                    <BlankWord
-                      word={word.text}
-                      revealed={word.blank.revealed}
-                      onReveal={() => { onBlankReveal(i); }}
-                      index={ordinal}
-                      total={blankCount}
-                    />{" "}
-                  </Text>
-                );
-              }
+    <ScreenContainer>
+      <BackLink onPress={onBack} />
+      <Text variant="heading">{reference}</Text>
+      <Text variant="hint">
+        Round {roundIndex + 1} of {roundCount} — tap a blank to peek at the word.
+      </Text>
+      <StepDots count={roundCount} activeIndex={roundIndex} />
+      <Card>
+        <VerseText>
+          {words.map((word, i) => {
+            if (word.blank) {
+              const ordinal = blankOrdinals[i] ?? 0;
               return (
                 <Text key={i} variant="verse">
-                  {word.text}{" "}
+                  <BlankWord
+                    word={word.text}
+                    revealed={word.blank.revealed}
+                    onReveal={() => { onBlankReveal(i); }}
+                    index={ordinal}
+                    total={blankCount}
+                  />{" "}
                 </Text>
               );
-            })}
-          </VerseText>
-        </Card>
-        {feedback ? <Alert severity="warning">{feedback}</Alert> : null}
-        <Button onPress={onAdvance} variant={isFinalRound ? "accent" : "primary"}>
-          {isFinalRound ? "Finish — mark memorized" : "Next round"}
-        </Button>
-      </ScreenContainer>
-    </BigFooterShell>
+            }
+            return (
+              <Text key={i} variant="verse">
+                {word.text}{" "}
+              </Text>
+            );
+          })}
+        </VerseText>
+      </Card>
+      {feedback ? <Alert severity="warning">{feedback}</Alert> : null}
+      <Button onPress={onAdvance} variant={isFinalRound ? "accent" : "primary"}>
+        {isFinalRound ? "Finish — mark memorized" : "Next round"}
+      </Button>
+    </ScreenContainer>
   );
 }

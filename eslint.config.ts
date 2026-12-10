@@ -76,6 +76,15 @@ export default [
     files: [
       "**/*.test.ts",
       "**/*.test.tsx",
+      // The client page, its UI stub, and its stories are
+      // excluded from the client's build tsconfig (the page
+      // builds under tsconfig.page.json; the stub and stories
+      // never build), so the project service cannot find them
+      // either — lint them against the eslint tsconfigs like
+      // the test files above.
+      "packages/client/src/MemorizationSessionPage.tsx",
+      "packages/client/src/spudlyUiStub.ts",
+      "packages/client/src/**/*.stories.tsx",
       "packages/web/api/**/*.ts",
       "packages/web/scripts/**/*.ts",
       "scripts/**/*.ts",
@@ -148,6 +157,17 @@ export default [
     rules: {
       "max-lines": "off",
       "no-restricted-syntax": "off",
+    },
+  },
+  {
+    // The migrated MemorizationSessionPage composes @spudly/ui
+    // primitives exactly as the DS original did: the DS Button
+    // renders its string children as its own label, so the
+    // react-native raw-text rule — which assumes RN primitives
+    // that cannot hold bare text — does not apply to it.
+    files: ["packages/client/src/MemorizationSessionPage.tsx"],
+    rules: {
+      "react-native/no-raw-text": "off",
     },
   },
   {

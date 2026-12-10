@@ -45,6 +45,7 @@ const appTransform = {
 };
 
 const os = require("node:os");
+const path = require("node:path");
 
 module.exports = {
   // Cap the local worker pool: Jest sizes its pool from the host's
@@ -65,14 +66,16 @@ module.exports = {
       rootDir: "<rootDir>/packages/client",
       testEnvironment: "node",
       testMatch: ["<rootDir>/src/**/*.test.ts"],
-      // The MemorizationSessionPage contract test runs under
-      // node --test via tsx (the client package's `test` script
-      // lists it explicitly); Jest must not also collect it — it
-      // registers node:test cases, not Jest suites.
-      testPathIgnorePatterns: [
-        "/node_modules/",
-        String.raw`<rootDir>/src/MemorizationSessionPage\.test\.ts$`,
-      ],
+      // The MemorizationSessionPage contract test (#181/#190)
+      // runs here like every other client suite: its page imports
+      // @spudly/ui, whose published entry a plain Node process
+      // cannot parse, so this project maps that specifier to the
+      // local spudlyUiStub. No other client module imports
+      // @spudly/ui (the engine barrel stays free of it), so the
+      // mapper affects only the page and its contract test.
+      moduleNameMapper: {
+        "^@spudly/ui$": path.join(__dirname, "packages/client/src/spudlyUiStub.ts"),
+      },
       transform: {
         ...transform,
         "^.+\\.tsx$": [

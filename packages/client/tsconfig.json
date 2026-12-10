@@ -16,8 +16,7 @@
   "exclude": [
     "src/**/*.test.ts",
     "src/**/*.stories.tsx",
-    "src/memorizeFooterFixture.ts",
-    "src/spudlyUiStub.ts",
-    "src/spudlyUiStub.hooks.ts"
+    "src/MemorizationSessionPage.tsx",
+    "src/spudlyUiStub.ts"
   ]
 }

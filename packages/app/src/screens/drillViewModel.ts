@@ -1,4 +1,4 @@
-import type { MemorizationSessionPageWord } from "./MemorizationSessionPage";
+import type { MemorizationSessionPageWord } from "@emindray/client/MemorizationSessionPage";
 
 import { i18n } from "../locales/i18n";
 

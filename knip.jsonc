@@ -28,13 +28,9 @@
       "project": ["src/**"],
     },
     "packages/client": {
-      // src/spudlyUiStub.hooks.ts is loaded by path via
-      // node:module register() from the MemorizationSessionPage
-      // contract test (#181/#190), not by a static import, so knip
-      // cannot see the reference and it is an explicit entry. The
-      // page's stories are likewise entries: the hosts' Storybooks
+      // The page's stories are entries: the hosts' Storybooks
       // glob them from this package (#190), outside this workspace.
-      "entry": ["src/**/*.stories.tsx", "src/spudlyUiStub.hooks.ts"],
+      "entry": ["src/**/*.stories.tsx"],
       "project": ["src/**"],
     },
     // @emindray/server is a standalone Express service: server.ts is the

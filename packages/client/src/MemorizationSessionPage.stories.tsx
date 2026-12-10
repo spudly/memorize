@@ -1,7 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
 
-import { memorizeFooterFixture } from "./memorizeFooterFixture";
-
 import { MemorizationSessionPage, type MemorizationSessionPageWord } from "./MemorizationSessionPage";
 
 /**
@@ -62,7 +60,6 @@ export const FirstRound: Story = {
   render: () => (
     <>
       <MemorizationSessionPage
-        footer={memorizeFooterFixture}
         state="ready"
         reference="Practice Passage 1"
         roundIndex={0}
@@ -84,7 +81,6 @@ export const MidSession: Story = {
   render: () => (
     <>
       <MemorizationSessionPage
-        footer={memorizeFooterFixture}
         state="ready"
         reference="Practice Passage 1"
         roundIndex={3}
@@ -108,7 +104,6 @@ export const RetryFeedback: Story = {
   render: () => (
     <>
       <MemorizationSessionPage
-        footer={memorizeFooterFixture}
         state="ready"
         reference="Practice Passage 1"
         roundIndex={3}
@@ -130,7 +125,6 @@ export const FinalRound: Story = {
   render: () => (
     <>
       <MemorizationSessionPage
-        footer={memorizeFooterFixture}
         state="ready"
         reference="Practice Passage 1"
         roundIndex={6}
@@ -152,7 +146,7 @@ export const NotFound: Story = {
   // the primary Back button (not the drill's ghost one).
   render: () => (
     <>
-      <MemorizationSessionPage footer={memorizeFooterFixture} state="not-found" onBack={noop} />
+      <MemorizationSessionPage state="not-found" onBack={noop} />
     </>
   ),
 };

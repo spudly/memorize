@@ -1,6 +1,7 @@
 /**
- * Test double for @spudly/ui, loaded only by
- * MemorizationSessionPage.test.ts through spudlyUiStub.hooks.ts.
+ * Test double for @spudly/ui, mapped in only for
+ * MemorizationSessionPage.test.ts by the client Jest project's
+ * moduleNameMapper (jest.config.cjs at the repo root).
  * (Consolidated into @emindray/client under memorize #190.)
  *
  * The migrated page imports its widgets from @spudly/ui, whose
@@ -13,19 +14,6 @@
  * component identity, without rendering anything.
  */
 import type { ReactNode } from "react";
-
-export type BigFooterData = Record<string, unknown>;
-export type BigFooterShellHeader = Record<string, unknown>;
-
-type ShellProps = {
-  footer?: BigFooterData;
-  header?: BigFooterShellHeader;
-  children?: ReactNode;
-};
-
-export function BigFooterShell(_props: ShellProps): null {
-  return null;
-}
 
 export function ScreenContainer(_props: { children?: ReactNode }): null {
   return null;

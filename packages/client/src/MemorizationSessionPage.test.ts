@@ -5,7 +5,7 @@
  * adapted to this host's test setup).
  *
  * The page is called directly and the element tree it returns
- * is inspected — the shell, the BackLink wired to onBack, the
+ * is inspected — the BackLink wired to onBack, the
  * reference heading, the round hint composed from the round
  * view-model, the StepDots driven by the same numbers, the
  * passage as VerseText in a Card with BlankWord blanks
@@ -19,26 +19,28 @@
  * Host adaptation: the DS original loads the built page from
  * the DS dist with its internal test harness. Here the page is
  * imported from source, with "@spudly/ui" redirected to the
- * local spudlyUiStub (see spudlyUiStub.hooks.ts) — the
- * published @spudly/ui entry pulls in react-native /
+ * local spudlyUiStub by the client Jest project's
+ * moduleNameMapper (see jest.config.cjs at the repo root) —
+ * the published @spudly/ui entry pulls in react-native /
  * react-native-svg, which a plain Node test process cannot
- * parse. The DS test's built-barrel pin is dropped: the page
- * is exported from @emindray/client's MemorizationSessionPage
- * subpath, not from the package barrel — the barrel stays
- * free of @spudly/ui so plain-Node consumers of the engine
- * (e.g. the hosts' model tests) never load it.
+ * parse. (The first host harness used node:module register()
+ * hooks for the redirect, but this package is CommonJS: the
+ * page's imports compile to require(), which never sees ESM
+ * resolve hooks, so the real @spudly/ui loaded and the test
+ * could not run at all. Jest's mapper is the CommonJS-side
+ * redirect.) The DS test's built-barrel pin is dropped: the
+ * page is exported from @emindray/client's
+ * MemorizationSessionPage subpath, not from the package
+ * barrel — the barrel stays free of @spudly/ui so plain-Node
+ * consumers of the engine (e.g. the hosts' model tests) never
+ * load it.
  */
+/* eslint-disable jest/expect-expect -- this suite asserts with node:assert (strict equality on the element tree is the contract being pinned); jest/expect-expect only counts expect() calls. */
 import assert from "node:assert/strict";
-import { register } from "node:module";
-import { test } from "node:test";
-
-// eslint-disable-next-line @typescript-eslint/no-deprecated -- node:module register() loads the hooks module before the page import below; registerHooks() cannot register hook modules by URL
-register("./spudlyUiStub.hooks.ts", import.meta.url);
 
 import {
   Alert,
   BackLink,
-  BigFooterShell,
   BlankWord,
   Button,
   Card,
@@ -65,11 +67,12 @@ async function loadPage(): Promise<PageComponent> {
 }
 
 function screenChildren(tree: TestElement): TestElement[] {
-  assert.equal(tree.type, BigFooterShell);
-  const container = tree.props.children as TestElement;
-  assert.equal(container.type, ScreenContainer);
-  const children = container.props.children as TestElement | TestElement[];
-  return (Array.isArray(children) ? children : [children]) as TestElement[];
+  // The page renders its content directly in ScreenContainer —
+  // @spudly/ui 17.2.0 exports no footer shell for it to wrap in
+  // (see the shell adaptation note in the page's header).
+  assert.equal(tree.type, ScreenContainer);
+  const children = tree.props.children as TestElement | TestElement[];
+  return Array.isArray(children) ? children : [children];
 }
 
 function at<T>(items: readonly T[], index: number): T {
@@ -79,10 +82,11 @@ function at<T>(items: readonly T[], index: number): T {
 }
 
 function childElements(element: TestElement): TestElement[] {
-  const children = element.props.children as TestElement | TestElement[];
-  return (Array.isArray(children) ? children : [children]).filter(
-    (child): child is TestElement => typeof child === "object" && child !== null,
-  );
+  // Children are typed as elements above, but at runtime a
+  // Text's children are strings — filter on the raw value.
+  const raw: unknown = element.props.children;
+  const list: unknown[] = Array.isArray(raw) ? raw : [raw];
+  return list.filter((child): child is TestElement => typeof child === "object" && child !== null);
 }
 
 function textOf(element: TestElement): string {
@@ -102,7 +106,7 @@ function collectTree(element: unknown, types: string[], labels: string[]): void 
   if (typeof el.type === "function") {
     types.push(el.type.name);
   }
-  const children = el.props?.children as unknown;
+  const children: unknown = el.props.children;
   for (const child of Array.isArray(children) ? children : [children]) {
     collectTree(child, types, labels);
   }
@@ -136,7 +140,7 @@ function readyProps(overrides: PageProps = {}): PageProps {
   };
 }
 
-void test("the not-found branch renders the missing-verse line and a Back button", async () => {
+test("the not-found branch renders the missing-verse line and a Back button", async () => {
   const MemorizationSessionPage = await loadPage();
   let backs = 0;
   const tree = MemorizationSessionPage({
@@ -156,7 +160,7 @@ void test("the not-found branch renders the missing-verse line and a Back button
   assert.equal(backs, 1, "the not-found Back button fires onBack");
 });
 
-void test("the drill chrome renders in order: BackLink, heading, hint, dots, card", async () => {
+test("the drill chrome renders in order: BackLink, heading, hint, dots, card", async () => {
   const MemorizationSessionPage = await loadPage();
   let backs = 0;
   const onBack = () => {
@@ -172,7 +176,7 @@ void test("the drill chrome renders in order: BackLink, heading, hint, dots, car
   assert.equal(backLink.type, BackLink, "Back is the shared BackLink (#95)");
   assert.equal(backLink.props.onPress, onBack, "BackLink reports through onBack, not an href");
   assert.equal(backLink.props.href, undefined);
-  (backLink.props.onPress as () => void)();
+  backLink.props.onPress();
   assert.equal(backs, 1);
   assert.equal(heading.type, Text);
   assert.equal(heading.props.variant, "heading");
@@ -190,7 +194,7 @@ void test("the drill chrome renders in order: BackLink, heading, hint, dots, car
   assert.equal(card.type, Card, "the passage renders in a Card, after the indicator");
 });
 
-void test("the passage renders as VerseText, blanks as BlankWord reporting their word index", async () => {
+test("the passage renders as VerseText, blanks as BlankWord reporting their word index", async () => {
   const MemorizationSessionPage = await loadPage();
   const revealed: number[] = [];
   const tree = MemorizationSessionPage(
@@ -223,7 +227,7 @@ void test("the passage renders as VerseText, blanks as BlankWord reporting their
   assert.deepEqual(revealed, [1, 3]);
 });
 
-void test("feedback renders as the warning alert only when present; advance label switches on the final round", async () => {
+test("feedback renders as the warning alert only when present; advance label switches on the final round", async () => {
   const MemorizationSessionPage = await loadPage();
   let advances = 0;
   const onAdvance = () => {
@@ -258,7 +262,7 @@ void test("feedback renders as the warning alert only when present; advance labe
   );
 });
 
-void test("the rendered tree has no demo inventions, loading state, or text entry", async () => {
+test("the rendered tree has no demo inventions, loading state, or text entry", async () => {
   const MemorizationSessionPage = await loadPage();
   const tree = MemorizationSessionPage(readyProps({ feedback: "retry" }));
   const types: string[] = [];
