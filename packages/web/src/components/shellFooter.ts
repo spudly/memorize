@@ -13,6 +13,14 @@ import { i18n } from "../locales/i18n";
  * #200; Terms (#201) and Consent (#202) join as they land
  * (no dead links).
  */
+const accountLinks = (signedIn: boolean): { label: string; href: string }[] =>
+  signedIn
+    ? [{ label: i18n._({ id: "tab.settings", message: "Settings" }), href: TAB_HREFS.settings }]
+    : [
+        { label: i18n._({ id: "shell.signIn", message: "Sign in" }), href: "/sign-in" },
+        { label: i18n._({ id: "shell.signUp", message: "Create account" }), href: "/sign-up" },
+      ];
+
 export const buildShellFooter = (
   tabs: Pick<AppShellPageTab, "label" | "href">[],
   signedIn: boolean,
@@ -34,17 +42,7 @@ export const buildShellFooter = (
     },
     {
       title: i18n._({ id: "shell.footerAccount", message: "Account" }),
-      links: signedIn
-        ? [
-            {
-              label: i18n._({ id: "tab.settings", message: "Settings" }),
-              href: TAB_HREFS.settings,
-            },
-          ]
-        : [
-            { label: i18n._({ id: "shell.signIn", message: "Sign in" }), href: "/sign-in" },
-            { label: i18n._({ id: "shell.signUp", message: "Create account" }), href: "/sign-up" },
-          ],
+      links: accountLinks(signedIn),
     },
   ],
   storeLinks: [],

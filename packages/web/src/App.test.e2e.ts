@@ -362,7 +362,7 @@ test(
     // A direct load of /privacy renders the same page.
     await page.goto("/privacy");
     await expect(page.getByRole("heading", { name: "Privacy Policy" })).toBeVisible();
-    await expect(page.getByText("Information we collect")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Information we collect" })).toBeVisible();
     expect(errors).toEqual([]);
   },
 );

@@ -1,5 +1,3 @@
-import { describe, expect, it } from "@jest/globals";
-
 import {
   LEGAL_CONTACT_EMAIL,
   LEGAL_OPERATOR_NAME,
