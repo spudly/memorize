@@ -27,11 +27,17 @@ const plainClickHref = (event: MouseEvent): string | null => {
 export function useAnchorRouting(
   onOpenTab: (tab: Tab) => void,
   onOpenAuth: (route: AuthRoute) => void,
+  onOpenPrivacy: () => void,
 ): void {
   useEffect(() => {
     const onClick = (event: MouseEvent): void => {
       const href = plainClickHref(event);
       if (href === null) {
+        return;
+      }
+      if (href.replace(/\/$/, "") === "/privacy") {
+        event.preventDefault();
+        onOpenPrivacy();
         return;
       }
       const pathTab = tabFromPath(href);

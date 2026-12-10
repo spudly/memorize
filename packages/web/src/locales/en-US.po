@@ -8,7 +8,8 @@ msgstr ""
 "Language: en-US\n"
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/components/shellFooter.ts
 msgid "shell.footerAccount"
 msgstr "Account"
 
@@ -50,12 +51,15 @@ msgid "drill.progressSaveFailed"
 msgstr "Couldn't save your progress — it isn't saved yet if you leave now."
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/components/shellFooter.ts
 msgid "shell.signUp"
 msgstr "Create account"
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/components/shellFooter.ts
+#: src/pages/PrivacyPolicyPage.tsx
 msgid "app.title"
 msgstr "Emindray"
 
@@ -64,12 +68,12 @@ msgstr "Emindray"
 #~ msgstr "Emindray"
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
 msgid "app.tabsLabel"
 msgstr "Emindray sections"
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/shellFooter.ts
 msgid "shell.footerExplore"
 msgstr "Explore"
 
@@ -84,12 +88,18 @@ msgid "sync.lastSynced"
 msgstr "Last synced {date}"
 
 #. js-lingui-explicit-id
+#: src/components/shellFooter.ts
+msgid "shell.footerLegal"
+msgstr "Legal"
+
+#. js-lingui-explicit-id
 #: src/App.tsx
 msgid "app.loading"
 msgstr "Loading Emindray"
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/pages/PrivacyPolicyPage.tsx
 msgid "tab.myVerses"
 msgstr "My verses"
 
@@ -114,7 +124,14 @@ msgid "auth.passwordUpdated.title"
 msgstr "Password updated"
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/shellFooter.ts
+#: src/pages/PrivacyPolicyPage.tsx
+msgid "legal.privacyPolicyTitle"
+msgstr "Privacy Policy"
+
+#. js-lingui-explicit-id
+#: src/components/Shell.tsx
+#: src/pages/PrivacyPolicyPage.tsx
 msgid "tab.review"
 msgstr "Review"
 
@@ -124,7 +141,8 @@ msgid "export.description"
 msgstr "Save a copy of your verses and settings as JSON."
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/pages/PrivacyPolicyPage.tsx
 msgid "tab.search"
 msgstr "Search"
 
@@ -134,12 +152,16 @@ msgid "search.failed"
 msgstr "Search failed"
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/components/shellFooter.ts
+#: src/pages/PrivacyPolicyPage.tsx
 msgid "tab.settings"
 msgstr "Settings"
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/components/shellFooter.ts
+#: src/pages/PrivacyPolicyPage.tsx
 msgid "shell.signIn"
 msgstr "Sign in"
 

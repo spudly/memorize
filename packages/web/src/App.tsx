@@ -7,6 +7,7 @@ import { webTamaguiConfig } from "./tamaguiConfig";
 import { AuthProvider } from "./auth/AuthProvider";
 import { authRouteFromPath, type AuthRoute } from "./auth/AuthSurface";
 import Shell from "./components/Shell";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import { dataSourceFor } from "./lib/gospel";
 import { webStorage } from "./lib/storage";
 import { TAB_HREFS, drillIdFromPath, tabFromPath, type Tab } from "./lib/tabRouting";
@@ -26,6 +27,12 @@ const App: FC<Props> = () => {
   );
   const [authRoute, setAuthRoute] = useState<AuthRoute | null>(() =>
     authRouteFromPath(window.location.pathname),
+  );
+  // The Privacy Policy (#200) is a standalone public page, not a
+  // shell surface: /privacy renders the DS LegalDocumentPage,
+  // which owns its own frame and landmarks.
+  const [privacyOpen, setPrivacyOpen] = useState<boolean>(
+    () => window.location.pathname.replace(/\/$/, "") === "/privacy",
   );
 
   useEffect(() => {
@@ -51,6 +58,7 @@ const App: FC<Props> = () => {
     const onPopState = (): void => {
       setDrillingId(drillIdFromPath(window.location.pathname));
       setAuthRoute(authRouteFromPath(window.location.pathname));
+      setPrivacyOpen(window.location.pathname.replace(/\/$/, "") === "/privacy");
       const pathTab = tabFromPath(window.location.pathname);
       if (pathTab !== null) {
         setTab(pathTab);
@@ -71,6 +79,7 @@ const App: FC<Props> = () => {
     setTab(next);
     setDrillingId(null);
     setAuthRoute(null);
+    setPrivacyOpen(false);
     if (window.location.pathname !== TAB_HREFS[next]) {
       window.history.pushState({}, "", TAB_HREFS[next]);
     }
@@ -79,6 +88,7 @@ const App: FC<Props> = () => {
   const openAuth = (route: AuthRoute): void => {
     setAuthRoute(route);
     setDrillingId(null);
+    setPrivacyOpen(false);
     const path = `/${route}`;
     if (window.location.pathname !== path) {
       window.history.pushState({}, "", path);
@@ -88,7 +98,16 @@ const App: FC<Props> = () => {
   // The shell's nav items, brand, and footer links are real
   // anchors (#199/#248): in-app clicks on the tab and auth
   // paths are intercepted so following one stays in-page.
-  useAnchorRouting(openTab, openAuth);
+  const openPrivacy = (): void => {
+    setPrivacyOpen(true);
+    setDrillingId(null);
+    setAuthRoute(null);
+    if (window.location.pathname !== "/privacy") {
+      window.history.pushState({}, "", "/privacy");
+    }
+  };
+
+  useAnchorRouting(openTab, openAuth, openPrivacy);
 
   if (!ready) {
     return (
@@ -110,7 +129,10 @@ const App: FC<Props> = () => {
     <I18nProvider i18n={i18n}>
       <AuthProvider>
         <TamaguiProvider config={webTamaguiConfig} defaultTheme="light">
-          <Shell
+          {privacyOpen ? (
+            <PrivacyPolicyPage />
+          ) : (
+            <Shell
             store={store}
             dataSource={dataSource}
             syncController={syncController}
@@ -119,10 +141,11 @@ const App: FC<Props> = () => {
             authRoute={authRoute}
             onOpenTab={openTab}
             onOpenAuth={openAuth}
-            onCloseDrill={() => {
-              openTab(tab);
-            }}
-          />
+              onCloseDrill={() => {
+                openTab(tab);
+              }}
+            />
+          )}
         </TamaguiProvider>
       </AuthProvider>
     </I18nProvider>

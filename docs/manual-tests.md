@@ -97,6 +97,7 @@ time.
 | Settings                           | [SettingsTab.test.steps.md](../packages/web/src/components/SettingsTab.test.steps.md) |
 | Data persistence & recovery        | [storage.test.steps.md](../packages/client/src/storage.test.steps.md)                   |
 | Visual, responsive & accessibility | [App.test.steps.md](../packages/web/src/App.test.steps.md)                            |
+| Privacy Policy page                | [PrivacyPolicyPage.test.steps.md](../packages/web/src/pages/PrivacyPolicyPage.test.steps.md) |
 
 ---
 
