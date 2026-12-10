@@ -35,9 +35,19 @@ export function BlankWord(_props: {
 
 export function Button(_props: {
   onPress?: () => void;
+  href?: string;
+  size?: string;
   variant?: string;
   children?: ReactNode;
 }): null {
+  return null;
+}
+
+export function Badge(_props: { tone?: string; children?: ReactNode }): null {
+  return null;
+}
+
+export function LoadingCardRow(): null {
   return null;
 }
 

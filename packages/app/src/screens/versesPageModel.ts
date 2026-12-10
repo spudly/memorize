@@ -1,4 +1,4 @@
-import type { MyVersesPageItem } from "@spudly/ui";
+import type { MyVersesPageItem } from "@emindray/client/MyVersesPage";
 import type { MemorizedVerse } from "@emindray/types";
 
 import { i18n } from "../locales/i18n";

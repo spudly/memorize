@@ -12,6 +12,7 @@
   "extends": "../../tsconfig.base.json",
   "include": [
     "src/MemorizationSessionPage.tsx",
-    "src/MemorizeReviewPage.tsx"
+    "src/MemorizeReviewPage.tsx",
+    "src/MyVersesPage.tsx"
   ]
 }

@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { MyVersesPage } from "@spudly/ui";
+import { MyVersesPage } from "@emindray/client/MyVersesPage";
 import type { MemorizeStore } from "@emindray/client";
 
 import { toMyVersesPageItems } from "./versesPageModel";
@@ -10,7 +10,8 @@ type Props = {
 };
 
 /**
- * "My verses" tab — a thin host over the DS MyVersesPage (#49).
+ * "My verses" tab — a thin host over the MyVersesPage in
+ * @emindray/client (migrated from @spudly/ui, #184).
  * All state and business logic stay app-side: the memorize store
  * and the remove mutation. Drill navigation is NOT a callback:
  * each row carries its canonical `emindray://drill/<id>` href
