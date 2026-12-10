@@ -27,7 +27,10 @@ export type AppDeps = {
   gospelFetch?: GospelFetch;
 };
 
-type ApiDeps = Pick<AppDeps, "verifyToken" | "syncStore" | "gospelFetch">;
+type ApiDeps = Pick<AppDeps, "verifyToken"> & {
+  syncStore?: SyncStore | undefined;
+  gospelFetch?: GospelFetch | undefined;
+};
 
 const createApiRouter = ({ verifyToken, syncStore, gospelFetch }: ApiDeps) => {
   const api = express.Router();
