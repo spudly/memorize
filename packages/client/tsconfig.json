@@ -17,6 +17,10 @@
     "src/**/*.test.ts",
     "src/**/*.stories.tsx",
     "src/MemorizationSessionPage.tsx",
-    "src/spudlyUiStub.ts"
+    "src/spudlyUiStub.ts",
+    "src/MemorizeReviewPage.tsx",
+    "src/BoundedList.tsx",
+    "src/EmptyState.tsx",
+    "src/reactNativeStub.ts"
   ]
 }

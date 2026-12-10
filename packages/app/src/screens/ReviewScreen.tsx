@@ -1,5 +1,5 @@
 import { useState, type FC } from "react";
-import { MemorizeReviewPage } from "@spudly/ui";
+import { MemorizeReviewPage } from "@emindray/client/MemorizeReviewPage";
 import type { MemorizeStore } from "@emindray/client";
 
 import { reviewPageProps } from "./reviewPageModel";
@@ -10,8 +10,9 @@ type Props = {
 };
 
 /**
- * Review tab host (#49): a thin host over the DS
- * MemorizeReviewPage — the due computation and the outcome
+ * Review tab host (#49): a thin host over the
+ * MemorizeReviewPage in @emindray/client (migrated from
+ * @spudly/ui, #182) — the due computation and the outcome
  * recording stay app-side in reviewPageModel, and the page is
  * driven entirely through its props. Store readiness is gated in
  * App, above this screen, so there is no loading state here.

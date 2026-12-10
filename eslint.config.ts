@@ -83,6 +83,10 @@ export default [
       // either — lint them against the eslint tsconfigs like
       // the test files above.
       "packages/client/src/MemorizationSessionPage.tsx",
+      "packages/client/src/MemorizeReviewPage.tsx",
+      "packages/client/src/BoundedList.tsx",
+      "packages/client/src/EmptyState.tsx",
+      "packages/client/src/reactNativeStub.ts",
       "packages/client/src/spudlyUiStub.ts",
       "packages/client/src/**/*.stories.tsx",
       "packages/web/api/**/*.ts",
@@ -160,12 +164,12 @@ export default [
     },
   },
   {
-    // The migrated MemorizationSessionPage composes @spudly/ui
+    // The migrated pages (MemorizationSessionPage, MemorizeReviewPage) compose @spudly/ui
     // primitives exactly as the DS original did: the DS Button
     // renders its string children as its own label, so the
     // react-native raw-text rule — which assumes RN primitives
     // that cannot hold bare text — does not apply to it.
-    files: ["packages/client/src/MemorizationSessionPage.tsx"],
+    files: ["packages/client/src/MemorizationSessionPage.tsx", "packages/client/src/MemorizeReviewPage.tsx"],
     rules: {
       "react-native/no-raw-text": "off",
     },
