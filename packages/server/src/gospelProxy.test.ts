@@ -59,10 +59,10 @@ test("the server key wins over a client Authorization header", async () => {
   process.env["GOSPEL_ENGINE_API_KEY"] = "server-key";
   try {
     const res = await fetch(`${baseUrl}/api/get?ref=Ether+12`, {
-      headers: { authorization: "Bearer <redacted>" },
+      headers: { authorization: "Bearer client-key" },
     });
     assert.equal(res.status, 200);
-    assert.equal(calls[0]?.authorization, "Bearer <redacted>");
+    assert.equal(calls[0]?.authorization, "Bearer server-key");
   } finally {
     delete process.env["GOSPEL_ENGINE_API_KEY"];
   }
@@ -71,10 +71,10 @@ test("the server key wins over a client Authorization header", async () => {
 test("passes the client Authorization header through when no server key is set", async () => {
   calls.length = 0;
   const res = await fetch(`${baseUrl}/api/list`, {
-    headers: { authorization: "Bearer <redacted>" },
+    headers: { authorization: "Bearer client-key" },
   });
   assert.equal(res.status, 200);
-  assert.equal(calls[0]?.authorization, "Bearer <redacted>");
+  assert.equal(calls[0]?.authorization, "Bearer client-key");
 });
 
 test("non-scripture /api paths are not proxied and keep the JSON 404", async () => {
