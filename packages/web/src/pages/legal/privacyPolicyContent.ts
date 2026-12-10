@@ -91,8 +91,7 @@ const privacyPolicySectionsFirst: LegalDocumentSection[] = [
           strong("Supabase "),
           text("— account authentication and the database that stores synced data."),
         ],
-        [strong("Fly.io "), text("— hosts the sync server.")],
-        [strong("Vercel "), text("— hosts the web app.")],
+        [strong("Fly.io "), text("— hosts the web app and the sync server.")],
         [
           strong("Gospel Engine "),
           text("— receives scripture search queries from the web app, as described above."),
