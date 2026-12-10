@@ -31,6 +31,7 @@
     "src/tabIconsById.ts",
     "src/BoundedList.tsx",
     "src/EmptyState.tsx",
-    "src/reactNativeStub.ts"
+    "src/reactNativeStub.ts",
+    "src/VerseSearchPage.tsx"
   ]
 }

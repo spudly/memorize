@@ -88,6 +88,7 @@ export default [
       "packages/client/src/LoadingScope.tsx",
       "packages/client/src/MemorizeSettingsPage.tsx",
       "packages/client/src/TabbedShellPage.tsx",
+      "packages/client/src/VerseSearchPage.tsx",
       "packages/client/src/ChunkErrorBoundary.tsx",
       "packages/client/src/ConsentBannerView.tsx",
       "packages/client/src/InstallBannerView.tsx",
@@ -174,7 +175,7 @@ export default [
     },
   },
   {
-    // The migrated pages (MemorizationSessionPage, MemorizeReviewPage, MyVersesPage, MemorizeSettingsPage, TabbedShellPage) compose @spudly/ui
+    // The migrated pages (MemorizationSessionPage, MemorizeReviewPage, MyVersesPage, MemorizeSettingsPage, TabbedShellPage, VerseSearchPage) compose @spudly/ui
     // primitives exactly as the DS original did: the DS Button
     // renders its string children as its own label, so the
     // react-native raw-text rule — which assumes RN primitives
@@ -185,6 +186,7 @@ export default [
       "packages/client/src/MyVersesPage.tsx",
       "packages/client/src/MemorizeSettingsPage.tsx",
       "packages/client/src/TabbedShellPage.tsx",
+      "packages/client/src/VerseSearchPage.tsx",
       "packages/client/src/ChunkErrorBoundary.tsx",
       "packages/client/src/ConsentBannerView.tsx",
     ],

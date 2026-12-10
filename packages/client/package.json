@@ -33,6 +33,10 @@
       "default": "./dist/TabbedShellPage.js",
       "types": "./dist/TabbedShellPage.d.ts"
     },
+    "./VerseSearchPage": {
+      "default": "./dist/VerseSearchPage.js",
+      "types": "./dist/VerseSearchPage.d.ts"
+    },
     "./MemorizeSettingsPage": {
       "default": "./dist/MemorizeSettingsPage.js",
       "types": "./dist/MemorizeSettingsPage.d.ts"
