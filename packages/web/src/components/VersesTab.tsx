@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { MyVersesPage, type MyVersesPageItem } from "@spudly/ui";
+import { MyVersesPage, type MyVersesPageItem } from "@emindray/client/MyVersesPage";
 import type { MemorizeStore } from "@emindray/client";
 import { useLingui } from "@lingui/react";
 
@@ -9,7 +9,8 @@ type Props = {
 };
 
 /**
- * "My verses" tab — a thin host over the DS MyVersesPage (#96). The
+ * "My verses" tab — a thin host over the MyVersesPage in
+ * @emindray/client (migrated from @spudly/ui, #184). The
  * store and the remove mutation stay app-side. Drill navigation is NOT
  * a callback: each row carries its canonical `/drill/<id>` href (DS
  * #425) and App parses that route on load and opens the drill session
