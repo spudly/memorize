@@ -1,0 +1,136 @@
+/**
+ * Contract test for AppShellPage (memorize #199), following
+ * the TabbedShellPage contract test's pattern (#185): the
+ * page is called directly and the element tree it returns is
+ * inspected — the DS AppShellPage element it composes, the
+ * brand, the tab → nav-item mapping (id / label / href /
+ * kind), the active item, the header actions, the BigFooter
+ * data, and which surface crosses as the shell's children
+ * (the active tab's content, or the override) ARE the
+ * rendered contract, observable without reading source.
+ *
+ * The page is imported from source, with "@spudly/ui"
+ * redirected to the local spudlyUiStub by the client Jest
+ * project's moduleNameMapper (see jest.config.cjs at the repo
+ * root) — the published @spudly/ui entry pulls in
+ * react-native / react-native-svg, which a plain Node test
+ * process cannot parse. The stub gains exactly the export
+ * this page needs that it lacked — `AppShellPage`, the DS
+ * shell this host page composes.
+ */
+/* eslint-disable jest/expect-expect -- this suite asserts with node:assert (strict equality on the element tree is the contract being pinned); jest/expect-expect only counts expect() calls. */
+import assert from "node:assert/strict";
+
+import { AppShellPage as DsAppShellPage } from "./spudlyUiStub";
+
+type TestElement = {
+  type: unknown;
+  key?: string | null;
+  props: Record<string, unknown>;
+};
+
+type PageProps = Record<string, unknown>;
+
+type PageComponent = (props: PageProps) => TestElement;
+
+async function loadPage(): Promise<PageComponent> {
+  const page = (await import("./AppShellPage")) as unknown as {
+    AppShellPage: PageComponent;
+  };
+  return page.AppShellPage;
+}
+
+const TABS = [
+  { id: "verses", label: "My verses", href: "/", content: "VERSES SURFACE" },
+  { id: "search", label: "Search", href: "/search", content: "SEARCH SURFACE" },
+  { id: "review", label: "Review", href: "/review", content: "REVIEW SURFACE" },
+  { id: "settings", label: "Settings", href: "/settings", content: "SETTINGS SURFACE" },
+];
+
+const FOOTER = {
+  brand: { label: "Emindray", href: "/" },
+  columns: [
+    {
+      title: "Explore",
+      links: [
+        { label: "My verses", href: "/" },
+        { label: "Search", href: "/search" },
+      ],
+    },
+  ],
+  storeLinks: [],
+  socialLinks: [],
+};
+
+function baseProps(overrides: PageProps = {}): PageProps {
+  return {
+    brandLabel: "Emindray",
+    navLabel: "Emindray sections",
+    tabs: TABS,
+    activeTabId: "verses",
+    footer: FOOTER,
+    ...overrides,
+  };
+}
+
+describe("AppShellPage (#199)", () => {
+  it("composes the DS AppShellPage with the brand linking to the first tab's href", async () => {
+    const AppShellPage = await loadPage();
+    const tree = AppShellPage(baseProps());
+    assert.equal(tree.type, DsAppShellPage);
+    assert.deepEqual(tree.props.brand, { label: "Emindray", href: "/" });
+    assert.equal(tree.props.navLabel, "Emindray sections");
+  });
+
+  it("maps the four tabs to nav items as data (id, label, href; no kind without a type)", async () => {
+    const AppShellPage = await loadPage();
+    const tree = AppShellPage(baseProps());
+    assert.deepEqual(tree.props.navItems, [
+      { id: "verses", label: "My verses", href: "/" },
+      { id: "search", label: "Search", href: "/search" },
+      { id: "review", label: "Review", href: "/review" },
+      { id: "settings", label: "Settings", href: "/settings" },
+    ]);
+  });
+
+  it("forwards a tab's type as the nav item's kind", async () => {
+    const AppShellPage = await loadPage();
+    const tree = AppShellPage(
+      baseProps({
+        tabs: [{ id: "home", label: "Home", href: "/", type: "home", content: "HOME SURFACE" }],
+        activeTabId: "home",
+      }),
+    );
+    assert.deepEqual(tree.props.navItems, [{ id: "home", label: "Home", href: "/", kind: "home" }]);
+  });
+
+  it("renders the active tab's content and names it current", async () => {
+    const AppShellPage = await loadPage();
+    const tree = AppShellPage(baseProps({ activeTabId: "search" }));
+    assert.equal(tree.props.activeItemId, "search");
+    assert.equal(tree.props.children, "SEARCH SURFACE");
+  });
+
+  it("renders the override surface with no nav item current (the drill / auth case)", async () => {
+    const AppShellPage = await loadPage();
+    const tree = AppShellPage(baseProps({ activeTabId: null, children: "DRILL SURFACE" }));
+    assert.equal(tree.props.activeItemId, null);
+    assert.equal(tree.props.children, "DRILL SURFACE");
+  });
+
+  it("passes the header actions and footer data through as data (no header search)", async () => {
+    const AppShellPage = await loadPage();
+    const actions = [{ id: "sign-in", label: "Sign in", href: "/sign-in" }];
+    const tree = AppShellPage(baseProps({ actions }));
+    assert.deepEqual(tree.props.actions, actions);
+    assert.deepEqual(tree.props.footer, FOOTER);
+    assert.equal(tree.props.search, undefined);
+  });
+
+  it("omits the actions and footer props entirely when the host supplies none", async () => {
+    const AppShellPage = await loadPage();
+    const tree = AppShellPage(baseProps({ actions: undefined, footer: undefined }));
+    assert.equal("actions" in tree.props, false);
+    assert.equal("footer" in tree.props, false);
+  });
+});
