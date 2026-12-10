@@ -5,7 +5,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Spinner, TamaguiProvider, YStack } from "tamagui";
-import { TabbedShellPage, VoiceProvider } from "@spudly/ui";
+import { VoiceProvider } from "@spudly/ui";
+import { TabbedShellPage } from "@emindray/client/TabbedShellPage";
 import { createMemorizeStore, emindrayVoice, type MemorizeStore } from "@emindray/client";
 import { I18nProvider } from "@lingui/react";
 
@@ -115,7 +116,8 @@ const App: FC<Props> = () => {
     );
   }
 
-  // The shell frame is the DS TabbedShellPage (web host: #100; the
+  // The shell frame is TabbedShellPage (migrated into
+  // @emindray/client under #185; web host: #100; the
   // native host adopts it here as the #132 noPageStyling burn-down —
   // the hand-rolled TabButton's Tamagui import and inline styles
   // were the rule's only in-scope violations). Screens pass in as

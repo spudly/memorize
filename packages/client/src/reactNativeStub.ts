@@ -19,3 +19,11 @@ export function FlatList(_props: Record<string, unknown>): null {
 export function View(_props: { children?: ReactNode }): null {
   return null;
 }
+
+/**
+ * Platform stand-in: the copied ChunkErrorBoundary and
+ * StatusMessage (memorize #185) read `Platform.OS` to derive
+ * their web/native splits. The contract tests run on the web
+ * side of those splits, so the stub reports "web".
+ */
+export const Platform = { OS: "web" };

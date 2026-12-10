@@ -1,4 +1,4 @@
-import type { TabbedShellPageTab } from "@spudly/ui";
+import type { TabbedShellPageTab } from "@emindray/client/TabbedShellPage";
 import type { MemorizeStore, ScriptureDataSource, SyncController } from "@emindray/client";
 
 import { i18n } from "./locales/i18n";
@@ -8,7 +8,7 @@ import SettingsScreen from "./screens/SettingsScreen";
 import VersesScreen from "./screens/VersesScreen";
 
 /**
- * The native shell's tabs for the DS TabbedShellPage frame (extracted
+ * The native shell's tabs for the TabbedShellPage frame (extracted
  * from App for max-lines, like TabButton was before it): each tab's
  * label and its screen, composed as data for the frame.
  */
