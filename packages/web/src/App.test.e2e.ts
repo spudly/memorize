@@ -320,7 +320,7 @@ test(
     // (#200/#201/#202), so no Privacy/Terms links exist yet.
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByText("Explore")).toBeVisible();
-    await expect(footer.getByText("Account")).toBeVisible();
+    await expect(footer.getByText("Account", { exact: true })).toBeVisible();
     await expect(footer.getByRole("link", { name: "Review" })).toBeVisible();
     await expect(footer.getByRole("link", { name: "Privacy Policy" })).toHaveCount(0);
     await expect(footer.getByRole("link", { name: "Terms of Service" })).toHaveCount(0);

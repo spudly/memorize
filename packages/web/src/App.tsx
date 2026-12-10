@@ -83,7 +83,7 @@ function drillIdFromPath(pathname: string): string | null {
 type ShellProps = {
   store: MemorizeStore;
   dataSource: ScriptureDataSource;
-  syncController: SyncController;
+  syncController: SyncController | null;
   tab: Tab;
   drillingId: string | null;
   authRoute: AuthRoute | null;
@@ -156,7 +156,10 @@ const Shell: FC<ShellProps> = ({
       ? [
           {
             id: "account",
-            label: session.user.email,
+            // A session user's email can be null (a Supabase user
+            // with no email address); the action label must be a
+            // string, so fall back to the generic account name.
+            label: session.user.email ?? i18n._({ id: "shell.footerAccount", message: "Account" }),
             onPress: () => {
               onOpenTab("settings");
             },
