@@ -21,6 +21,10 @@
       "default": "./dist/MemorizationSessionPage.js",
       "types": "./dist/MemorizationSessionPage.d.ts"
     },
+    "./AppShellPage": {
+      "default": "./dist/AppShellPage.js",
+      "types": "./dist/AppShellPage.d.ts"
+    },
     "./MemorizeReviewPage": {
       "default": "./dist/MemorizeReviewPage.js",
       "types": "./dist/MemorizeReviewPage.d.ts"

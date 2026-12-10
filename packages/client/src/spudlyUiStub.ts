@@ -133,6 +133,10 @@ export function AppTopBar(_props: { brand?: { label: string } }): null {
   return null;
 }
 
+export function AppShellPage(_props: Record<string, unknown>): null {
+  return null;
+}
+
 export function Tabs(_props: Record<string, unknown>): null {
   return null;
 }
