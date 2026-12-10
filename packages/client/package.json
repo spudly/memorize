@@ -24,6 +24,10 @@
     "./MemorizeReviewPage": {
       "default": "./dist/MemorizeReviewPage.js",
       "types": "./dist/MemorizeReviewPage.d.ts"
+    },
+    "./MemorizeSettingsPage": {
+      "default": "./dist/MemorizeSettingsPage.js",
+      "types": "./dist/MemorizeSettingsPage.d.ts"
     }
   },
   "files": [

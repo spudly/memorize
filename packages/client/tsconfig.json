@@ -19,6 +19,7 @@
     "src/MemorizationSessionPage.tsx",
     "src/spudlyUiStub.ts",
     "src/MemorizeReviewPage.tsx",
+    "src/MemorizeSettingsPage.tsx",
     "src/BoundedList.tsx",
     "src/EmptyState.tsx",
     "src/reactNativeStub.ts"

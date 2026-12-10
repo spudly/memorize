@@ -84,6 +84,7 @@ export default [
       // the test files above.
       "packages/client/src/MemorizationSessionPage.tsx",
       "packages/client/src/MemorizeReviewPage.tsx",
+      "packages/client/src/MemorizeSettingsPage.tsx",
       "packages/client/src/BoundedList.tsx",
       "packages/client/src/EmptyState.tsx",
       "packages/client/src/reactNativeStub.ts",
@@ -164,12 +165,16 @@ export default [
     },
   },
   {
-    // The migrated pages (MemorizationSessionPage, MemorizeReviewPage) compose @spudly/ui
+    // The migrated pages (MemorizationSessionPage, MemorizeReviewPage, MemorizeSettingsPage) compose @spudly/ui
     // primitives exactly as the DS original did: the DS Button
     // renders its string children as its own label, so the
     // react-native raw-text rule — which assumes RN primitives
     // that cannot hold bare text — does not apply to it.
-    files: ["packages/client/src/MemorizationSessionPage.tsx", "packages/client/src/MemorizeReviewPage.tsx"],
+    files: [
+      "packages/client/src/MemorizationSessionPage.tsx",
+      "packages/client/src/MemorizeReviewPage.tsx",
+      "packages/client/src/MemorizeSettingsPage.tsx",
+    ],
     rules: {
       "react-native/no-raw-text": "off",
     },
