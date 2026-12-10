@@ -28,6 +28,10 @@
     "./MyVersesPage": {
       "default": "./dist/MyVersesPage.js",
       "types": "./dist/MyVersesPage.d.ts"
+    },
+    "./MemorizeSettingsPage": {
+      "default": "./dist/MemorizeSettingsPage.js",
+      "types": "./dist/MemorizeSettingsPage.d.ts"
     }
   },
   "files": [

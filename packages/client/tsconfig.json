@@ -21,6 +21,7 @@
     "src/MemorizeReviewPage.tsx",
     "src/MyVersesPage.tsx",
     "src/LoadingScope.tsx",
+    "src/MemorizeSettingsPage.tsx",
     "src/BoundedList.tsx",
     "src/EmptyState.tsx",
     "src/reactNativeStub.ts"

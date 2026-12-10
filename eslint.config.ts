@@ -86,6 +86,7 @@ export default [
       "packages/client/src/MemorizeReviewPage.tsx",
       "packages/client/src/MyVersesPage.tsx",
       "packages/client/src/LoadingScope.tsx",
+      "packages/client/src/MemorizeSettingsPage.tsx",
       "packages/client/src/BoundedList.tsx",
       "packages/client/src/EmptyState.tsx",
       "packages/client/src/reactNativeStub.ts",
@@ -166,7 +167,7 @@ export default [
     },
   },
   {
-    // The migrated pages (MemorizationSessionPage, MemorizeReviewPage, MyVersesPage) compose @spudly/ui
+    // The migrated pages (MemorizationSessionPage, MemorizeReviewPage, MyVersesPage, MemorizeSettingsPage) compose @spudly/ui
     // primitives exactly as the DS original did: the DS Button
     // renders its string children as its own label, so the
     // react-native raw-text rule — which assumes RN primitives
@@ -175,6 +176,7 @@ export default [
       "packages/client/src/MemorizationSessionPage.tsx",
       "packages/client/src/MemorizeReviewPage.tsx",
       "packages/client/src/MyVersesPage.tsx",
+      "packages/client/src/MemorizeSettingsPage.tsx",
     ],
     rules: {
       "react-native/no-raw-text": "off",

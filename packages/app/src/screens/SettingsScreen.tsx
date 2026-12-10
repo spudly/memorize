@@ -1,5 +1,6 @@
 import type { FC } from "react";
-import { MemorizeSettingsPage, ProfilePage } from "@spudly/ui";
+import { ProfilePage } from "@spudly/ui";
+import { MemorizeSettingsPage } from "@emindray/client/MemorizeSettingsPage";
 import type { MemorizeStore, SyncController } from "@emindray/client";
 
 import { useAuth, useAuthStore } from "../auth/AuthProvider";
