@@ -73,6 +73,7 @@
     "packages/server"
   ],
   "overrides": {
-    "test-exclude": "^8.0.0"
+    "test-exclude": "^8.0.0",
+    "pseudolocale": "2.3.0"
   }
 }
