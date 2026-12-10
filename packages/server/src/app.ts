@@ -27,19 +27,9 @@ export type AppDeps = {
   gospelFetch?: GospelFetch;
 };
 
-/** Build the Express app. Only /api/health is public; everything else mounts behind requireAuth. */
-export const createApp = ({
-  verifyToken,
-  syncStore,
-  serveWeb,
-  webDistDir,
-  gospelFetch,
-}: AppDeps) => {
-  const shouldServeWeb =
-    serveWeb ?? (process.env["NODE_ENV"] === "production" && isWebDistAvailable(webDistDir));
-  const app = express();
-  app.use(express.json());
+type ApiDeps = Pick<AppDeps, "verifyToken" | "syncStore" | "gospelFetch">;
 
+const createApiRouter = ({ verifyToken, syncStore, gospelFetch }: ApiDeps) => {
   const api = express.Router();
   api.get("/health", (_req: Request, res: Response) => {
     res.json({ status: "ok" });
@@ -57,7 +47,22 @@ export const createApp = ({
   api.use((_req: Request, res: Response) => {
     res.status(404).json({ error: "Not found" });
   });
-  app.use("/api", api);
+  return api;
+};
+
+/** Build the Express app. Only /api/health is public; everything else mounts behind requireAuth. */
+export const createApp = ({
+  verifyToken,
+  syncStore,
+  serveWeb,
+  webDistDir,
+  gospelFetch,
+}: AppDeps) => {
+  const shouldServeWeb =
+    serveWeb ?? (process.env["NODE_ENV"] === "production" && isWebDistAvailable(webDistDir));
+  const app = express();
+  app.use(express.json());
+  app.use("/api", createApiRouter({ verifyToken, syncStore, gospelFetch }));
   // Mounted last, after the API routes: API paths never fall through
   // to the SPA fallback (#198).
   if (shouldServeWeb) {

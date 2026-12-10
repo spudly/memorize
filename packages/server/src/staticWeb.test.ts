@@ -93,7 +93,9 @@ test("attachWebStatic on a bare app does not swallow /api paths", async () => {
   });
   attachWebStatic(bare, distDir);
   const bareServer = bare.listen(0, "127.0.0.1");
-  await new Promise<void>((resolve) => bareServer.once("listening", resolve));
+  await new Promise<void>((resolve) => {
+    bareServer.once("listening", resolve);
+  });
   const address = bareServer.address();
   assert.ok(address && typeof address === "object");
   try {
@@ -120,7 +122,9 @@ test("createApp does not serve the web app outside production by default", async
       webDistDir: distDir,
     });
     const apiServer = apiOnly.listen(0, "127.0.0.1");
-    await new Promise<void>((resolve) => apiServer.once("listening", resolve));
+    await new Promise<void>((resolve) => {
+      apiServer.once("listening", resolve);
+    });
     const address = apiServer.address();
     assert.ok(address && typeof address === "object");
     try {

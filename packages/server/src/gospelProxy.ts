@@ -1,5 +1,5 @@
 import express from "express";
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 
 /**
  * Same-origin proxy for the gospel-engine scripture API, served by this
@@ -28,32 +28,34 @@ export type GospelFetch = (
 
 const defaultFetch: GospelFetch = (url, init) => fetch(url, init);
 
-export const createGospelProxyRouter = (fetchUpstream: GospelFetch = defaultFetch) => {
-  const router = express.Router();
+const buildUpstreamHeaders = (req: Request): Headers => {
+  const headers = new Headers();
+  const serverKey = process.env["GOSPEL_ENGINE_API_KEY"];
+  if (serverKey) {
+    headers.set("authorization", `Bearer ${serverKey}`);
+  } else {
+    const authorization = req.header("authorization");
+    if (authorization) {
+      headers.set("authorization", authorization);
+    }
+  }
+  headers.set("accept", req.header("accept") ?? "application/json");
+  return headers;
+};
 
-  router.get("/:endpoint", async (req: Request, res: Response, next) => {
+const createProxyHandler =
+  (fetchUpstream: GospelFetch) =>
+  async (req: Request, res: Response, next: NextFunction) => {
     const endpoint = req.params["endpoint"];
     if (typeof endpoint !== "string" || !ALLOWED_ENDPOINTS.has(endpoint)) {
       next();
       return;
     }
-    const headers = new Headers();
-    const serverKey = process.env["GOSPEL_ENGINE_API_KEY"];
-    if (serverKey) {
-      headers.set("authorization", `Bearer ${serverKey}`);
-    } else {
-      const authorization = req.header("authorization");
-      if (authorization) {
-        headers.set("authorization", authorization);
-      }
-    }
-    headers.set("accept", req.header("accept") ?? "application/json");
-
     let upstream: globalThis.Response;
     try {
       upstream = await fetchUpstream(`${UPSTREAM_ORIGIN}/api${req.url}`, {
         method: "GET",
-        headers,
+        headers: buildUpstreamHeaders(req),
       });
     } catch {
       res.status(502).json({ error: "Could not reach the scripture service" });
@@ -67,7 +69,10 @@ export const createGospelProxyRouter = (fetchUpstream: GospelFetch = defaultFetc
       )
       .set("cache-control", "private, no-store")
       .send(Buffer.from(await upstream.arrayBuffer()));
-  });
+  };
 
+export const createGospelProxyRouter = (fetchUpstream: GospelFetch = defaultFetch) => {
+  const router = express.Router();
+  router.get("/:endpoint", createProxyHandler(fetchUpstream));
   return router;
 };
