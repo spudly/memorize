@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { MemorizeStore, ReviewOutcome } from "@emindray/core";
+import type { MemorizeStore, ReviewOutcome } from "@emindray/client";
 import type { MemorizedVerse } from "@emindray/types";
 
 import { reviewPageProps, toReviewPageVerses } from "./reviewPageModel";

@@ -23,7 +23,7 @@ of the rules below; do not flag the patterns they prescribe.
 - Do not suggest adding styling props to design-system components — they
   own their styles completely.
 
-## Search identity (packages/core)
+## Search identity (packages/client)
 
 - Each chunk of a document is its own memorizable item with persisted
   source identity. Flag changes that collapse chunks into a single item,

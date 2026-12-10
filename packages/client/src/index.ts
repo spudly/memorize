@@ -1,4 +1,4 @@
-// Public API of @emindray/core. Named re-exports (rather than `export *`) so
+// Public API of @emindray/client. Named re-exports (rather than `export *`) so
 // bundlers can statically analyze the CommonJS dist output.
 
 export type {
@@ -76,6 +76,8 @@ export { createSyncController } from "./syncController";
 
 export type { MemorizeActions, MemorizeState, MemorizeStore } from "./store";
 export { createMemorizeStore } from "./store";
+
+export { emindrayVoice } from "./voice";
 
 export type {
   AuthActionResult,

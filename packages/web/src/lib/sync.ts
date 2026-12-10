@@ -3,7 +3,7 @@ import {
   createHttpSyncClient,
   type MemorizeStore,
   type SyncController,
-} from "@emindray/core";
+} from "@emindray/client";
 
 import { authStore } from "./auth";
 import { webStorage } from "./storage";

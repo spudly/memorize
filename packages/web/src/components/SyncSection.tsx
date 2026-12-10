@@ -1,5 +1,5 @@
 import { useEffect, useState, type FC } from "react";
-import type { SyncController, SyncControllerState } from "@emindray/core";
+import type { SyncController, SyncControllerState } from "@emindray/client";
 
 import { i18n } from "../locales/i18n";
 

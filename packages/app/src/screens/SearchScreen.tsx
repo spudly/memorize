@@ -9,13 +9,13 @@ import {
   type MemorizeStore,
   type ScriptureDataSource,
   type Verse,
-} from "@emindray/core";
+} from "@emindray/client";
 
 /**
  * Search tab host (#49): renders the DS VerseSearchPage; all state
  * and business logic stay app-side — query, search, error
  * composition (caught message or "Search failed" fallback), and
- * store mutation live in @emindray/core (searchFlow); this screen
+ * store mutation live in @emindray/client (searchFlow); this screen
  * owns only React state. Results cross as {id, reference, text,
  * added} view-models; an add by id resolves back to the full Verse
  * the store action takes. The page brings its own ScreenContainer

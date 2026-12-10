@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { AppState } from "react-native";
-import type { MemorizeStore, SyncController } from "@emindray/core";
+import type { MemorizeStore, SyncController } from "@emindray/client";
 
 import { createAppSyncController } from "./syncClient";
 

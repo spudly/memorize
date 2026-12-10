@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { MemorizeSettingsPage, ProfilePage } from "@spudly/ui";
-import type { MemorizeStore, SyncController } from "@emindray/core";
+import type { MemorizeStore, SyncController } from "@emindray/client";
 
 import { useAuth, useAuthStore } from "../auth/AuthProvider";
 
@@ -31,18 +31,22 @@ const SettingsTab: FC<Props> = ({ store = null, syncController = null }) => {
       <MemorizeSettingsPage />
       {store ? <ExportSection store={store} /> : null}
       {isLoading ? null : session ? (
-        <ProfilePage
-          email={session.user.email}
-          onSignOut={() => {
-            auth.signOut().catch(() => {
-              // A failed sign-out leaves the session in place; the
-              // profile stays rendered and the user can retry.
-            });
-          }}
-          sectionsAfterFeedback={
-            syncController ? <SyncSection controller={syncController} /> : undefined
-          }
-        />
+        <>
+          <ProfilePage
+            email={session.user.email}
+            onSignOut={() => {
+              auth.signOut().catch(() => {
+                // A failed sign-out leaves the session in place; the
+                // profile stays rendered and the user can retry.
+              });
+            }}
+          />
+          {/* @spudly/ui 17.2.0's ProfilePage takes no rendered
+              sections (its sections cross as data props only), so
+              the host-rendered sync section now follows the page
+              instead of sitting in its after-feedback slot. */}
+          {syncController ? <SyncSection controller={syncController} /> : null}
+        </>
       ) : (
         <SignInView />
       )}

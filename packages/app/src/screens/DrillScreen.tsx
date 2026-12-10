@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FC } from "react";
-import { MemorizationSessionPage } from "@spudly/ui";
+import { MemorizationSessionPage } from "@emindray/client/MemorizationSessionPage";
 import { useLingui } from "@lingui/react";
 import {
   BLANK_FRACTIONS,
@@ -7,7 +7,7 @@ import {
   gradeRound,
   tokenize,
   type MemorizeStore,
-} from "@emindray/core";
+} from "@emindray/client";
 
 import {
   finishDrill,
@@ -28,10 +28,13 @@ type Props = {
 
 /**
  * The memorization session screen (#49): the session engine stays
- * here and in @emindray/core — tokenizing, blank selection,
+ * here and in @emindray/client — tokenizing, blank selection,
  * grading, peek counting, round advancement, and persistence —
- * and the rendered surface is the DS MemorizationSessionPage,
- * driven entirely through props (see drillViewModel). Finishing
+ * and the rendered surface is the shared
+ * MemorizationSessionPage in @emindray/client (migrated from
+ * @spudly/ui under memorize #181; consolidated there under
+ * memorize #190), driven entirely through props (see
+ * drillViewModel). Finishing
  * the final round completes the drill and navigates back, so the
  * view has no "complete" state; a missing verse is the page's
  * not-found branch.

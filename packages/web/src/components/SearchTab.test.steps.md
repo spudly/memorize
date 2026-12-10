@@ -38,4 +38,4 @@ API key to enter).
 
 **Run when:** `packages/web/src/components/SearchTab.tsx`,
 `packages/web/api/**` (the edge proxy), `packages/web/src/lib/gospel.ts`,
-`packages/core/src/scripture.ts`, the `@spudly/ui` `VerseSearchPage`.
+`packages/client/src/scripture.ts`, the `@spudly/ui` `VerseSearchPage`.

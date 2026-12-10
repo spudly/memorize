@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { MyVersesPage } from "@spudly/ui";
-import type { MemorizeStore } from "@emindray/core";
+import type { MemorizeStore } from "@emindray/client";
 
 import { toMyVersesPageItems } from "./versesPageModel";
 

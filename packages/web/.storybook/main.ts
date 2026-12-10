@@ -88,7 +88,12 @@ function storybookResolve(
 }
 
 const config: StorybookConfig = {
-  stories: ["../src/**/*.stories.@(ts|tsx)"],
+  stories: [
+    "../src/**/*.stories.@(ts|tsx)",
+    // The shared MemorizationSessionPage lives in @emindray/client
+    // (#190); its stories render in this host Storybook.
+    "../../client/src/**/*.stories.@(ts|tsx)",
+  ],
   framework: {
     name: "@storybook/react-vite",
     options: {},

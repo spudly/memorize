@@ -46,7 +46,7 @@ jobs:
             exit 0
           fi
           git fetch --depth=1 origin "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
-          if git diff --name-only "origin/$BASE_REF...HEAD" | grep -Eq '^(packages/web/|packages/core/|packages/types/|package-lock\.json$|playwright\.config\.ts$|\.github/workflows/e2e\.yml$)'; then
+          if git diff --name-only "origin/$BASE_REF...HEAD" | grep -Eq '^(packages/web/|packages/client/|packages/types/|package-lock\.json$|playwright\.config\.ts$|\.github/workflows/e2e\.yml$)'; then
             echo "run-e2e=true" >> "$GITHUB_OUTPUT"
           else
             echo "run-e2e=false" >> "$GITHUB_OUTPUT"
@@ -79,7 +79,7 @@ jobs:
           CI: true
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
 
-      # Workspace packages (@emindray/core, @emindray/types) resolve to
+      # Workspace packages (@emindray/client, @emindray/types) resolve to
       # dist/ builds that are not committed — build them before Vite can
       # bundle the web app.
       - name: Build workspace dependencies of the web app

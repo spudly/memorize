@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
- * Stale Vite dep-cache guard — runs as `predev` for @emindray/web. Vite pre-bundles workspace dependencies (@emindray/core, @emindray/types) into node_modules/.vite, but the cache key is derived from package metadata and the lockfile — NOT from the contents of a linked package's dist.
- * Rebuilding core (or switching branches, which changes what the dist contains) therefore does not invalidate the cache: the dev server keeps serving the old bundle, and app changes in core silently never reach the browser. This bit us for real on 2026-10-16 (the web client kept running pre-fix search code with an up-to-date checkout).
+ * Stale Vite dep-cache guard — runs as `predev` for @emindray/web. Vite pre-bundles workspace dependencies (@emindray/client, @emindray/types) into node_modules/.vite, but the cache key is derived from package metadata and the lockfile — NOT from the contents of a linked package's dist.
+ * Rebuilding client (or switching branches, which changes what the dist contains) therefore does not invalidate the cache: the dev server keeps serving the old bundle, and app changes in client silently never reach the browser. This bit us for real on 2026-10-16 (the web client kept running pre-fix search code with an up-to-date checkout).
  * The guard fingerprints both dist trees (relative paths and file contents). When the fingerprint differs from the one recorded for the current cache, the cache is wiped so the next optimization is built from the dist as it exists now. When it matches, this is a no-op — ordinary dev restarts keep the fast path. It never fails the dev start: any error is logged and swallowed.
  */
 import { createHash } from "node:crypto";
@@ -13,7 +13,7 @@ const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = resolve(webRoot, "..", "..");
 
 const DIST_DIRS = [
-  join(repoRoot, "packages", "core", "dist"),
+  join(repoRoot, "packages", "client", "dist"),
   join(repoRoot, "packages", "types", "dist"),
 ];
 const CACHE_DIRS = [
@@ -85,7 +85,7 @@ try {
     writeFileSync(STAMP_PATH, `${JSON.stringify({ fingerprint }, null, 2)}\n`);
     if (cleared.length > 0) {
       console.log(
-        `[emindray] Cleared stale Vite dep cache (${cleared.join(", ")}) — @emindray/core/types dist changed since it was built.`,
+        `[emindray] Cleared stale Vite dep cache (${cleared.join(", ")}) — @emindray/client/types dist changed since it was built.`,
       );
     }
   }

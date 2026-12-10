@@ -2,11 +2,11 @@ import type { SyncSettings, SyncTombstone, SyncVerse } from "./syncTypes.js";
 
 /**
  * Server-side merge rules for sync (#149 T3, plan §3.5, Q3(b)).
- * These mirror packages/core/src/sync.ts exactly — the server
+ * These mirror packages/client/src/sync.ts exactly — the server
  * applies the same reconciliation when a push meets an existing
  * row, so progress merged on one device is never lost to a later
  * push from another. The schedule intervals mirror
- * packages/core/src/schedule.ts (the server package does not depend
+ * packages/client/src/schedule.ts (the server package does not depend
  * on core; both are pinned by tests on each side).
  */
 

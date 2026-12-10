@@ -2,7 +2,7 @@
 // root per Stephen's colocation convention rulings (2026-11-07). One
 // project per package that runs Jest; each package's `test` script
 // invokes this config with its project selected, e.g.
-// `jest --config ../../jest.config.cjs --selectProjects core`.
+// `jest --config ../../jest.config.cjs --selectProjects client`.
 //
 // @swc/jest is transpile-only (ts-jest needs the TS JS compiler API,
 // which native TypeScript 7 no longer exposes). Type safety stays
@@ -23,8 +23,10 @@ const transform = {
 // The app package's i18n modules (#110) import @lingui/core, which is
 // ESM-only; Jest's CommonJS registry cannot require it untransformed.
 // The app project therefore also transpiles the Lingui ESM packages
-// in node_modules to CommonJS. (The core project imports no Lingui
+// in node_modules to CommonJS. (The client project imports no Lingui
 // code and keeps the plain transform.)
+// The client project also hosts the .tsx MemorizationSessionPage
+// (#190), so its transform covers .tsx as well as .ts.
 const esmTransform = [
   "@swc/jest",
   {
@@ -43,6 +45,7 @@ const appTransform = {
 };
 
 const os = require("node:os");
+const path = require("node:path");
 
 module.exports = {
   // Cap the local worker pool: Jest sizes its pool from the host's
@@ -59,11 +62,34 @@ module.exports = {
     : { maxWorkers: Math.max(1, Math.min(2, os.availableParallelism() - 1)) }),
   projects: [
     {
-      displayName: "core",
-      rootDir: "<rootDir>/packages/core",
+      displayName: "client",
+      rootDir: "<rootDir>/packages/client",
       testEnvironment: "node",
       testMatch: ["<rootDir>/src/**/*.test.ts"],
-      transform,
+      // The MemorizationSessionPage contract test (#181/#190)
+      // runs here like every other client suite: its page imports
+      // @spudly/ui, whose published entry a plain Node process
+      // cannot parse, so this project maps that specifier to the
+      // local spudlyUiStub. No other client module imports
+      // @spudly/ui (the engine barrel stays free of it), so the
+      // mapper affects only the page and its contract test.
+      moduleNameMapper: {
+        "^@spudly/ui$": path.join(__dirname, "packages/client/src/spudlyUiStub.ts"),
+      },
+      transform: {
+        ...transform,
+        "^.+\\.tsx$": [
+          "@swc/jest",
+          {
+            jsc: {
+              parser: { syntax: "typescript", tsx: true },
+              transform: { react: { runtime: "automatic" } },
+              target: "es2022",
+            },
+            module: { type: "commonjs" },
+          },
+        ],
+      },
     },
     {
       displayName: "app",

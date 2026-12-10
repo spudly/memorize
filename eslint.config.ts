@@ -76,6 +76,15 @@ export default [
     files: [
       "**/*.test.ts",
       "**/*.test.tsx",
+      // The client page, its UI stub, and its stories are
+      // excluded from the client's build tsconfig (the page
+      // builds under tsconfig.page.json; the stub and stories
+      // never build), so the project service cannot find them
+      // either — lint them against the eslint tsconfigs like
+      // the test files above.
+      "packages/client/src/MemorizationSessionPage.tsx",
+      "packages/client/src/spudlyUiStub.ts",
+      "packages/client/src/**/*.stories.tsx",
       "packages/web/api/**/*.ts",
       "packages/web/scripts/**/*.ts",
       "scripts/**/*.ts",
@@ -87,7 +96,7 @@ export default [
         project: [
           "./tsconfig.eslint.json",
           "./packages/app/tsconfig.eslint.json",
-          "./packages/core/tsconfig.eslint.json",
+          "./packages/client/tsconfig.eslint.json",
           "./packages/web/tsconfig.eslint.json",
           "./packages/server/tsconfig.eslint.json",
         ],
@@ -144,16 +153,27 @@ export default [
     // with `new` by both apps and the test suite), and whose length
     // is dominated by its book/alias data tables. Splitting it and
     // converting its classes are their own refactors, not lint fixes.
-    files: ["packages/core/src/scripture.ts"],
+    files: ["packages/client/src/scripture.ts"],
     rules: {
       "max-lines": "off",
       "no-restricted-syntax": "off",
     },
   },
   {
+    // The migrated MemorizationSessionPage composes @spudly/ui
+    // primitives exactly as the DS original did: the DS Button
+    // renders its string children as its own label, so the
+    // react-native raw-text rule — which assumes RN primitives
+    // that cannot hold bare text — does not apply to it.
+    files: ["packages/client/src/MemorizationSessionPage.tsx"],
+    rules: {
+      "react-native/no-raw-text": "off",
+    },
+  },
+  {
     // LocalStore is likewise a constructed public API (`new
     // LocalStore(storage)` in the store factory and tests).
-    files: ["packages/core/src/storage.ts"],
+    files: ["packages/client/src/storage.ts"],
     rules: {
       "no-restricted-syntax": "off",
     },

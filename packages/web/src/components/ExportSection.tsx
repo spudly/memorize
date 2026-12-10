@@ -1,5 +1,5 @@
 import { useState, type FC } from "react";
-import { serializeDataExport, type MemorizeStore } from "@emindray/core";
+import { serializeDataExport, type MemorizeStore } from "@emindray/client";
 
 import { i18n } from "../locales/i18n";
 
@@ -11,7 +11,7 @@ type Props = {
  * Data export block (#149 T4), rendered in Settings for every
  * user — signed in or not, because the data is local first.
  * Web delivers the export as a JSON file download. The payload
- * comes from @emindray/core's builder, which picks fields
+ * comes from @emindray/client's builder, which picks fields
  * explicitly so no secret can ever be included. Built from plain
  * DOM elements with no styling, like SyncSection: all styling
  * lives in @spudly/ui (the no-page-styling rule).

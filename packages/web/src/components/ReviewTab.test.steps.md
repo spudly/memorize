@@ -5,7 +5,7 @@ Colocated manual test steps for this area (issue #108). The maintained index for
 _Automated: Playwright `ReviewTab.test.e2e.ts` covers due-only listing,
 grading "remembered" and "forgot" against seeded state, persistence of
 the rescheduled date, and the nothing-due empty state. The schedule math
-itself is Jest-covered in `packages/core`. The cases below are the
+itself is Jest-covered in `packages/client`. The cases below are the
 manual remainder._
 
 **Preconditions:** A browser profile with verses at several schedule
@@ -25,5 +25,5 @@ stages; a way to move the system clock or wait a day for case 2
    daily schedule), not its old long-interval date.
 
 **Run when:** `packages/web/src/components/ReviewTab.tsx`,
-`packages/app` review screens, `packages/core/src/schedule.ts`,
+`packages/app` review screens, `packages/client/src/schedule.ts`,
 `@spudly/ui` memorize review page components.

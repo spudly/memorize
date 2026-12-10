@@ -1,29 +1,37 @@
 {
   "dependencies": {
     "@emindray/types": "1.1.5",
-    "@supabase/supabase-js": "^2.0.0"
+    "@spudly/ui": "^17.2.0",
+    "@supabase/supabase-js": "^2.0.0",
+    "react": "19.3.1"
   },
   "devDependencies": {
+    "@storybook/react": "^10.6.10",
     "@types/jest": "^30.0.0",
+    "@types/react": "~19.3.3",
     "jest": "^30.5.2"
   },
   "exports": {
     ".": {
       "default": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./MemorizationSessionPage": {
+      "default": "./dist/MemorizationSessionPage.js",
+      "types": "./dist/MemorizationSessionPage.d.ts"
     }
   },
   "files": [
     "dist"
   ],
   "main": "./dist/index.js",
-  "name": "@emindray/core",
+  "name": "@emindray/client",
   "private": true,
   "scripts": {
-    "build": "node ../../node_modules/typescript7/bin/tsc -p tsconfig.json",
+    "build": "node ../../node_modules/typescript7/bin/tsc -p tsconfig.json && node ../../node_modules/typescript7/bin/tsc -p tsconfig.page.json",
     "clean": "rm -rf dist",
     "lint": "eslint src --max-warnings 0",
-    "test": "jest --config ../../jest.config.cjs --selectProjects core",
+    "test": "jest --config ../../jest.config.cjs --selectProjects client",
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit -p tsconfig.check.json"
   },
   "types": "./dist/index.d.ts",

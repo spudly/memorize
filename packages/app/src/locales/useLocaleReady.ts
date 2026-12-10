@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getLocales } from "expo-localization";
-import type { KeyValueStorage } from "@emindray/core";
+import type { KeyValueStorage } from "@emindray/client";
 
 import { activateForDevice, LOCALE_STORAGE_KEY } from "./i18n";
 

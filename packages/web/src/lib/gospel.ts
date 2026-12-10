@@ -1,4 +1,4 @@
-import { DemoDataSource, GospelEngineDataSource, type ScriptureDataSource } from "@emindray/core";
+import { DemoDataSource, GospelEngineDataSource, type ScriptureDataSource } from "@emindray/client";
 
 /**
  * Whether dataSourceFor() resolves to the offline demo set.

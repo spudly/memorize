@@ -40,7 +40,7 @@ jobs:
   # The heavy build runs only on release PRs: PRs whose head branch
   # starts with changeset-release/ (the changesets Pending Release
   # PR). Until 2026-11-02 it ran for app-affecting paths
-  # (packages/app/**, packages/core/**, packages/types/**, the root
+  # (packages/app/**, packages/client/**, packages/types/**, the root
   # manifests, this workflow); restricting it to release PRs keeps
   # ordinary PR loops fast, at the accepted cost of native breaks
   # surfacing on the release PR. Manual dispatch always builds, as
@@ -105,7 +105,7 @@ jobs:
           CI: true
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
 
-      # Workspace packages (@emindray/core, @emindray/types) resolve to
+      # Workspace packages (@emindray/client, @emindray/types) resolve to
       # dist/ builds that are not committed — build them first or Metro
       # cannot resolve them when bundling the release JS.
       - name: Build workspace dependencies of the app

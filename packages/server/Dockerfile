@@ -8,7 +8,7 @@ ENV HOST=0.0.0.0
 
 COPY package.json package-lock.json ./
 COPY packages/types/package.json packages/types/
-COPY packages/core/package.json packages/core/
+COPY packages/client/package.json packages/client/
 COPY packages/web/package.json packages/web/
 COPY packages/app/package.json packages/app/
 COPY packages/server/package.json packages/server/

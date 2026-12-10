@@ -24,17 +24,17 @@ export const tscBin = join(repoRoot, "node_modules", "typescript7", "bin", "tsc"
 // Dependency order: workspace consumers come after the packages they
 // import, so a dependency's typecheck lands before its consumers'.
 // `tsconfig` is the config the package's own `typecheck` script uses
-// (core typechecks through its check config, which includes tests).
+// (client typechecks through its check config, which includes tests).
 export const PACKAGES = [
   { dir: "types", tsconfig: "tsconfig.json" },
-  { dir: "core", tsconfig: "tsconfig.check.json" },
+  { dir: "client", tsconfig: "tsconfig.check.json" },
   { dir: "web", tsconfig: "tsconfig.json" },
   { dir: "app", tsconfig: "tsconfig.json" },
 ];
 
 // Workspace packages whose built output the other packages resolve at
 // typecheck and test time, in build order.
-const BUILDABLE_DEPS = ["types", "core"];
+const BUILDABLE_DEPS = ["types", "client"];
 
 export function run(command: string, args: string[]) {
   console.log(`\n[pre-commit] ${command} ${args.join(" ")}`);
@@ -95,10 +95,10 @@ function untrackedFiles(dir: string): string[] {
 // the current tree first. Builds are plain `tsc -p`.
 export function ensureDependencyBuilds(checkDirs: string[], touchedDirs: string[]) {
   const needsTypes = checkDirs.some((dir) => dir !== "types");
-  const needsCore = checkDirs.some((dir) => dir === "web" || dir === "app");
+  const needsClient = checkDirs.some((dir) => dir === "web" || dir === "app");
   const unstaged = unstagedFiles();
   for (const dir of BUILDABLE_DEPS) {
-    const needed = dir === "types" ? needsTypes : needsCore;
+    const needed = dir === "types" ? needsTypes : needsClient;
     const sourceChanged = touchedDirs.includes(dir);
     if (!needed && !sourceChanged) continue;
     // The build reads the working tree, but the commit takes the index,

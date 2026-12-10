@@ -29,7 +29,7 @@ of the Eciperay project:
 | Package          | What it is                                                           |
 | ---------------- | -------------------------------------------------------------------- |
 | `packages/types` | Shared types (`Verse`, `MemorizedVerse`, `AppData`, settings)        |
-| `packages/core`  | Scripture API client, spaced-repetition engine, drill logic, storage |
+| `packages/client`  | Scripture API client, spaced-repetition engine, drill logic, storage |
 | `packages/web`   | Web app — Vite + React + React Router + Tailwind                     |
 | `packages/app`   | Mobile app — Expo + React Native + React Navigation                  |
 | `packages/server` | Sync backend — Express + Supabase JWT + Postgres (Fly; see its README) |
@@ -57,7 +57,7 @@ official Church API). To get a key:
 3. In the app, open **Settings** and paste it in.
 
 The API's response shapes were mapped defensively in
-`packages/core/src/scripture.ts`; `packages/core/docs/api-notes.md` has curl
+`packages/client/src/scripture.ts`; `packages/client/docs/api-notes.md` has curl
 commands to verify the field mapping against a live response.
 
 > **Note (web):** the API sends no CORS headers, so a browser can't call it
@@ -70,7 +70,7 @@ One `AppData` object (version 1) holds everything: the verse list (each with
 status, drill progress, review count, and next-review date) and non-secret
 settings. It is what gets stored locally. The review
 intervals in days are `[1×7, 7×4, 30×12, 365…]`, computed in
-`packages/core/src/schedule.ts`.
+`packages/client/src/schedule.ts`.
 
 ## A note on the content
 
@@ -140,7 +140,7 @@ for real-key search (demo data and the mobile app are unaffected).
 
 One dev-server gotcha is handled automatically: Vite's dep-optimizer cache
 (`node_modules/.vite`) does not notice when a linked workspace package's
-dist changes, so after rebuilding `@emindray/core` / `@emindray/types` (or
+dist changes, so after rebuilding `@emindray/client` / `@emindray/types` (or
 switching branches) the client could keep running the old bundle. A
 `predev` guard (`packages/web/scripts/clearStaleViteCache.ts`)
 fingerprints both dist trees and wipes the cache only when they changed.

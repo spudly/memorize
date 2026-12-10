@@ -3,7 +3,7 @@ import type { KeyValueStorage } from "./storage";
 /**
  * Auth for #149 tranche T2: email/password sign-in via Supabase Auth
  * (Stephen's approved plan, Q2(a) — email/password only at launch).
- * This module is platform-agnostic, like the rest of @emindray/core:
+ * This module is platform-agnostic, like the rest of @emindray/client:
  * hosts inject their platform storage (AsyncStorage on native,
  * localStorage on web) and their env values, and render the session
  * state through their own React provider. With no Supabase

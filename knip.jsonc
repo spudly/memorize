@@ -21,13 +21,16 @@
       // tree, while packages/web's own copy nests under its workspace.
       "ignoreDependencies": ["eslint-import-resolver-node", "expo", "vite"],
     },
-    // @emindray/types and @emindray/core are published packages whose public
+    // @emindray/types and @emindray/client are published packages whose public
     // surface is src/index.ts (exports "." -> dist); knip's defaults already
     // treat that entry as the public API, so no per-workspace entry is needed.
     "packages/types": {
       "project": ["src/**"],
     },
-    "packages/core": {
+    "packages/client": {
+      // The page's stories are entries: the hosts' Storybooks
+      // glob them from this package (#190), outside this workspace.
+      "entry": ["src/**/*.stories.tsx"],
       "project": ["src/**"],
     },
     // @emindray/server is a standalone Express service: server.ts is the
@@ -40,7 +43,11 @@
     // knip default); the api/ directory holds Vercel functions invoked by
     // the platform rather than by imports, so it is an explicit entry.
     "packages/web": {
-      "entry": ["api/**/*.ts", ".storybook/**/*.{ts,tsx}", "src/**/*.stories.tsx"],
+      "entry": [
+        "api/**/*.ts",
+        ".storybook/**/*.{ts,tsx}",
+        "src/**/*.stories.tsx",
+      ],
       "project": ["src/**", "api/**", ".storybook/**"],
       // react-native-web is never imported by name: vite.config.ts
       // aliases every "react-native" import to it, so it must stay a
@@ -50,7 +57,10 @@
     // @emindray/app is an Expo app whose package entry index.ts re-exports
     // src/App.tsx (a knip default); Expo/Metro resolve the rest dynamically.
     "packages/app": {
-      "entry": [".rnstorybook/**/*.{ts,tsx}", "src/**/*.stories.tsx"],
+      "entry": [
+        ".rnstorybook/**/*.{ts,tsx}",
+        "src/**/*.stories.tsx",
+      ],
       "project": ["src/**", ".rnstorybook/**"],
       // expo-updates is reported from app.json by knip's Expo plugin,
       // but the app configures no updates service and no code imports

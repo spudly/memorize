@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Review grading against seeded local state (issue #45). A verse is due
- * when its `nextReviewAt` is in the past (packages/core/src/schedule.ts);
+ * when its `nextReviewAt` is in the past (packages/client/src/schedule.ts);
  * grading "remembered" or "forgot" reschedules it, so a graded verse
  * leaves the due list and the session ends at the "Nothing due" state.
  * The web Review tab shows the verse text with the two grade buttons —
