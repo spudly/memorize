@@ -6,7 +6,6 @@ import type {
   NativeScrollEvent,
   NativeSyntheticEvent,
 } from "react-native";
-
 import { tokens } from "@spudly/ui";
 
 /**

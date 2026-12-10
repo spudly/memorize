@@ -126,24 +126,24 @@ function baseProps(overrides: PageProps = {}): PageProps {
 test("the heading carries the due count from the list; the empty state matches the app verbatim", async () => {
   const MemorizeReviewPage = await loadPage();
   const [heading, list] = screenChildren(MemorizeReviewPage(baseProps()));
-  assert.equal(heading?.type, Text);
-  assert.equal(heading?.props.variant, "heading");
-  assert.equal(textOf(heading as TestElement), "Review (2 due)", "the heading composes the due count");
-  assert.equal(typeof list?.props.renderItem, "function", "a non-empty list renders rows");
+  assert.equal(heading.type, Text);
+  assert.equal(heading.props.variant, "heading");
+  assert.equal(textOf(heading), "Review (2 due)", "the heading composes the due count");
+  assert.equal(typeof list.props.renderItem, "function", "a non-empty list renders rows");
 
   const [emptyHeading, emptyState] = screenChildren(MemorizeReviewPage(baseProps({ verses: [] })));
   assert.equal(textOf(emptyHeading as TestElement), "Review", "the empty branch renders the bare heading");
-  assert.equal(emptyState?.type, EmptyState);
-  assert.equal(emptyState?.props.title, "Nothing due");
-  assert.equal(emptyState?.props.body, "Nice work.", "the nothing-due copy matches the app verbatim");
+  assert.equal(emptyState.type, EmptyState);
+  assert.equal(emptyState.props.title, "Nothing due");
+  assert.equal(emptyState.props.body, "Nice work.", "the nothing-due copy matches the app verbatim");
   // #856: no host href -> no action; with browseHref the empty state
   // carries the link-form Browse action.
-  assert.equal(emptyState?.props.actionHref, undefined);
+  assert.equal(emptyState.props.actionHref, undefined);
   const [, withAction] = screenChildren(
     MemorizeReviewPage(baseProps({ verses: [], browseHref: "/verses" })),
   );
-  assert.equal(withAction?.props.actionLabel, "Browse verses");
-  assert.equal(withAction?.props.actionHref, "/verses");
+  assert.equal(withAction.props.actionLabel, "Browse verses");
+  assert.equal(withAction.props.actionHref, "/verses");
 });
 
 test("the due list renders through the shared BoundedList in the plain shell", async () => {
@@ -173,22 +173,22 @@ test("row actions are exactly the two review outcomes, reporting the verse id", 
   const row = (rowElement.type as (props: PageProps) => TestElement)(rowElement.props);
   assert.equal(row.type, Card, "a due row is a card");
   const [reference, text, actions] = childElements(row) as [TestElement, TestElement, TestElement];
-  assert.equal(reference?.type, Text);
-  assert.equal(reference?.props.variant, "subheading");
-  assert.equal(reference?.props.children, "Moroni 10:4");
-  assert.equal(text?.props.variant, "verse");
-  assert.equal(text?.props.children, at(VERSES, 1).text);
-  assert.equal(actions?.type, ButtonRow);
-  const [rememberedBtn, forgotBtn] = childElements(actions as TestElement) as [TestElement, TestElement];
-  assert.equal(rememberedBtn?.type, Button);
-  assert.equal(rememberedBtn?.props.children, "I remembered it", "the primary outcome matches the app's");
-  assert.equal(rememberedBtn?.props.size, "sm");
-  (rememberedBtn?.props.onPress as () => void)();
+  assert.equal(reference.type, Text);
+  assert.equal(reference.props.variant, "subheading");
+  assert.equal(reference.props.children, "Moroni 10:4");
+  assert.equal(text.props.variant, "verse");
+  assert.equal(text.props.children, at(VERSES, 1).text);
+  assert.equal(actions.type, ButtonRow);
+  const [rememberedBtn, forgotBtn] = childElements(actions) as [TestElement, TestElement];
+  assert.equal(rememberedBtn.type, Button);
+  assert.equal(rememberedBtn.props.children, "I remembered it", "the primary outcome matches the app's");
+  assert.equal(rememberedBtn.props.size, "sm");
+  (rememberedBtn.props.onPress as () => void)();
   assert.deepEqual(remembered, ["v2"], "remembered reports the row's verse id");
-  assert.equal(forgotBtn?.type, Button);
-  assert.equal(forgotBtn?.props.children, "I forgot it", "the secondary outcome matches the app's");
-  assert.equal(forgotBtn?.props.variant, "secondary");
-  (forgotBtn?.props.onPress as () => void)();
+  assert.equal(forgotBtn.type, Button);
+  assert.equal(forgotBtn.props.children, "I forgot it", "the secondary outcome matches the app's");
+  assert.equal(forgotBtn.props.variant, "secondary");
+  (forgotBtn.props.onPress as () => void)();
   assert.deepEqual(forgot, ["v2"], "forgot reports the row's verse id");
 });
 
