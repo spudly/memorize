@@ -1,0 +1,83 @@
+name: Fly Review Apps
+
+# PR previews on Fly (#198), replacing the Vercel preview deployments:
+# every PR gets a review app named pr-<number>-emindray serving the
+# API and the web app from the PR's code at one origin,
+# https://pr-<number>-emindray.fly.dev — manual-test passes target
+# that URL. The review app is destroyed when the PR closes.
+# Runtime secrets are copied from the repo's GitHub secrets when they
+# are set there; a secret that is unset in GitHub is skipped, never
+# written empty.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+concurrency:
+  group: fly-review-app-${{ github.event.number }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event.action != 'closed'
+    name: Deploy review app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Create the review app if needed
+        run: flyctl apps create "pr-${{ github.event.number }}-emindray" || true
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      - name: Set review app secrets
+        run: |
+          secrets_to_set=()
+          [ -n "${DATABASE_URL:-}" ] && secrets_to_set+=("DATABASE_URL=${DATABASE_URL}")
+          [ -n "${SUPABASE_URL:-}" ] && secrets_to_set+=("SUPABASE_URL=${SUPABASE_URL}")
+          [ -n "${SUPABASE_SECRET_KEY:-}" ] && secrets_to_set+=("SUPABASE_SECRET_KEY=${SUPABASE_SECRET_KEY}")
+          [ -n "${SUPABASE_ANON_KEY:-}" ] && secrets_to_set+=("SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}")
+          [ -n "${GOSPEL_ENGINE_API_KEY:-}" ] && secrets_to_set+=("GOSPEL_ENGINE_API_KEY=${GOSPEL_ENGINE_API_KEY}")
+          if [ "${#secrets_to_set[@]}" -gt 0 ]; then
+            flyctl secrets set --app "pr-${{ github.event.number }}-emindray" "${secrets_to_set[@]}"
+          else
+            echo "No runtime secrets configured in GitHub secrets; skipping."
+          fi
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOSPEL_ENGINE_API_KEY: ${{ secrets.GOSPEL_ENGINE_API_KEY }}
+
+      - name: Deploy the review app
+        run: |
+          flyctl deploy --remote-only \
+            --config fly.toml \
+            --app "pr-${{ github.event.number }}-emindray" \
+            --build-arg "VITE_SUPABASE_URL=${VITE_SUPABASE_URL}" \
+            --build-arg "VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}" \
+            --build-arg "VITE_SERVER_URL=https://pr-${{ github.event.number }}-emindray.fly.dev"
+          echo "Preview: https://pr-${{ github.event.number }}-emindray.fly.dev" >> "${GITHUB_STEP_SUMMARY}"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+  destroy:
+    if: github.event.action == 'closed'
+    name: Destroy review app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Destroy the review app
+        run: flyctl apps destroy "pr-${{ github.event.number }}-emindray" --yes || true
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
