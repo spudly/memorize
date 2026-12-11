@@ -15,37 +15,57 @@ import VersesScreen from "./screens/VersesScreen";
  * `type` is the icon contract — the DS renders its own icon
  * for the section (verses → `verses`, search → `find`,
  * review → `review`, settings → `settings`); the host never
- * supplies an icon or a tint.
+ * supplies an icon or a tint. Each tab is built by its own
+ * small builder so no function outgrows the line budget.
  */
+function versesTab(store: MemorizeStore): AppShellPageTabBarTab {
+  return {
+    id: "verses",
+    type: "verses",
+    label: i18n._({ id: "tab.verses", message: "Verses" }),
+    content: <VersesScreen store={store} />,
+  };
+}
+
+function searchTab(store: MemorizeStore, dataSource: ScriptureDataSource): AppShellPageTabBarTab {
+  return {
+    id: "search",
+    type: "find",
+    label: i18n._({ id: "tab.search", message: "Search" }),
+    content: <SearchScreen store={store} dataSource={dataSource} usingDemo />,
+  };
+}
+
+function reviewTab(store: MemorizeStore): AppShellPageTabBarTab {
+  return {
+    id: "review",
+    type: "review",
+    label: i18n._({ id: "tab.review", message: "Review" }),
+    content: <ReviewScreen store={store} />,
+  };
+}
+
+function settingsTab(
+  store: MemorizeStore,
+  syncController: SyncController | null,
+): AppShellPageTabBarTab {
+  return {
+    id: "settings",
+    type: "settings",
+    label: i18n._({ id: "tab.settings", message: "Settings" }),
+    content: <SettingsScreen store={store} syncController={syncController} />,
+  };
+}
+
 export function shellTabs(
   store: MemorizeStore,
   dataSource: ScriptureDataSource,
   syncController: SyncController | null = null,
 ): AppShellPageTabBarTab[] {
   return [
-    {
-      id: "verses",
-      type: "verses",
-      label: i18n._({ id: "tab.verses", message: "Verses" }),
-      content: <VersesScreen store={store} />,
-    },
-    {
-      id: "search",
-      type: "find",
-      label: i18n._({ id: "tab.search", message: "Search" }),
-      content: <SearchScreen store={store} dataSource={dataSource} usingDemo />,
-    },
-    {
-      id: "review",
-      type: "review",
-      label: i18n._({ id: "tab.review", message: "Review" }),
-      content: <ReviewScreen store={store} />,
-    },
-    {
-      id: "settings",
-      type: "settings",
-      label: i18n._({ id: "tab.settings", message: "Settings" }),
-      content: <SettingsScreen store={store} syncController={syncController} />,
-    },
+    versesTab(store),
+    searchTab(store, dataSource),
+    reviewTab(store),
+    settingsTab(store, syncController),
   ];
 }
