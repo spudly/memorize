@@ -60,6 +60,7 @@ msgstr "Create account"
 #: src/components/Shell.tsx
 #: src/components/shellFooter.ts
 #: src/pages/PrivacyPolicyPage.tsx
+#: src/pages/TermsOfServicePage.tsx
 msgid "app.title"
 msgstr "Emindray"
 
@@ -100,6 +101,7 @@ msgstr "Loading Emindray"
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
 #: src/pages/PrivacyPolicyPage.tsx
+#: src/pages/TermsOfServicePage.tsx
 msgid "tab.myVerses"
 msgstr "My verses"
 
@@ -132,6 +134,7 @@ msgstr "Privacy Policy"
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
 #: src/pages/PrivacyPolicyPage.tsx
+#: src/pages/TermsOfServicePage.tsx
 msgid "tab.review"
 msgstr "Review"
 
@@ -143,6 +146,7 @@ msgstr "Save a copy of your verses and settings as JSON."
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
 #: src/pages/PrivacyPolicyPage.tsx
+#: src/pages/TermsOfServicePage.tsx
 msgid "tab.search"
 msgstr "Search"
 
@@ -155,6 +159,7 @@ msgstr "Search failed"
 #: src/components/Shell.tsx
 #: src/components/shellFooter.ts
 #: src/pages/PrivacyPolicyPage.tsx
+#: src/pages/TermsOfServicePage.tsx
 msgid "tab.settings"
 msgstr "Settings"
 
@@ -162,6 +167,7 @@ msgstr "Settings"
 #: src/components/Shell.tsx
 #: src/components/shellFooter.ts
 #: src/pages/PrivacyPolicyPage.tsx
+#: src/pages/TermsOfServicePage.tsx
 msgid "shell.signIn"
 msgstr "Sign in"
 
@@ -179,6 +185,12 @@ msgstr "Sync now"
 #: src/components/SyncSection.tsx
 msgid "sync.syncing"
 msgstr "Syncing…"
+
+#. js-lingui-explicit-id
+#: src/components/shellFooter.ts
+#: src/pages/TermsOfServicePage.tsx
+msgid "legal.termsOfServiceTitle"
+msgstr "Terms of Service"
 
 #. js-lingui-explicit-id
 #: src/components/SignUpView.tsx

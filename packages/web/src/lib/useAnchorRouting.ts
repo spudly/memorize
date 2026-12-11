@@ -21,10 +21,11 @@ type AnchorHandlers = {
   onOpenTab: (tab: Tab) => void;
   onOpenAuth: (route: AuthRoute) => void;
   onOpenPrivacy: () => void;
+  onOpenTerms: () => void;
 };
 
 const makeClickHandler =
-  ({ onOpenTab, onOpenAuth, onOpenPrivacy }: AnchorHandlers) =>
+  ({ onOpenTab, onOpenAuth, onOpenPrivacy, onOpenTerms }: AnchorHandlers) =>
   (event: MouseEvent): void => {
     const href = plainClickHref(event);
     if (href === null) {
@@ -33,6 +34,11 @@ const makeClickHandler =
     if (href.replace(/\/$/, "") === "/privacy") {
       event.preventDefault();
       onOpenPrivacy();
+      return;
+    }
+    if (href.replace(/\/$/, "") === "/terms") {
+      event.preventDefault();
+      onOpenTerms();
       return;
     }
     const pathTab = tabFromPath(href);
@@ -59,9 +65,10 @@ export function useAnchorRouting(
   onOpenTab: (tab: Tab) => void,
   onOpenAuth: (route: AuthRoute) => void,
   onOpenPrivacy: () => void,
+  onOpenTerms: () => void,
 ): void {
   useEffect(() => {
-    const onClick = makeClickHandler({ onOpenTab, onOpenAuth, onOpenPrivacy });
+    const onClick = makeClickHandler({ onOpenTab, onOpenAuth, onOpenPrivacy, onOpenTerms });
     document.addEventListener("click", onClick);
     return () => {
       document.removeEventListener("click", onClick);

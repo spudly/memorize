@@ -77,6 +77,7 @@ msgstr ""
 #: src/components/Shell.tsx
 #: src/components/shellFooter.ts
 #: src/pages/PrivacyPolicyPage.tsx
+#: src/pages/TermsOfServicePage.tsx
 msgid "app.title"
 msgstr ""
 
@@ -113,6 +114,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
 #: src/pages/PrivacyPolicyPage.tsx
+#: src/pages/TermsOfServicePage.tsx
 msgid "tab.myVerses"
 msgstr ""
 
@@ -145,6 +147,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
 #: src/pages/PrivacyPolicyPage.tsx
+#: src/pages/TermsOfServicePage.tsx
 msgid "tab.review"
 msgstr ""
 
@@ -156,6 +159,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
 #: src/pages/PrivacyPolicyPage.tsx
+#: src/pages/TermsOfServicePage.tsx
 msgid "tab.search"
 msgstr ""
 
@@ -174,6 +178,7 @@ msgstr ""
 #: src/components/Shell.tsx
 #: src/components/shellFooter.ts
 #: src/pages/PrivacyPolicyPage.tsx
+#: src/pages/TermsOfServicePage.tsx
 msgid "tab.settings"
 msgstr ""
 
@@ -181,6 +186,7 @@ msgstr ""
 #: src/components/Shell.tsx
 #: src/components/shellFooter.ts
 #: src/pages/PrivacyPolicyPage.tsx
+#: src/pages/TermsOfServicePage.tsx
 msgid "shell.signIn"
 msgstr ""
 
@@ -210,6 +216,12 @@ msgstr ""
 
 #~ msgid "tab.settings"
 #~ msgstr "⟦Šéţţíñgš···⟧"
+
+#. js-lingui-explicit-id
+#: src/components/shellFooter.ts
+#: src/pages/TermsOfServicePage.tsx
+msgid "legal.termsOfServiceTitle"
+msgstr ""
 
 #~ msgid "verses.nextReview"
 #~ msgstr "⟦Ñéxţ révíéw: ·····⟧{date}"

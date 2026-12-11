@@ -8,6 +8,7 @@ import { AuthProvider } from "./auth/AuthProvider";
 import { authRouteFromPath, type AuthRoute } from "./auth/AuthSurface";
 import Shell from "./components/Shell";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
+import TermsOfServicePage from "./pages/TermsOfServicePage";
 import { dataSourceFor } from "./lib/gospel";
 import { webStorage } from "./lib/storage";
 import { TAB_HREFS, drillIdFromPath, tabFromPath, type Tab } from "./lib/tabRouting";
@@ -34,6 +35,11 @@ const App: FC<Props> = () => {
   const [privacyOpen, setPrivacyOpen] = useState<boolean>(
     () => window.location.pathname.replace(/\/$/, "") === "/privacy",
   );
+  // The Terms of Service (#201) is likewise a standalone public
+  // page: /terms renders the DS LegalDocumentPage.
+  const [termsOpen, setTermsOpen] = useState<boolean>(
+    () => window.location.pathname.replace(/\/$/, "") === "/terms",
+  );
 
   useEffect(() => {
     const unsubscribe = store.subscribe(() => {
@@ -59,6 +65,7 @@ const App: FC<Props> = () => {
       setDrillingId(drillIdFromPath(window.location.pathname));
       setAuthRoute(authRouteFromPath(window.location.pathname));
       setPrivacyOpen(window.location.pathname.replace(/\/$/, "") === "/privacy");
+      setTermsOpen(window.location.pathname.replace(/\/$/, "") === "/terms");
       const pathTab = tabFromPath(window.location.pathname);
       if (pathTab !== null) {
         setTab(pathTab);
@@ -80,6 +87,7 @@ const App: FC<Props> = () => {
     setDrillingId(null);
     setAuthRoute(null);
     setPrivacyOpen(false);
+    setTermsOpen(false);
     if (window.location.pathname !== TAB_HREFS[next]) {
       window.history.pushState({}, "", TAB_HREFS[next]);
     }
@@ -89,6 +97,7 @@ const App: FC<Props> = () => {
     setAuthRoute(route);
     setDrillingId(null);
     setPrivacyOpen(false);
+    setTermsOpen(false);
     const path = `/${route}`;
     if (window.location.pathname !== path) {
       window.history.pushState({}, "", path);
@@ -100,6 +109,7 @@ const App: FC<Props> = () => {
   // paths are intercepted so following one stays in-page.
   const openPrivacy = (): void => {
     setPrivacyOpen(true);
+    setTermsOpen(false);
     setDrillingId(null);
     setAuthRoute(null);
     if (window.location.pathname !== "/privacy") {
@@ -107,7 +117,17 @@ const App: FC<Props> = () => {
     }
   };
 
-  useAnchorRouting(openTab, openAuth, openPrivacy);
+  const openTerms = (): void => {
+    setTermsOpen(true);
+    setPrivacyOpen(false);
+    setDrillingId(null);
+    setAuthRoute(null);
+    if (window.location.pathname !== "/terms") {
+      window.history.pushState({}, "", "/terms");
+    }
+  };
+
+  useAnchorRouting(openTab, openAuth, openPrivacy, openTerms);
 
   if (!ready) {
     return (
@@ -131,6 +151,8 @@ const App: FC<Props> = () => {
         <TamaguiProvider config={webTamaguiConfig} defaultTheme="light">
           {privacyOpen ? (
             <PrivacyPolicyPage />
+          ) : termsOpen ? (
+            <TermsOfServicePage />
           ) : (
             <Shell
             store={store}

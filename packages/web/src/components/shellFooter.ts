@@ -10,8 +10,8 @@ import { i18n } from "../locales/i18n";
  * column is Settings when signed in, the auth paths when
  * signed out. The Legal column lights up one link at a time
  * as the legal pages land: Privacy Policy (/privacy) with
- * #200; Terms (#201) and Consent (#202) join as they land
- * (no dead links).
+ * #200 and Terms of Service (/terms) with #201; Consent
+ * (#202) joins as it lands (no dead links).
  */
 const accountLinks = (signedIn: boolean): { label: string; href: string }[] =>
   signedIn
@@ -37,6 +37,10 @@ export const buildShellFooter = (
         {
           label: i18n._({ id: "legal.privacyPolicyTitle", message: "Privacy Policy" }),
           href: "/privacy",
+        },
+        {
+          label: i18n._({ id: "legal.termsOfServiceTitle", message: "Terms of Service" }),
+          href: "/terms",
         },
       ],
     },
