@@ -13,7 +13,12 @@ import TermsOfServicePage from "./pages/TermsOfServicePage";
 import { dataSourceFor } from "./lib/gospel";
 import { webStorage } from "./lib/storage";
 import { TAB_HREFS, drillIdFromPath, tabFromPath, type Tab } from "./lib/tabRouting";
-import { useAnchorRouting } from "./lib/useAnchorRouting";
+import {
+  LEGAL_PATHS,
+  legalPageFromPath,
+  useAnchorRouting,
+  type LegalPage,
+} from "./lib/useAnchorRouting";
 import { useSyncController } from "./lib/useSyncController";
 import { i18n } from "./locales/i18n";
 
@@ -30,22 +35,11 @@ const App: FC<Props> = () => {
   const [authRoute, setAuthRoute] = useState<AuthRoute | null>(() =>
     authRouteFromPath(window.location.pathname),
   );
-  // The Privacy Policy (#200) is a standalone public page, not a
-  // shell surface: /privacy renders the DS LegalDocumentPage,
-  // which owns its own frame and landmarks.
-  const [privacyOpen, setPrivacyOpen] = useState<boolean>(
-    () => window.location.pathname.replace(/\/$/, "") === "/privacy",
-  );
-  // The Terms of Service (#201) is likewise a standalone public
-  // page: /terms renders the DS LegalDocumentPage.
-  const [termsOpen, setTermsOpen] = useState<boolean>(
-    () => window.location.pathname.replace(/\/$/, "") === "/terms",
-  );
-  // The Consent Preferences page (#202) is likewise a
-  // standalone public page: /privacy/consent renders the DS
-  // LegalDocumentPage.
-  const [consentOpen, setConsentOpen] = useState<boolean>(
-    () => window.location.pathname.replace(/\/$/, "") === "/privacy/consent",
+  // The legal pages (#200/#201/#202) are standalone public
+  // pages, not shell surfaces: each renders the DS
+  // LegalDocumentPage, which owns its own frame and landmarks.
+  const [legalPage, setLegalPage] = useState<LegalPage | null>(() =>
+    legalPageFromPath(window.location.pathname),
   );
 
   useEffect(() => {
@@ -71,9 +65,7 @@ const App: FC<Props> = () => {
     const onPopState = (): void => {
       setDrillingId(drillIdFromPath(window.location.pathname));
       setAuthRoute(authRouteFromPath(window.location.pathname));
-      setPrivacyOpen(window.location.pathname.replace(/\/$/, "") === "/privacy");
-      setTermsOpen(window.location.pathname.replace(/\/$/, "") === "/terms");
-      setConsentOpen(window.location.pathname.replace(/\/$/, "") === "/privacy/consent");
+      setLegalPage(legalPageFromPath(window.location.pathname));
       const pathTab = tabFromPath(window.location.pathname);
       if (pathTab !== null) {
         setTab(pathTab);
@@ -94,9 +86,7 @@ const App: FC<Props> = () => {
     setTab(next);
     setDrillingId(null);
     setAuthRoute(null);
-    setPrivacyOpen(false);
-    setTermsOpen(false);
-    setConsentOpen(false);
+    setLegalPage(null);
     if (window.location.pathname !== TAB_HREFS[next]) {
       window.history.pushState({}, "", TAB_HREFS[next]);
     }
@@ -105,9 +95,7 @@ const App: FC<Props> = () => {
   const openAuth = (route: AuthRoute): void => {
     setAuthRoute(route);
     setDrillingId(null);
-    setPrivacyOpen(false);
-    setTermsOpen(false);
-    setConsentOpen(false);
+    setLegalPage(null);
     const path = `/${route}`;
     if (window.location.pathname !== path) {
       window.history.pushState({}, "", path);
@@ -117,40 +105,17 @@ const App: FC<Props> = () => {
   // The shell's nav items, brand, and footer links are real
   // anchors (#199/#248): in-app clicks on the tab and auth
   // paths are intercepted so following one stays in-page.
-  const openPrivacy = (): void => {
-    setPrivacyOpen(true);
-    setTermsOpen(false);
-    setConsentOpen(false);
+  const openLegal = (page: LegalPage): void => {
+    setLegalPage(page);
     setDrillingId(null);
     setAuthRoute(null);
-    if (window.location.pathname !== "/privacy") {
-      window.history.pushState({}, "", "/privacy");
+    const path = LEGAL_PATHS[page];
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, "", path);
     }
   };
 
-  const openTerms = (): void => {
-    setTermsOpen(true);
-    setPrivacyOpen(false);
-    setConsentOpen(false);
-    setDrillingId(null);
-    setAuthRoute(null);
-    if (window.location.pathname !== "/terms") {
-      window.history.pushState({}, "", "/terms");
-    }
-  };
-
-  const openConsent = (): void => {
-    setConsentOpen(true);
-    setPrivacyOpen(false);
-    setTermsOpen(false);
-    setDrillingId(null);
-    setAuthRoute(null);
-    if (window.location.pathname !== "/privacy/consent") {
-      window.history.pushState({}, "", "/privacy/consent");
-    }
-  };
-
-  useAnchorRouting(openTab, openAuth, openPrivacy, openTerms, openConsent);
+  useAnchorRouting({ onOpenTab: openTab, onOpenAuth: openAuth, onOpenLegal: openLegal });
 
   if (!ready) {
     return (
@@ -172,11 +137,11 @@ const App: FC<Props> = () => {
     <I18nProvider i18n={i18n}>
       <AuthProvider>
         <TamaguiProvider config={webTamaguiConfig} defaultTheme="light">
-          {privacyOpen ? (
+          {legalPage === "privacy" ? (
             <PrivacyPolicyPage />
-          ) : termsOpen ? (
+          ) : legalPage === "terms" ? (
             <TermsOfServicePage />
-          ) : consentOpen ? (
+          ) : legalPage === "consent" ? (
             <ConsentPreferencesPage />
           ) : (
             <Shell
