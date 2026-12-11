@@ -31,6 +31,12 @@ msgid "auth.checkEmail.title"
 msgstr "Check your email"
 
 #. js-lingui-explicit-id
+#: src/components/shellFooter.ts
+#: src/pages/ConsentPreferencesPage.tsx
+msgid "legal.consentPreferencesTitle"
+msgstr "Consent Preferences"
+
+#. js-lingui-explicit-id
 #: src/components/ExportSection.tsx
 msgid "export.failed"
 msgstr "Couldn't export your data. Try again."
@@ -59,6 +65,7 @@ msgstr "Create account"
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
 #: src/components/shellFooter.ts
+#: src/pages/ConsentPreferencesPage.tsx
 #: src/pages/PrivacyPolicyPage.tsx
 #: src/pages/TermsOfServicePage.tsx
 msgid "app.title"
@@ -100,6 +107,7 @@ msgstr "Loading Emindray"
 
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
+#: src/pages/ConsentPreferencesPage.tsx
 #: src/pages/PrivacyPolicyPage.tsx
 #: src/pages/TermsOfServicePage.tsx
 msgid "tab.myVerses"
@@ -133,6 +141,7 @@ msgstr "Privacy Policy"
 
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
+#: src/pages/ConsentPreferencesPage.tsx
 #: src/pages/PrivacyPolicyPage.tsx
 #: src/pages/TermsOfServicePage.tsx
 msgid "tab.review"
@@ -145,6 +154,7 @@ msgstr "Save a copy of your verses and settings as JSON."
 
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
+#: src/pages/ConsentPreferencesPage.tsx
 #: src/pages/PrivacyPolicyPage.tsx
 #: src/pages/TermsOfServicePage.tsx
 msgid "tab.search"
@@ -158,6 +168,7 @@ msgstr "Search failed"
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
 #: src/components/shellFooter.ts
+#: src/pages/ConsentPreferencesPage.tsx
 #: src/pages/PrivacyPolicyPage.tsx
 #: src/pages/TermsOfServicePage.tsx
 msgid "tab.settings"
@@ -166,6 +177,7 @@ msgstr "Settings"
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
 #: src/components/shellFooter.ts
+#: src/pages/ConsentPreferencesPage.tsx
 #: src/pages/PrivacyPolicyPage.tsx
 #: src/pages/TermsOfServicePage.tsx
 msgid "shell.signIn"

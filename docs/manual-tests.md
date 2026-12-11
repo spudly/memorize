@@ -99,6 +99,7 @@ time.
 | Visual, responsive & accessibility | [App.test.steps.md](../packages/web/src/App.test.steps.md)                            |
 | Privacy Policy page                | [PrivacyPolicyPage.test.steps.md](../packages/web/src/pages/PrivacyPolicyPage.test.steps.md) |
 | Terms of Service page              | [TermsOfServicePage.test.steps.md](../packages/web/src/pages/TermsOfServicePage.test.steps.md) |
+| Consent Preferences page           | [ConsentPreferencesPage.test.steps.md](../packages/web/src/pages/ConsentPreferencesPage.test.steps.md) |
 
 ---
 

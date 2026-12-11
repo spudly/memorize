@@ -17,28 +17,40 @@ const plainClickHref = (event: MouseEvent): string | null => {
   return href?.startsWith("/") ? href : null;
 };
 
+/** The standalone legal pages (#200/#201/#202), keyed by their paths. */
+export type LegalPage = "consent" | "privacy" | "terms";
+
+export const LEGAL_PATHS: Record<LegalPage, string> = {
+  consent: "/privacy/consent",
+  privacy: "/privacy",
+  terms: "/terms",
+};
+
+export const legalPageFromPath = (path: string): LegalPage | null => {
+  const normalized = path.replace(/\/$/, "");
+  const entry = (Object.entries(LEGAL_PATHS) as [LegalPage, string][]).find(
+    ([, p]) => p === normalized,
+  );
+  return entry ? entry[0] : null;
+};
+
 type AnchorHandlers = {
   onOpenTab: (tab: Tab) => void;
   onOpenAuth: (route: AuthRoute) => void;
-  onOpenPrivacy: () => void;
-  onOpenTerms: () => void;
+  onOpenLegal: (page: LegalPage) => void;
 };
 
 const makeClickHandler =
-  ({ onOpenTab, onOpenAuth, onOpenPrivacy, onOpenTerms }: AnchorHandlers) =>
+  ({ onOpenTab, onOpenAuth, onOpenLegal }: AnchorHandlers) =>
   (event: MouseEvent): void => {
     const href = plainClickHref(event);
     if (href === null) {
       return;
     }
-    if (href.replace(/\/$/, "") === "/privacy") {
+    const legalPage = legalPageFromPath(href);
+    if (legalPage !== null) {
       event.preventDefault();
-      onOpenPrivacy();
-      return;
-    }
-    if (href.replace(/\/$/, "") === "/terms") {
-      event.preventDefault();
-      onOpenTerms();
+      onOpenLegal(legalPage);
       return;
     }
     const pathTab = tabFromPath(href);
@@ -61,14 +73,9 @@ const makeClickHandler =
  * (new tab / window) and external links keep the browser's
  * default behavior.
  */
-export function useAnchorRouting(
-  onOpenTab: (tab: Tab) => void,
-  onOpenAuth: (route: AuthRoute) => void,
-  onOpenPrivacy: () => void,
-  onOpenTerms: () => void,
-): void {
+export function useAnchorRouting(handlers: AnchorHandlers): void {
   useEffect(() => {
-    const onClick = makeClickHandler({ onOpenTab, onOpenAuth, onOpenPrivacy, onOpenTerms });
+    const onClick = makeClickHandler(handlers);
     document.addEventListener("click", onClick);
     return () => {
       document.removeEventListener("click", onClick);
