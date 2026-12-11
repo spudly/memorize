@@ -22,13 +22,19 @@ type AnchorHandlers = {
   onOpenAuth: (route: AuthRoute) => void;
   onOpenPrivacy: () => void;
   onOpenTerms: () => void;
+  onOpenConsent: () => void;
 };
 
 const makeClickHandler =
-  ({ onOpenTab, onOpenAuth, onOpenPrivacy, onOpenTerms }: AnchorHandlers) =>
+  ({ onOpenTab, onOpenAuth, onOpenPrivacy, onOpenTerms, onOpenConsent }: AnchorHandlers) =>
   (event: MouseEvent): void => {
     const href = plainClickHref(event);
     if (href === null) {
+      return;
+    }
+    if (href.replace(/\/$/, "") === "/privacy/consent") {
+      event.preventDefault();
+      onOpenConsent();
       return;
     }
     if (href.replace(/\/$/, "") === "/privacy") {
@@ -66,9 +72,10 @@ export function useAnchorRouting(
   onOpenAuth: (route: AuthRoute) => void,
   onOpenPrivacy: () => void,
   onOpenTerms: () => void,
+  onOpenConsent: () => void,
 ): void {
   useEffect(() => {
-    const onClick = makeClickHandler({ onOpenTab, onOpenAuth, onOpenPrivacy, onOpenTerms });
+    const onClick = makeClickHandler({ onOpenTab, onOpenAuth, onOpenPrivacy, onOpenTerms, onOpenConsent });
     document.addEventListener("click", onClick);
     return () => {
       document.removeEventListener("click", onClick);

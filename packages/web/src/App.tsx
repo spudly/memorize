@@ -7,6 +7,7 @@ import { webTamaguiConfig } from "./tamaguiConfig";
 import { AuthProvider } from "./auth/AuthProvider";
 import { authRouteFromPath, type AuthRoute } from "./auth/AuthSurface";
 import Shell from "./components/Shell";
+import ConsentPreferencesPage from "./pages/ConsentPreferencesPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsOfServicePage from "./pages/TermsOfServicePage";
 import { dataSourceFor } from "./lib/gospel";
@@ -40,6 +41,12 @@ const App: FC<Props> = () => {
   const [termsOpen, setTermsOpen] = useState<boolean>(
     () => window.location.pathname.replace(/\/$/, "") === "/terms",
   );
+  // The Consent Preferences page (#202) is likewise a
+  // standalone public page: /privacy/consent renders the DS
+  // LegalDocumentPage.
+  const [consentOpen, setConsentOpen] = useState<boolean>(
+    () => window.location.pathname.replace(/\/$/, "") === "/privacy/consent",
+  );
 
   useEffect(() => {
     const unsubscribe = store.subscribe(() => {
@@ -66,6 +73,7 @@ const App: FC<Props> = () => {
       setAuthRoute(authRouteFromPath(window.location.pathname));
       setPrivacyOpen(window.location.pathname.replace(/\/$/, "") === "/privacy");
       setTermsOpen(window.location.pathname.replace(/\/$/, "") === "/terms");
+      setConsentOpen(window.location.pathname.replace(/\/$/, "") === "/privacy/consent");
       const pathTab = tabFromPath(window.location.pathname);
       if (pathTab !== null) {
         setTab(pathTab);
@@ -88,6 +96,7 @@ const App: FC<Props> = () => {
     setAuthRoute(null);
     setPrivacyOpen(false);
     setTermsOpen(false);
+    setConsentOpen(false);
     if (window.location.pathname !== TAB_HREFS[next]) {
       window.history.pushState({}, "", TAB_HREFS[next]);
     }
@@ -98,6 +107,7 @@ const App: FC<Props> = () => {
     setDrillingId(null);
     setPrivacyOpen(false);
     setTermsOpen(false);
+    setConsentOpen(false);
     const path = `/${route}`;
     if (window.location.pathname !== path) {
       window.history.pushState({}, "", path);
@@ -110,6 +120,7 @@ const App: FC<Props> = () => {
   const openPrivacy = (): void => {
     setPrivacyOpen(true);
     setTermsOpen(false);
+    setConsentOpen(false);
     setDrillingId(null);
     setAuthRoute(null);
     if (window.location.pathname !== "/privacy") {
@@ -120,6 +131,7 @@ const App: FC<Props> = () => {
   const openTerms = (): void => {
     setTermsOpen(true);
     setPrivacyOpen(false);
+    setConsentOpen(false);
     setDrillingId(null);
     setAuthRoute(null);
     if (window.location.pathname !== "/terms") {
@@ -127,7 +139,18 @@ const App: FC<Props> = () => {
     }
   };
 
-  useAnchorRouting(openTab, openAuth, openPrivacy, openTerms);
+  const openConsent = (): void => {
+    setConsentOpen(true);
+    setPrivacyOpen(false);
+    setTermsOpen(false);
+    setDrillingId(null);
+    setAuthRoute(null);
+    if (window.location.pathname !== "/privacy/consent") {
+      window.history.pushState({}, "", "/privacy/consent");
+    }
+  };
+
+  useAnchorRouting(openTab, openAuth, openPrivacy, openTerms, openConsent);
 
   if (!ready) {
     return (
@@ -153,6 +176,8 @@ const App: FC<Props> = () => {
             <PrivacyPolicyPage />
           ) : termsOpen ? (
             <TermsOfServicePage />
+          ) : consentOpen ? (
+            <ConsentPreferencesPage />
           ) : (
             <Shell
             store={store}

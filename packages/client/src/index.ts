@@ -80,6 +80,7 @@ export { createMemorizeStore } from "./store";
 export { emindrayVoice } from "./voice";
 
 export {
+  CONSENT_URL,
   LEGAL_CONTACT_EMAIL,
   LEGAL_OPERATOR_NAME,
   PRIVACY_POLICY_URL,

@@ -8,5 +8,6 @@
 export const WEB_APP_BASE_URL = "https://memorize-ivory.vercel.app";
 export const PRIVACY_POLICY_URL = `${WEB_APP_BASE_URL}/privacy`;
 export const TERMS_URL = `${WEB_APP_BASE_URL}/terms`;
+export const CONSENT_URL = `${WEB_APP_BASE_URL}/privacy/consent`;
 export const LEGAL_OPERATOR_NAME = "Stephen Sorensen";
 export const LEGAL_CONTACT_EMAIL = "shuoink+emindraylegal@gmail.com";

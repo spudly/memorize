@@ -39,6 +39,12 @@ msgid "auth.checkEmail.title"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/components/shellFooter.ts
+#: src/pages/ConsentPreferencesPage.tsx
+msgid "legal.consentPreferencesTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/components/ExportSection.tsx
 msgid "export.failed"
 msgstr ""
@@ -76,6 +82,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
 #: src/components/shellFooter.ts
+#: src/pages/ConsentPreferencesPage.tsx
 #: src/pages/PrivacyPolicyPage.tsx
 #: src/pages/TermsOfServicePage.tsx
 msgid "app.title"
@@ -113,6 +120,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
+#: src/pages/ConsentPreferencesPage.tsx
 #: src/pages/PrivacyPolicyPage.tsx
 #: src/pages/TermsOfServicePage.tsx
 msgid "tab.myVerses"
@@ -146,6 +154,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
+#: src/pages/ConsentPreferencesPage.tsx
 #: src/pages/PrivacyPolicyPage.tsx
 #: src/pages/TermsOfServicePage.tsx
 msgid "tab.review"
@@ -158,6 +167,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
+#: src/pages/ConsentPreferencesPage.tsx
 #: src/pages/PrivacyPolicyPage.tsx
 #: src/pages/TermsOfServicePage.tsx
 msgid "tab.search"
@@ -177,6 +187,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
 #: src/components/shellFooter.ts
+#: src/pages/ConsentPreferencesPage.tsx
 #: src/pages/PrivacyPolicyPage.tsx
 #: src/pages/TermsOfServicePage.tsx
 msgid "tab.settings"
@@ -185,6 +196,7 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/components/Shell.tsx
 #: src/components/shellFooter.ts
+#: src/pages/ConsentPreferencesPage.tsx
 #: src/pages/PrivacyPolicyPage.tsx
 #: src/pages/TermsOfServicePage.tsx
 msgid "shell.signIn"

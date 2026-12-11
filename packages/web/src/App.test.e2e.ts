@@ -317,8 +317,8 @@ test(
 
     // The BigFooter renders the Explore and Account columns with only
     // live destinations. The Legal column carries Privacy Policy
-    // since #200 and Terms of Service since #201; Consent (#202)
-    // joins as it lands.
+    // since #200, Terms of Service since #201, and Consent
+    // Preferences since #202.
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByText("Explore")).toBeVisible();
     await expect(footer.getByText("Account", { exact: true })).toBeVisible();
@@ -326,6 +326,7 @@ test(
     await expect(footer.getByText("Legal", { exact: true })).toBeVisible();
     await expect(footer.getByRole("link", { name: "Privacy Policy" })).toBeVisible();
     await expect(footer.getByRole("link", { name: "Terms of Service" })).toBeVisible();
+    await expect(footer.getByRole("link", { name: "Consent Preferences" })).toBeVisible();
 
     // A footer link is a real navigation the host routes in-page:
     // following Review moves the URL to the tab's path and marks the
@@ -391,6 +392,34 @@ test(
     await page.goto("/terms");
     await expect(page.getByRole("heading", { name: "Terms of Service" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Your content" })).toBeVisible();
+    expect(errors).toEqual([]);
+  },
+);
+
+test(
+  "the Consent Preferences page renders at /privacy/consent and the footer link routes in-page (#202)",
+  { tag: "@demo" },
+  async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await page.goto("/");
+
+    // The shell footer's Legal column links to the consent page;
+    // following it stays in-page and swaps the shell for the DS
+    // legal frame.
+    const footer = page.getByRole("contentinfo");
+    await footer.getByRole("link", { name: "Consent Preferences" }).click();
+    await expect(page).toHaveURL(new URL("/privacy/consent", page.url()).href);
+    await expect(page.getByRole("heading", { name: "Consent Preferences" })).toBeVisible();
+    await expect(page.getByText("Stephen Sorensen")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "shuoink+emindraylegal@gmail.com" }).first(),
+    ).toBeVisible();
+    expect(errors).toEqual([]);
+
+    // A direct load of /privacy/consent renders the same page.
+    await page.goto("/privacy/consent");
+    await expect(page.getByRole("heading", { name: "Consent Preferences" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What we do not do" })).toBeVisible();
     expect(errors).toEqual([]);
   },
 );
