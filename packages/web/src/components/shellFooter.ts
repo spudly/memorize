@@ -21,6 +21,11 @@ const accountLinks = (signedIn: boolean): { label: string; href: string }[] =>
         { label: i18n._({ id: "shell.signUp", message: "Create account" }), href: "/sign-up" },
       ];
 
+const legalLinks = (): { label: string; href: string }[] => [
+  { label: i18n._({ id: "legal.privacyPolicyTitle", message: "Privacy Policy" }), href: "/privacy" },
+  { label: i18n._({ id: "legal.termsOfServiceTitle", message: "Terms of Service" }), href: "/terms" },
+];
+
 export const buildShellFooter = (
   tabs: Pick<AppShellPageTab, "label" | "href">[],
   signedIn: boolean,
@@ -31,19 +36,7 @@ export const buildShellFooter = (
       title: i18n._({ id: "shell.footerExplore", message: "Explore" }),
       links: tabs.map((tabItem) => ({ label: tabItem.label, href: tabItem.href })),
     },
-    {
-      title: i18n._({ id: "shell.footerLegal", message: "Legal" }),
-      links: [
-        {
-          label: i18n._({ id: "legal.privacyPolicyTitle", message: "Privacy Policy" }),
-          href: "/privacy",
-        },
-        {
-          label: i18n._({ id: "legal.termsOfServiceTitle", message: "Terms of Service" }),
-          href: "/terms",
-        },
-      ],
-    },
+    { title: i18n._({ id: "shell.footerLegal", message: "Legal" }), links: legalLinks() },
     {
       title: i18n._({ id: "shell.footerAccount", message: "Account" }),
       links: accountLinks(signedIn),

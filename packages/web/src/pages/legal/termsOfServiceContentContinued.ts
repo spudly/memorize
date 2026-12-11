@@ -1,6 +1,6 @@
 import type { LegalDocumentSection } from "@spudly/ui";
 
-import { contactLink, list, paragraph, strong, text } from "./privacyPolicyHelpers";
+import { contactLink, list, paragraph, text } from "./privacyPolicyHelpers";
 
 /** Continuation of the Terms of Service document (#201): sections from Acceptable use onward. */
 export const termsOfServiceSectionsContinued: LegalDocumentSection[] = [
