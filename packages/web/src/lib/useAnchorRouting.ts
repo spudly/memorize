@@ -17,6 +17,37 @@ const plainClickHref = (event: MouseEvent): string | null => {
   return href?.startsWith("/") ? href : null;
 };
 
+type AnchorHandlers = {
+  onOpenTab: (tab: Tab) => void;
+  onOpenAuth: (route: AuthRoute) => void;
+  onOpenPrivacy: () => void;
+};
+
+const makeClickHandler =
+  ({ onOpenTab, onOpenAuth, onOpenPrivacy }: AnchorHandlers) =>
+  (event: MouseEvent): void => {
+    const href = plainClickHref(event);
+    if (href === null) {
+      return;
+    }
+    if (href.replace(/\/$/, "") === "/privacy") {
+      event.preventDefault();
+      onOpenPrivacy();
+      return;
+    }
+    const pathTab = tabFromPath(href);
+    if (pathTab !== null) {
+      event.preventDefault();
+      onOpenTab(pathTab);
+      return;
+    }
+    const route = authRouteFromPath(href);
+    if (route !== null) {
+      event.preventDefault();
+      onOpenAuth(route);
+    }
+  };
+
 /**
  * Intercept in-app clicks on the shell's real anchors (#199):
  * tab and auth paths stay in-page (pushState via the open
@@ -27,25 +58,10 @@ const plainClickHref = (event: MouseEvent): string | null => {
 export function useAnchorRouting(
   onOpenTab: (tab: Tab) => void,
   onOpenAuth: (route: AuthRoute) => void,
+  onOpenPrivacy: () => void,
 ): void {
   useEffect(() => {
-    const onClick = (event: MouseEvent): void => {
-      const href = plainClickHref(event);
-      if (href === null) {
-        return;
-      }
-      const pathTab = tabFromPath(href);
-      if (pathTab !== null) {
-        event.preventDefault();
-        onOpenTab(pathTab);
-        return;
-      }
-      const route = authRouteFromPath(href);
-      if (route !== null) {
-        event.preventDefault();
-        onOpenAuth(route);
-      }
-    };
+    const onClick = makeClickHandler({ onOpenTab, onOpenAuth, onOpenPrivacy });
     document.addEventListener("click", onClick);
     return () => {
       document.removeEventListener("click", onClick);

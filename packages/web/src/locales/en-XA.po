@@ -7,7 +7,8 @@ msgstr ""
 "Language: en-XA\n"
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/components/shellFooter.ts
 msgid "shell.footerAccount"
 msgstr ""
 
@@ -58,7 +59,8 @@ msgid "drill.progressSaveFailed"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/components/shellFooter.ts
 msgid "shell.signUp"
 msgstr ""
 
@@ -72,17 +74,19 @@ msgstr ""
 #~ msgstr "⟦Ñóţ qúíţé — ýóú péékéd ·········⟧{peeks, plural, one {⟦# ţímé··⟧} other {⟦# ţíméš···⟧}}⟦ óñ ··⟧{blanks, plural, one {⟦# bláñk···⟧} other {⟦# bláñkš···⟧}}⟦. Ţrý ţhé róúñd ágáíñ.·········⟧"
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/components/shellFooter.ts
+#: src/pages/PrivacyPolicyPage.tsx
 msgid "app.title"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
 msgid "app.tabsLabel"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/shellFooter.ts
 msgid "shell.footerExplore"
 msgstr ""
 
@@ -97,12 +101,18 @@ msgid "sync.lastSynced"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/components/shellFooter.ts
+msgid "shell.footerLegal"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/App.tsx
 msgid "app.loading"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/pages/PrivacyPolicyPage.tsx
 msgid "tab.myVerses"
 msgstr ""
 
@@ -127,7 +137,14 @@ msgid "auth.passwordUpdated.title"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/shellFooter.ts
+#: src/pages/PrivacyPolicyPage.tsx
+msgid "legal.privacyPolicyTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/components/Shell.tsx
+#: src/pages/PrivacyPolicyPage.tsx
 msgid "tab.review"
 msgstr ""
 
@@ -137,7 +154,8 @@ msgid "export.description"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/pages/PrivacyPolicyPage.tsx
 msgid "tab.search"
 msgstr ""
 
@@ -153,12 +171,16 @@ msgstr ""
 #~ msgstr "⟦Çóúldñ'ţ šávé ţháţ véršé··········⟧"
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/components/shellFooter.ts
+#: src/pages/PrivacyPolicyPage.tsx
 msgid "tab.settings"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/App.tsx
+#: src/components/Shell.tsx
+#: src/components/shellFooter.ts
+#: src/pages/PrivacyPolicyPage.tsx
 msgid "shell.signIn"
 msgstr ""
 

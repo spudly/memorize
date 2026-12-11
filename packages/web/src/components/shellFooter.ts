@@ -8,12 +8,23 @@ import { i18n } from "../locales/i18n";
  * The shell's footer data (#199): only live destinations —
  * the Explore column is the four tab paths; the Account
  * column is Settings when signed in, the auth paths when
- * signed out. There is NO Legal column yet: Emindray's legal
- * pages land in #200 (/privacy), #201 (/terms), and #202
- * (/privacy/consent), and each legal link lights up here as
- * its page lands (no dead links).
+ * signed out. The Legal column lights up one link at a time
+ * as the legal pages land: Privacy Policy (/privacy) with
+ * #200; Terms (#201) and Consent (#202) join as they land
+ * (no dead links).
  */
-export const buildShellFooter = (tabs: AppShellPageTab[], signedIn: boolean): BigFooterData => ({
+const accountLinks = (signedIn: boolean): { label: string; href: string }[] =>
+  signedIn
+    ? [{ label: i18n._({ id: "tab.settings", message: "Settings" }), href: TAB_HREFS.settings }]
+    : [
+        { label: i18n._({ id: "shell.signIn", message: "Sign in" }), href: "/sign-in" },
+        { label: i18n._({ id: "shell.signUp", message: "Create account" }), href: "/sign-up" },
+      ];
+
+export const buildShellFooter = (
+  tabs: Pick<AppShellPageTab, "label" | "href">[],
+  signedIn: boolean,
+): BigFooterData => ({
   brand: { label: i18n._({ id: "app.title", message: "Emindray" }), href: TAB_HREFS.verses },
   columns: [
     {
@@ -21,18 +32,17 @@ export const buildShellFooter = (tabs: AppShellPageTab[], signedIn: boolean): Bi
       links: tabs.map((tabItem) => ({ label: tabItem.label, href: tabItem.href })),
     },
     {
+      title: i18n._({ id: "shell.footerLegal", message: "Legal" }),
+      links: [
+        {
+          label: i18n._({ id: "legal.privacyPolicyTitle", message: "Privacy Policy" }),
+          href: "/privacy",
+        },
+      ],
+    },
+    {
       title: i18n._({ id: "shell.footerAccount", message: "Account" }),
-      links: signedIn
-        ? [
-            {
-              label: i18n._({ id: "tab.settings", message: "Settings" }),
-              href: TAB_HREFS.settings,
-            },
-          ]
-        : [
-            { label: i18n._({ id: "shell.signIn", message: "Sign in" }), href: "/sign-in" },
-            { label: i18n._({ id: "shell.signUp", message: "Create account" }), href: "/sign-up" },
-          ],
+      links: accountLinks(signedIn),
     },
   ],
   storeLinks: [],
