@@ -11,7 +11,7 @@ import { AppShellPage, type AppShellPageTab, type AppShellPageTabBarTab, type Em
  * Emindray's real shell data (tab set, labels, footer shape).
  */
 
-export function VersesContent() {
+function VersesContent() {
   return (
     <>
       <SectionCard title="Continue">
@@ -28,7 +28,7 @@ export function VersesContent() {
   );
 }
 
-export function SearchContent() {
+function SearchContent() {
   return (
     <SectionCard title="Search">
       <Text>Search the standard works by reference or text.</Text>
@@ -36,7 +36,7 @@ export function SearchContent() {
   );
 }
 
-export function ReviewContent() {
+function ReviewContent() {
   return (
     <SectionCard title="Review">
       <Text>Verses due for review appear here.</Text>
@@ -44,7 +44,7 @@ export function ReviewContent() {
   );
 }
 
-export function SettingsContent() {
+function SettingsContent() {
   return (
     <SectionCard title="Settings">
       <Text>Memorization preferences and account settings.</Text>
