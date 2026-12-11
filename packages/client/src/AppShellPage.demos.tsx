@@ -72,6 +72,14 @@ export const emindrayFooter: EmindrayAppShellFooter = {
       ],
     },
     {
+      title: "Legal",
+      links: [
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Terms of Service", href: "/terms" },
+        { label: "Consent Preferences", href: "/privacy/consent" },
+      ],
+    },
+    {
       title: "Account",
       links: [
         { label: "Sign in", href: "/sign-in" },

@@ -73,15 +73,16 @@ import {
  * data; the host builds its columns from live destinations
  * only.
  *
- * Footer (#199, Stephen's sequencing): the BigFooter ships
- * its structure now with only links that exist — no dead
- * links. The Legal column is NOT in the footer data yet:
- * Emindray's legal pages land in #200 (Privacy, /privacy),
- * #201 (Terms, /terms), and #202 (consent, /privacy/consent),
- * and each legal link lights up in the host's footer data as
- * its page lands. Store and social links are empty arrays —
- * Emindray has no store listings or socials to link yet, and
- * an empty section renders nothing.
+ * Footer (#199, Stephen's sequencing): the BigFooter shipped
+ * its structure first with only links that exist — no dead
+ * links — and the Legal column lit up one link at a time as
+ * the legal pages landed: Privacy Policy (/privacy, #200),
+ * Terms of Service (/terms, #201), and Consent Preferences
+ * (/privacy/consent, #202). All three pages have landed, so
+ * the host's footer data now carries the full Legal column.
+ * Store and social links are empty arrays — Emindray has no
+ * store listings or socials to link yet, and an empty section
+ * renders nothing.
  *
  * Lazy content: hosts define lazy components and pass them
  * in as tab content; the DS shell renders the active surface
