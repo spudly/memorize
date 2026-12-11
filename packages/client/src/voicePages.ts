@@ -1,6 +1,6 @@
 import type { Voice } from "@spudly/ui" with { "resolution-mode": "import" };
 
-export const voicePages: Pick<Voice, "recipeCommentsView" | "recipeSharingView" | "recipeExportPickerView" | "signInPage" | "signUpPage" | "forgotPasswordPage" | "resetPasswordPage" | "feedbackPage" | "consentPreferencesPage" | "routeErrorPage" | "payPage" | "addRecipeMenuPage" | "manualEntryPage" | "legalDocumentPage" | "nutritionPanel"> = {
+export const voicePages: Pick<Voice, "recipeCommentsView" | "recipeSharingView" | "recipeExportPickerView" | "signInPage" | "signUpPage" | "forgotPasswordPage" | "resetPasswordPage" | "feedbackPage" | "routeErrorPage" | "payPage" | "manualEntryPage" | "legalDocumentPage" | "nutritionPanel"> = {
   recipeCommentsView: {
       title: "Comments",
       emptyMessage: "No comments yet",
@@ -51,18 +51,6 @@ export const voicePages: Pick<Voice, "recipeCommentsView" | "recipeSharingView" 
       submitLabel: "Submit feedback",
       submitPendingLabel: "Submitting\u2026",
   },
-  consentPreferencesPage: {
-      title: "Privacy choices",
-      description: "We use privacy-respecting analytics to understand which features are used and where the app can improve. You can accept or decline at any time, and change your mind whenever you like.",
-      hint: "Withdrawing consent removes your previous choice; you will be asked again the next time a feature needs it.",
-      currentChoiceLabel: "Your current choice: ",
-      acceptedLabel: "Accepted",
-      declinedLabel: "Declined",
-      notSetLabel: "Not set",
-      acceptLabel: "Accept",
-      declineLabel: "Decline",
-      withdrawLabel: "Withdraw",
-  },
   routeErrorPage: {
       notFoundTitle: "Page not found",
       notFoundMessage: "We couldn't find that page. It may have been moved or the link may be broken.",
@@ -82,9 +70,6 @@ export const voicePages: Pick<Voice, "recipeCommentsView" | "recipeSharingView" 
       homeLabel: "Go to home",
       reopenLabel: "Reopen checkout",
       retryLabel: "Try again",
-  },
-  addRecipeMenuPage: {
-      title: "Add Recipe",
   },
   manualEntryPage: {
       heading: "Manual Entry",
