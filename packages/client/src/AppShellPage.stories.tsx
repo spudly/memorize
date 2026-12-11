@@ -2,10 +2,10 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { Card, SectionCard, Text } from "@spudly/ui";
 
-import { AppShellPage, type AppShellPageTab, type EmindrayAppShellFooter } from "./AppShellPage";
+import { AppShellPage, type AppShellPageTab, type AppShellPageTabBarTab, type EmindrayAppShellFooter } from "./AppShellPage";
 
 /**
- * Stories for AppShellPage (#199) — Emindray's web host shell:
+ * Stories for AppShellPage (#199, #205) — Emindray's one host shell (web routed nav and native bottom tab bar):
  * the DS routed shell composed with Emindray's brand, its
  * four tabs as nav, the header actions for each auth state,
  * and the BigFooter. The tab set, labels, and list label are
@@ -73,10 +73,10 @@ function SettingsContent() {
 }
 
 const emindrayTabs: AppShellPageTab[] = [
-  { id: "verses", label: "My verses", href: "/", content: <VersesContent /> },
-  { id: "search", label: "Search", href: "/search", content: <SearchContent /> },
-  { id: "review", label: "Review", href: "/review", content: <ReviewContent /> },
-  { id: "settings", label: "Settings", href: "/settings", content: <SettingsContent /> },
+  { id: "verses", type: "verses", label: "My verses", href: "/", content: <VersesContent /> },
+  { id: "search", type: "find", label: "Search", href: "/search", content: <SearchContent /> },
+  { id: "review", type: "review", label: "Review", href: "/review", content: <ReviewContent /> },
+  { id: "settings", type: "settings", label: "Settings", href: "/settings", content: <SettingsContent /> },
 ];
 
 const emindrayFooter: EmindrayAppShellFooter = {
@@ -174,4 +174,59 @@ function DrillDemo() {
 
 export const DrillOpen: Story = {
   render: () => <DrillDemo />,
+};
+
+const nativeTabs: AppShellPageTabBarTab[] = [
+  { id: "verses", type: "verses", label: "Verses", content: <VersesContent /> },
+  { id: "search", type: "find", label: "Search", content: <SearchContent /> },
+  { id: "review", type: "review", label: "Review", content: <ReviewContent /> },
+  { id: "settings", type: "settings", label: "Settings", content: <SettingsContent /> },
+];
+
+/**
+ * The native shell (#205): the same four sections as bottom
+ * tab-bar data — the DS shell renders its own bottom bar
+ * with the DS icons for each section's type; the host
+ * renders no tab bar of its own.
+ */
+function NativeTabBarDemo() {
+  const [activeTabId, setActiveTabId] = useState<string | null>("verses");
+  return (
+    <AppShellPage
+      brandLabel="Emindray"
+      navLabel="Emindray sections"
+      tabs={nativeTabs}
+      activeTabId={activeTabId}
+      onTabSelect={setActiveTabId}
+    />
+  );
+}
+
+export const NativeTabBar: Story = {
+  render: () => <NativeTabBarDemo />,
+};
+
+/**
+ * The native drill (#205): the immersive override — no tab
+ * is current, the bottom bar is suppressed, and the drill
+ * surface replaces the tab content.
+ */
+export const NativeDrillImmersive: Story = {
+  render: () => (
+    <AppShellPage
+      brandLabel="Emindray"
+      navLabel="Emindray sections"
+      tabs={nativeTabs}
+      activeTabId={null}
+      onTabSelect={() => {
+        /* noop — the bar is suppressed while immersive */
+      }}
+    >
+      <SectionCard title="Drill — Alma 37:37">
+        <Text variant="verse">
+          Counsel with the Lord in all thy doings, and he will direct thee for ____.
+        </Text>
+      </SectionCard>
+    </AppShellPage>
+  ),
 };

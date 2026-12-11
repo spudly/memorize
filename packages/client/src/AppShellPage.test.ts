@@ -127,6 +127,56 @@ describe("AppShellPage (#199)", () => {
     assert.equal(tree.props.search, undefined);
   });
 
+  it("passes the native tabs as tabBar data with their types, and no nav items (#205)", async () => {
+    const AppShellPage = await loadPage();
+    const onTabSelect = (): void => undefined;
+    const nativeTabs = [
+      { id: "verses", label: "Verses", type: "verses", content: "VERSES SURFACE" },
+      { id: "search", label: "Search", type: "find", content: "SEARCH SURFACE" },
+      { id: "review", label: "Review", type: "review", content: "REVIEW SURFACE" },
+      { id: "settings", label: "Settings", type: "settings", content: "SETTINGS SURFACE" },
+    ];
+    const tree = AppShellPage(
+      baseProps({ tabs: nativeTabs, activeTabId: "search", onTabSelect, footer: undefined }),
+    );
+    assert.equal("navItems" in tree.props, false);
+    assert.deepEqual(tree.props.tabBar, {
+      tabs: [
+        { id: "verses", label: "Verses", type: "verses" },
+        { id: "search", label: "Search", type: "find" },
+        { id: "review", label: "Review", type: "review" },
+        { id: "settings", label: "Settings", type: "settings" },
+      ],
+      activeTabId: "search",
+      onTabSelect,
+      label: "Emindray sections",
+    });
+    assert.equal(tree.props.children, "SEARCH SURFACE");
+  });
+
+  it("renders the native override as the immersive presentation with no tab current (#205)", async () => {
+    const AppShellPage = await loadPage();
+    const onTabSelect = (): void => undefined;
+    const nativeTabs = [
+      { id: "verses", label: "Verses", type: "verses", content: "VERSES SURFACE" },
+      { id: "search", label: "Search", type: "find", content: "SEARCH SURFACE" },
+    ];
+    const tree = AppShellPage(
+      baseProps({
+        tabs: nativeTabs,
+        activeTabId: null,
+        onTabSelect,
+        footer: undefined,
+        children: "DRILL SURFACE",
+      }),
+    );
+    const tabBar = tree.props.tabBar as Record<string, unknown>;
+    assert.equal(tabBar.presentation, "immersive");
+    assert.equal(tabBar.immersiveContent, "DRILL SURFACE");
+    assert.equal(tabBar.activeTabId, null);
+    assert.equal(tree.props.activeItemId, null);
+  });
+
   it("omits the actions and footer props entirely when the host supplies none", async () => {
     const AppShellPage = await loadPage();
     const tree = AppShellPage(baseProps({ actions: undefined, footer: undefined }));

@@ -5,26 +5,32 @@ import {
   type AppShellPageConsentBanner,
   type AppShellPageInstallBanner,
   type AppShellPageNavItemKind,
+  type AppShellPageTabBar,
   type BigFooterData,
 } from "@spudly/ui";
 
 /**
- * AppShellPage (#199): Emindray's WEB host shell — the routed
+ * AppShellPage (#199, #205): Emindray's ONE host shell — the
  * DS frame page (@spudly/ui's AppShellPage) composed with
  * Emindray's chrome data, mirroring how Eciperay's host
  * composes the same shell (@eciperay/client's AppShellPage
  * with Eciperay's brand / nav / footer data). Stephen asked
  * for "a similar header and footer to what eciperay has"
  * (2026-12-10); the DS owns the shell's design (top bar,
- * BigFooter), and this host composition owns only the
- * content — brand, nav items as data, header actions, and
- * one shared footer data object.
+ * bottom tab bar, BigFooter), and this host composition owns
+ * only the content — brand, sections as data, header actions,
+ * and one shared footer data object.
  *
- * Scope is WEB ONLY (Stephen, 2026-12-10): the native app's
- * navigation is being rethought separately (design-system
- * #1178), and the native host keeps rendering TabbedShellPage.
- * There is NO header search (Stephen, 2026-12-10): Search
- * stays a nav item, so no `search` data crosses to the shell.
+ * One shell, two section forms (#205, DS #1178/#1181): the
+ * web host passes its sections as routed nav items (the
+ * `tabs` form below), and the native host passes the same
+ * four sections as bottom-tab-bar data (the `onTabSelect`
+ * form — see AppShellPageTabBarTab): the DS shell renders
+ * its own bottom bar from that data, so neither host renders
+ * its own tab bar or header, and neither hard-codes a tab
+ * tint or icon. There is NO header search (Stephen,
+ * 2026-12-10): Search stays a section, so no `search` data
+ * crosses to the shell.
  *
  * Tabs as nav (the routed shell's contract): Emindray's four
  * tabs (My verses / Search / Review / Settings) cross as nav
@@ -40,6 +46,24 @@ import {
  * tab's surface (or the override `children` — the drill /
  * auth case, when NO nav item is current), and hands the DS
  * shell the footer and header actions as data.
+ *
+ * Typed sections (#205, DS #1181): every tab carries its
+ * section `type`, so the DS renders its own icon for the
+ * section instead of label-only — verses → `verses`, search
+ * → `find` (the DS names the search section `find`: `search`
+ * already names the header search), review → `review`,
+ * settings → `settings`. The host never supplies an icon
+ * name, a glyph, or a tint.
+ *
+ * Immersive override (#205, DS #1181): a deep flow is
+ * modeled ONLY as the immersive presentation — the drill
+ * (`memorize://drill/<id>` / `/drill/:id`) and the signed-in
+ * auth surfaces. While one shows, `activeTabId` is null and
+ * the surface crosses as the override (`children` on web;
+ * the tab bar's `immersiveContent` on native, with the DS
+ * bottom bar suppressed). Signed-in auth surfaces use this
+ * same immersive/override presentation — never a second
+ * shell shape.
  *
  * Signed-in / signed-out (as Eciperay's shell handles both):
  * the header `actions` cross as data from the host, which
@@ -81,12 +105,11 @@ export type AppShellPageTab = {
   /** The tab's identity — the value `activeTabId` names. It is NOT the icon contract: pass `type` for the icon. */
   id: string;
   /**
-   * The tab's nav-item kind (#880/#1079): the semantic section
-   * it leads to. The DS renders its own web icon for the kind.
-   * Omit it and the item renders label-only (Emindray's four
-   * tabs have no kind in the shared nav-item enum today, so
-   * they render label-only, exactly as TabbedShellPage's tabs
-   * did).
+   * The tab's nav-item kind (#880/#1079, #1181): the semantic
+   * section it leads to. The DS renders its own icon for the
+   * kind. Every Emindray tab passes one (#205): verses →
+   * `verses`, search → `find`, review → `review`, settings →
+   * `settings`. Omit it and the item renders label-only.
    */
   type?: AppShellPageNavItemKind;
   /** The tab's visible label — also its accessible name. */
@@ -106,6 +129,31 @@ export type AppShellPageTab = {
   content: ReactNode;
 };
 
+/**
+ * One of Emindray's tabs, as bottom-tab-bar data for the
+ * native shell (#205): the tab switches in-page content, so
+ * it is a button with a selection callback (`onTabSelect` on
+ * the props), never a link — it carries no `href`. Its
+ * `type` is the icon contract, exactly as on the routed tab.
+ */
+export type AppShellPageTabBarTab = {
+  /** The tab's identity — the value `activeTabId` names and `onTabSelect` reports. It is NOT the icon contract: pass `type` for the icon. */
+  id: string;
+  /** The tab's section kind (#1181): verses → `verses`, search → `find`, review → `review`, settings → `settings`. The DS renders its own icon for the kind. */
+  type?: AppShellPageNavItemKind;
+  /** The tab's visible label — also its accessible name. */
+  label: string;
+  /**
+   * The tab's surface: the host's content for this tab,
+   * rendered through the DS shell's lazy slot while this tab
+   * is active.
+   */
+  content: ReactNode;
+};
+
+/** The bottom tab bar as data (#1181): the DS AppShellPage tabBar shape, aliased per the page-prop rule. */
+export type EmindrayAppShellTabBar = AppShellPageTabBar;
+
 /** A header action as data: the DS AppShellPage action shape, aliased per the page-prop rule. */
 export type EmindrayAppShellAction = AppShellPageAction;
 
@@ -118,13 +166,11 @@ export type EmindrayAppShellInstallBanner = AppShellPageInstallBanner;
 /** The footer as data (#410): the ONE BigFooter data object, aliased per the page-prop rule. */
 export type EmindrayAppShellFooter = BigFooterData;
 
-export type AppShellPageProps = {
+type AppShellPageBaseProps = {
   /** The brand wordmark — the host's app name (e.g. "Emindray"). Its home destination is the first tab's href. */
   brandLabel: string;
-  /** The nav list's accessible name (Emindray's shell: "Emindray sections"). */
+  /** The nav / tab list's accessible name (Emindray's shell: "Emindray sections"). */
   navLabel?: string;
-  /** The tabs to render as nav items, in display order; each carries its id, label, href, and content. */
-  tabs: AppShellPageTab[];
   /**
    * The active tab's id, or null when no tab is current — the
    * drill / auth case: an override surface (`children`) is
@@ -186,11 +232,33 @@ export type AppShellPageProps = {
   children?: ReactNode;
 };
 
+export type AppShellPageProps = AppShellPageBaseProps &
+  (
+    | {
+        /** Routed form (web): the tabs to render as nav items, in display order; each carries its id, label, href, and content. */
+        tabs: AppShellPageTab[];
+        /** Never supplied in the routed form: navigation itself is the activation. */
+        onTabSelect?: never;
+      }
+    | {
+        /**
+         * Tab-bar form (native, #205): the tabs to render in
+         * the DS shell's bottom tab bar, in display order;
+         * each carries its id, label, type, and content — no
+         * href, because the tabs switch in-page content.
+         */
+        tabs: AppShellPageTabBarTab[];
+        /** Called with a tab's id when the user selects it; the host stores it and passes it back as `activeTabId`. */
+        onTabSelect: (tabId: string) => void;
+      }
+  );
+
 /**
- * Emindray's web app shell: the DS AppShellPage composed with
- * Emindray's brand, its tabs as routed nav, the host's auth
- * actions, and the BigFooter data. Controlled — see the file
- * header for the contract and the ownership split.
+ * Emindray's app shell: the DS AppShellPage composed with
+ * Emindray's brand, its sections as data (routed nav on web,
+ * the bottom tab bar on native), the host's auth actions,
+ * and the BigFooter data. Controlled — see the file header
+ * for the contract and the ownership split.
  */
 export function AppShellPage(props: AppShellPageProps) {
   const {
@@ -211,10 +279,56 @@ export function AppShellPage(props: AppShellPageProps) {
   const activeTab = tabs.find((tab) => tab.id === activeTabId);
   const content = children === undefined ? activeTab?.content : children;
 
+  if (props.onTabSelect !== undefined) {
+    // Tab-bar form (native, #205): the sections cross as
+    // tabBar data and the DS shell renders its own bottom
+    // bar. An override surface with no tab current is the
+    // immersive presentation (#1181): the surface crosses as
+    // the tab bar's immersiveContent and the bar is
+    // suppressed — the drill / auth case, never a second
+    // shell shape.
+    const isImmersive = activeTabId === null && children !== undefined;
+    return (
+      <DsAppShellPage
+        // Tab-bar tabs carry no href; the brand's home
+        // destination is the shell's "/" fallback, as in the
+        // routed form when no tab supplies one.
+        brand={{ label: brandLabel, href: "/" }}
+        {...(navLabel === undefined ? null : { navLabel })}
+        activeItemId={activeTabId}
+        tabBar={{
+          tabs: tabs.map((tab) => ({
+            id: tab.id,
+            label: tab.label,
+            ...(tab.type === undefined ? null : { type: tab.type }),
+          })),
+          activeTabId,
+          onTabSelect: props.onTabSelect,
+          ...(navLabel === undefined ? null : { label: navLabel }),
+          ...(isImmersive
+            ? { presentation: "immersive" as const, immersiveContent: children }
+            : null),
+        }}
+        {...(actions === undefined ? null : { actions })}
+        {...(footer === undefined ? null : { footer })}
+        {...(notice === undefined ? null : { notice })}
+        {...(consentBanner === undefined ? null : { consentBanner })}
+        {...(installBanner === undefined ? null : { installBanner })}
+        {...(onReload === undefined ? null : { onReload })}
+        {...(contentKey === undefined ? null : { contentKey })}
+      >
+        {content}
+      </DsAppShellPage>
+    );
+  }
+
+  // Routed form: the tab-bar form returned above, so every
+  // tab here carries its href.
+  const routedTabs = tabs as AppShellPageTab[];
   return (
     <DsAppShellPage
-      brand={{ label: brandLabel, href: tabs[0]?.href ?? "/" }}
-      navItems={tabs.map((tab) => ({
+      brand={{ label: brandLabel, href: routedTabs[0]?.href ?? "/" }}
+      navItems={routedTabs.map((tab) => ({
         id: tab.id,
         label: tab.label,
         href: tab.href,
