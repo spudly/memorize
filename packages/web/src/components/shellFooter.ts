@@ -10,8 +10,8 @@ import { i18n } from "../locales/i18n";
  * column is Settings when signed in, the auth paths when
  * signed out. The Legal column lights up one link at a time
  * as the legal pages land: Privacy Policy (/privacy) with
- * #200; Terms (#201) and Consent (#202) join as they land
- * (no dead links).
+ * #200 and Terms of Service (/terms) with #201; Consent
+ * (#202) joins as it lands (no dead links).
  */
 const accountLinks = (signedIn: boolean): { label: string; href: string }[] =>
   signedIn
@@ -20,6 +20,11 @@ const accountLinks = (signedIn: boolean): { label: string; href: string }[] =>
         { label: i18n._({ id: "shell.signIn", message: "Sign in" }), href: "/sign-in" },
         { label: i18n._({ id: "shell.signUp", message: "Create account" }), href: "/sign-up" },
       ];
+
+const legalLinks = (): { label: string; href: string }[] => [
+  { label: i18n._({ id: "legal.privacyPolicyTitle", message: "Privacy Policy" }), href: "/privacy" },
+  { label: i18n._({ id: "legal.termsOfServiceTitle", message: "Terms of Service" }), href: "/terms" },
+];
 
 export const buildShellFooter = (
   tabs: Pick<AppShellPageTab, "label" | "href">[],
@@ -31,15 +36,7 @@ export const buildShellFooter = (
       title: i18n._({ id: "shell.footerExplore", message: "Explore" }),
       links: tabs.map((tabItem) => ({ label: tabItem.label, href: tabItem.href })),
     },
-    {
-      title: i18n._({ id: "shell.footerLegal", message: "Legal" }),
-      links: [
-        {
-          label: i18n._({ id: "legal.privacyPolicyTitle", message: "Privacy Policy" }),
-          href: "/privacy",
-        },
-      ],
-    },
+    { title: i18n._({ id: "shell.footerLegal", message: "Legal" }), links: legalLinks() },
     {
       title: i18n._({ id: "shell.footerAccount", message: "Account" }),
       links: accountLinks(signedIn),

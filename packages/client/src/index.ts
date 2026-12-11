@@ -83,6 +83,7 @@ export {
   LEGAL_CONTACT_EMAIL,
   LEGAL_OPERATOR_NAME,
   PRIVACY_POLICY_URL,
+  TERMS_URL,
   WEB_APP_BASE_URL,
 } from "./legalUrls";
 
