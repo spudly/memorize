@@ -15,12 +15,12 @@ import { AppShellPage, type AppShellPageTab, type EmindrayAppShellFooter } from 
  * the frame. Theme pinned to Quiet Dawn, Emindray's brand.
  *
  * The footer data is the host's real footer shape: an Explore
- * column carrying the four live tab destinations and an
- * Account column carrying the live auth destinations, with
- * empty store / social sections. There is NO Legal column
- * yet — Emindray's legal pages land in #200 / #201 / #202,
- * and each legal link lights up in this data as its page
- * lands (no dead links).
+ * column carrying the four live tab destinations, a Legal
+ * column carrying the three legal pages (Privacy Policy
+ * /privacy #200, Terms of Service /terms #201, Consent
+ * Preferences /privacy/consent #202 — all landed, so every
+ * link is live), and an Account column carrying the live auth
+ * destinations, with empty store / social sections.
  */
 const meta: Meta<typeof AppShellPage> = {
   title: "Pages/Memorize/AppShellPage",
@@ -92,6 +92,14 @@ const emindrayFooter: EmindrayAppShellFooter = {
       ],
     },
     {
+      title: "Legal",
+      links: [
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Terms of Service", href: "/terms" },
+        { label: "Consent Preferences", href: "/privacy/consent" },
+      ],
+    },
+    {
       title: "Account",
       links: [
         { label: "Sign in", href: "/sign-in" },
@@ -141,6 +149,7 @@ export const SignedIn: Story = {
         ...emindrayFooter,
         columns: [
           emindrayFooter.columns[0] ?? { title: "Explore", links: [] },
+          emindrayFooter.columns[1] ?? { title: "Legal", links: [] },
           { title: "Account", links: [{ label: "Settings", href: "/settings" }] },
         ],
       }}
