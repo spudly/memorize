@@ -6,7 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Spinner, TamaguiProvider, YStack } from "tamagui";
 import { VoiceProvider } from "@spudly/ui";
-import { TabbedShellPage } from "@emindray/client/TabbedShellPage";
+import { AppShellPage } from "@emindray/client/AppShellPage";
 import { createMemorizeStore, emindrayVoice, type MemorizeStore } from "@emindray/client";
 import { I18nProvider } from "@lingui/react";
 
@@ -67,7 +67,9 @@ const App: FC<Props> = () => {
   // warm opens (URL events) both land on the verse's drill.
   // Auth deep links (#149 T2) ride the same channel: an auth link
   // opens its screen as the override surface, and the settings
-  // link closes it back to the Settings tab.
+  // link closes it back to the Settings tab. Under the shared
+  // auth rule (#205), a signed-in auth surface is that same
+  // immersive override — never a second shell shape.
   useEffect(() => {
     let cancelled = false;
     const openSettings = (): void => {
@@ -116,12 +118,14 @@ const App: FC<Props> = () => {
     );
   }
 
-  // The shell frame is TabbedShellPage (migrated into
-  // @emindray/client under #185; web host: #100; the
-  // native host adopts it here as the #132 noPageStyling burn-down —
-  // the hand-rolled TabButton's Tamagui import and inline styles
-  // were the rule's only in-scope violations). Screens pass in as
-  // tab content; the drill screen is the override surface.
+  // The shell frame is AppShellPage (#205, DS #1178/#1181):
+  // the one shared shell for both hosts — the native host
+  // passes its sections as bottom-tab-bar data (typed tabs in
+  // shellTabs) and the DS shell renders its own bottom bar;
+  // this host renders no tab bar or header of its own.
+  // Screens pass in as tab content; the drill and the auth
+  // surfaces are the immersive override (activeTabId null,
+  // no tab bar) — the only way a deep flow is modeled.
   const tabs = shellTabs(store, dataSource, syncController);
 
   const handleTabSelect = (tabId: string): void => {
@@ -150,9 +154,9 @@ const App: FC<Props> = () => {
                 host supplies its voice object once at the root or
                 useVoice components (Alert, BackLink) throw. */}
             <VoiceProvider voice={emindrayVoice}>
-              <TabbedShellPage
-              title={i18n._({ id: "app.title", message: "Emindray" })}
-              tabsLabel={i18n._({ id: "app.tabsLabel", message: "Emindray sections" })}
+              <AppShellPage
+              brandLabel={i18n._({ id: "app.title", message: "Emindray" })}
+              navLabel={i18n._({ id: "app.tabsLabel", message: "Emindray sections" })}
               tabs={tabs}
               activeTabId={drillingId || authRoute ? null : tab}
               onTabSelect={handleTabSelect}
@@ -172,7 +176,7 @@ const App: FC<Props> = () => {
                     }}
                   />
                 ) : undefined)}
-              </TabbedShellPage>
+              </AppShellPage>
             </VoiceProvider>
           </SafeAreaView>
         </TamaguiProvider>

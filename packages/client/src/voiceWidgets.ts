@@ -1,6 +1,6 @@
 import type { Voice } from "@spudly/ui" with { "resolution-mode": "import" };
 
-export const voiceWidgets: Pick<Voice, "common" | "commentItem" | "ratingsCard" | "backLink" | "prevNextNav" | "bulkSelectToolbar" | "stepOverlay" | "secretRevealPanel" | "alert" | "fixedActionBanner" | "changedListBanner" | "autocompletePicker" | "checkboxSelectList" | "selectField" | "colorPickerField" | "starRatingInput" | "ratingForm" | "consentBannerView" | "installBannerView"> = {
+export const voiceWidgets: Pick<Voice, "common" | "commentItem" | "ratingsCard" | "candidateList" | "backLink" | "prevNextNav" | "bulkSelectToolbar" | "stepOverlay" | "secretRevealPanel" | "alert" | "fixedActionBanner" | "changedListBanner" | "autocompletePicker" | "checkboxSelectList" | "selectField" | "colorPickerField" | "starRatingInput" | "ratingForm" | "consentBannerView" | "installBannerView"> = {
   common: {
       cancelLabel: "Cancel",
       saveLabel: "Save",
@@ -22,6 +22,10 @@ export const voiceWidgets: Pick<Voice, "common" | "commentItem" | "ratingsCard" 
       yourRatingLabel: "Your rating",
       staleCommunityRatingHint: "Some community ratings were left on earlier recipe versions and count at half weight in the average.",
       staleViewerRatingHint: "Your rating was left on an earlier version of the recipe. Tap a star to update it for the current version.",
+  },
+  candidateList: {
+      activateLabel: "Activate",
+      activateAccessibilityLabel: (candidateLabel) => `Activate ${candidateLabel}`,
   },
   backLink: {
       label: "Back",

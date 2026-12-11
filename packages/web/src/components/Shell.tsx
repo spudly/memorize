@@ -66,24 +66,28 @@ const Shell: FC<Props> = ({
   const tabs: AppShellPageTab[] = [
     {
       id: "verses",
+      type: "verses",
       label: i18n._({ id: "tab.myVerses", message: "My verses" }),
       href: TAB_HREFS.verses,
       content: <VersesTab store={store} />,
     },
     {
       id: "search",
+      type: "find",
       label: i18n._({ id: "tab.search", message: "Search" }),
       href: TAB_HREFS.search,
       content: <SearchTab store={store} dataSource={dataSource} usingDemo={isDemoDataSource()} />,
     },
     {
       id: "review",
+      type: "review",
       label: i18n._({ id: "tab.review", message: "Review" }),
       href: TAB_HREFS.review,
       content: <ReviewTab store={store} />,
     },
     {
       id: "settings",
+      type: "settings",
       label: i18n._({ id: "tab.settings", message: "Settings" }),
       href: TAB_HREFS.settings,
       content: <SettingsTab store={store} syncController={syncController} />,

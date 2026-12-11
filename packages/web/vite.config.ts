@@ -161,6 +161,13 @@ function webResolveOptions(
     // Keep workspace symlinks (node_modules/@emindray/* -> packages/*) intact
     // so the CommonJS transform applies to @emindray/client's dist output.
     preserveSymlinks: true,
+    // One @spudly/ui instance only (#205): npm installs a physical copy
+    // under each workspace package, and @emindray/client's dist resolves
+    // its own copy while this app resolves its — two copies split the
+    // DS's React contexts, so the root VoiceProvider (@spudly/ui 18's
+    // useVoice throws without one, #539) never reaches the client's
+    // pages and every non-initial tab surface crashes on first render.
+    dedupe: ["@spudly/ui"],
     extensions: WEB_EXTENSIONS,
     alias: [
       // react-native-svg's sound module is native-only and breaks
