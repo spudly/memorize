@@ -1,7 +1,7 @@
 {
   "dependencies": {
-    "@emindray/client": "1.1.5",
-    "@emindray/types": "1.1.5",
+    "@emindray/client": "1.1.6",
+    "@emindray/types": "1.1.6",
     "@expo/metro-runtime": "~58.0.18",
     "@formatjs/intl-locale": "^5.5.2",
     "@formatjs/intl-pluralrules": "^7.2.0",
@@ -58,5 +58,5 @@
     "storybook:generate": "sb-rn-get-stories --config-path .rnstorybook",
     "storybook:react-native": "npm run storybook:generate && EXPO_PUBLIC_STORYBOOK_ENABLED=true expo start"
   },
-  "version": "1.1.5"
+  "version": "1.1.6"
 }
