@@ -283,8 +283,8 @@ export default [
     // 1.1.0 folds spudly/require-colocated-files into `base` at 'warn'
     // with no options, so this block re-states the rule with the
     // `ignore` option carrying today's known gaps. The list is the
-    // union of the missingUnitTest (95) and missingStory (40) lists
-    // in scripts/coverageAllowlist.json — 97 modules, because the
+    // union of the missingUnitTest (89) and missingStory (40) lists
+    // in scripts/coverageAllowlist.json — 91 modules, because the
     // rule's `ignore` is per-module: listing a module suppresses
     // both its test and story reports, so a module missing only
     // one of the two must still be listed. Backfill tranches remove
@@ -321,7 +321,6 @@ export default [
             "packages/app/src/screens/SignUpScreen.tsx",
             "packages/app/src/screens/SyncSection.tsx",
             "packages/app/src/screens/VersesScreen.tsx",
-            "packages/app/src/screens/reviewPageModel.ts",
             "packages/app/src/shellTabs.tsx",
             "packages/app/src/tamaguiConfig.ts",
             "packages/client/src/BoundedList.tsx",
@@ -336,13 +335,10 @@ export default [
             "packages/client/src/authSupabase.ts",
             "packages/client/src/reactNativeStub.ts",
             "packages/client/src/spudlyUiStub.ts",
-            "packages/client/src/storage.ts",
             "packages/client/src/syncClient.ts",
             "packages/client/src/syncController.ts",
-            "packages/client/src/syncInternals.ts",
             "packages/client/src/syncRun.ts",
             "packages/client/src/voice.ts",
-            "packages/client/src/voiceForms.ts",
             "packages/client/src/voicePages.ts",
             "packages/client/src/voiceRecipes.ts",
             "packages/client/src/voiceWidgets.ts",
@@ -351,9 +347,7 @@ export default [
             "packages/server/src/middleware/requireAuth.ts",
             "packages/server/src/pgSyncStore.ts",
             "packages/server/src/supabase.ts",
-            "packages/server/src/syncMerge.ts",
             "packages/server/src/syncRoutes.ts",
-            "packages/server/src/syncRows.ts",
             "packages/server/src/syncStore.ts",
             "packages/types/src/index.ts",
             "packages/web/api/[...path].ts",
