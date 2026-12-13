@@ -283,8 +283,8 @@ export default [
     // 1.1.0 folds spudly/require-colocated-files into `base` at 'warn'
     // with no options, so this block re-states the rule with the
     // `ignore` option carrying today's known gaps. The list is the
-    // union of the missingUnitTest (101) and missingStory (40) lists
-    // in scripts/coverageAllowlist.json — 103 modules, because the
+    // union of the missingUnitTest (95) and missingStory (40) lists
+    // in scripts/coverageAllowlist.json — 97 modules, because the
     // rule's `ignore` is per-module: listing a module suppresses
     // both its test and story reports, so a module missing only
     // one of the two must still be listed. Backfill tranches remove
@@ -306,7 +306,6 @@ export default [
             "packages/app/src/auth/client.ts",
             "packages/app/src/auth/syncClient.ts",
             "packages/app/src/auth/useSyncController.ts",
-            "packages/app/src/drillLink.ts",
             "packages/app/src/lib.ts",
             "packages/app/src/locales/en-US.ts",
             "packages/app/src/locales/en-XA.ts",
@@ -324,7 +323,6 @@ export default [
             "packages/app/src/screens/VersesScreen.tsx",
             "packages/app/src/screens/reviewPageModel.ts",
             "packages/app/src/shellTabs.tsx",
-            "packages/app/src/tabs.ts",
             "packages/app/src/tamaguiConfig.ts",
             "packages/client/src/BoundedList.tsx",
             "packages/client/src/ChunkErrorBoundary.tsx",
@@ -339,13 +337,10 @@ export default [
             "packages/client/src/reactNativeStub.ts",
             "packages/client/src/spudlyUiStub.ts",
             "packages/client/src/storage.ts",
-            "packages/client/src/storeEntries.ts",
             "packages/client/src/syncClient.ts",
             "packages/client/src/syncController.ts",
             "packages/client/src/syncInternals.ts",
-            "packages/client/src/syncMerge.ts",
             "packages/client/src/syncRun.ts",
-            "packages/client/src/tabIconsById.ts",
             "packages/client/src/voice.ts",
             "packages/client/src/voiceForms.ts",
             "packages/client/src/voicePages.ts",
@@ -387,7 +382,6 @@ export default [
             "packages/web/src/lib/gospel.ts",
             "packages/web/src/lib/storage.ts",
             "packages/web/src/lib/sync.ts",
-            "packages/web/src/lib/tabRouting.ts",
             "packages/web/src/lib/useAnchorRouting.ts",
             "packages/web/src/lib/useSyncController.ts",
             "packages/web/src/locales/en-US.ts",
