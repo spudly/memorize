@@ -283,8 +283,8 @@ export default [
     // 1.1.0 folds spudly/require-colocated-files into `base` at 'warn'
     // with no options, so this block re-states the rule with the
     // `ignore` option carrying today's known gaps. The list is the
-    // union of the missingUnitTest (89) and missingStory (40) lists
-    // in scripts/coverageAllowlist.json — 91 modules, because the
+    // union of the missingUnitTest (83) and missingStory (40) lists
+    // in scripts/coverageAllowlist.json — 85 modules, because the
     // rule's `ignore` is per-module: listing a module suppresses
     // both its test and story reports, so a module missing only
     // one of the two must still be listed. Backfill tranches remove
@@ -333,18 +333,14 @@ export default [
             "packages/client/src/StatusMessage.tsx",
             "packages/client/src/authStore.ts",
             "packages/client/src/authSupabase.ts",
-            "packages/client/src/reactNativeStub.ts",
             "packages/client/src/spudlyUiStub.ts",
             "packages/client/src/syncClient.ts",
             "packages/client/src/syncController.ts",
             "packages/client/src/syncRun.ts",
-            "packages/client/src/voice.ts",
             "packages/client/src/voicePages.ts",
             "packages/client/src/voiceRecipes.ts",
             "packages/client/src/voiceWidgets.ts",
             "packages/server/src/app.ts",
-            "packages/server/src/db/pool.ts",
-            "packages/server/src/middleware/requireAuth.ts",
             "packages/server/src/pgSyncStore.ts",
             "packages/server/src/supabase.ts",
             "packages/server/src/syncRoutes.ts",
@@ -374,7 +370,6 @@ export default [
             "packages/web/src/components/shellFooter.ts",
             "packages/web/src/lib/auth.ts",
             "packages/web/src/lib/gospel.ts",
-            "packages/web/src/lib/storage.ts",
             "packages/web/src/lib/sync.ts",
             "packages/web/src/lib/useAnchorRouting.ts",
             "packages/web/src/lib/useSyncController.ts",
@@ -387,7 +382,6 @@ export default [
             "packages/web/src/pages/legal/consentPreferencesContentContinued.ts",
             "packages/web/src/pages/legal/privacyPolicyContent.ts",
             "packages/web/src/pages/legal/privacyPolicyContentContinued.ts",
-            "packages/web/src/pages/legal/privacyPolicyHelpers.ts",
             "packages/web/src/pages/legal/termsOfServiceContent.ts",
             "packages/web/src/pages/legal/termsOfServiceContentContinued.ts",
             "packages/web/src/tamaguiConfig.ts",

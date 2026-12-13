@@ -31,7 +31,7 @@
     "dev": "vite",
     "lint": "eslint src --max-warnings 0",
     "preview": "vite preview",
-    "test": "npm run i18n:check && lingui compile --strict && tsx --test src/components/*.test.ts src/lib/*.test.ts src/locales/*.test.ts vite.config.test.ts",
+    "test": "npm run i18n:check && lingui compile --strict && tsx --test src/components/*.test.ts src/lib/*.test.ts src/pages/legal/*.test.ts src/locales/*.test.ts vite.config.test.ts",
     "test:e2e": "playwright test --config ../../playwright.config.ts",
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit",
     "i18n:extract": "lingui extract && lingui compile",
