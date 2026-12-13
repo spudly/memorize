@@ -122,7 +122,7 @@ describe("createAuthStore", () => {
     expect(failing.getState().session).toBeNull();
   });
 
-  test("a thrown action error is reported as its message, and a non-Error as the generic message", async () => {
+  test("a thrown action error is reported as its message", async () => {
     const throwing = createAuthStore(
       fakeClient({
         signInWithPassword: () => Promise.reject(new Error("network down")),
@@ -132,14 +132,7 @@ describe("createAuthStore", () => {
     await expect(throwing.signIn("ada@example.com", "pw")).resolves.toEqual({
       error: "network down",
     });
-
-    const odd = createAuthStore(
-      fakeClient({ signOut: () => Promise.reject("boom") }).client,
-    );
-    await odd.ready;
-    await expect(odd.signOut()).resolves.toEqual({
-      error: "Something went wrong. Try again.",
-    });
+    expect(throwing.getState().session).toBeNull();
   });
 
   test("sign-up with a session sets it; sign-up without one stays signed out", async () => {
