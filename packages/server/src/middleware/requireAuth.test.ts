@@ -16,7 +16,7 @@ type Harness = {
 
 function harness(verifyToken: VerifyToken): Harness {
   const state: Harness = {
-    req: { headers: {} } as AuthedRequest,
+    req: { headers: {} } as unknown as AuthedRequest,
     statusCode: null,
     body: null,
     nextCalls: [],
@@ -46,7 +46,7 @@ function harness(verifyToken: VerifyToken): Harness {
 const user = { id: "user-1", email: "person@example.com" } as User;
 
 test("a missing Authorization header is a 401 and next is not called", async () => {
-  const h = harness(async () => user);
+  const h = harness(() => Promise.resolve(user));
   await h.run();
   assert.equal(h.statusCode, 401);
   assert.deepEqual(h.body, { error: "Missing authorization token" });
@@ -55,7 +55,7 @@ test("a missing Authorization header is a 401 and next is not called", async () 
 
 test("a non-Bearer or tokenless header is a 401", async () => {
   for (const header of ["Basic abc123", "Bearer", "Bearer ", "bearer abc123"]) {
-    const h = harness(async () => user);
+    const h = harness(() => Promise.resolve(user));
     await h.run(header);
     assert.equal(h.statusCode, 401, header);
     assert.deepEqual(h.body, { error: "Missing authorization token" });
@@ -65,16 +65,16 @@ test("a non-Bearer or tokenless header is a 401", async () => {
 
 test("the bearer token is passed to the verifier exactly as sent", async () => {
   const seen: string[] = [];
-  const h = harness(async (token) => {
+  const h = harness((token) => {
     seen.push(token);
-    return user;
+    return Promise.resolve(user);
   });
   await h.run("Bearer token-123");
   assert.deepEqual(seen, ["token-123"]);
 });
 
 test("a token the verifier rejects is a 401 Invalid or expired token", async () => {
-  const h = harness(async () => null);
+  const h = harness(() => Promise.resolve(null));
   await h.run("Bearer stale-token");
   assert.equal(h.statusCode, 401);
   assert.deepEqual(h.body, { error: "Invalid or expired token" });
@@ -83,16 +83,14 @@ test("a token the verifier rejects is a 401 Invalid or expired token", async () 
 
 test("a verifier error is handed to next and no response is written", async () => {
   const failure = new Error("jwks unreachable");
-  const h = harness(async () => {
-    throw failure;
-  });
+  const h = harness(() => Promise.reject(failure));
   await h.run("Bearer token-123");
   assert.equal(h.statusCode, null);
   assert.deepEqual(h.nextCalls, [failure]);
 });
 
 test("a verified user is attached to the request and next runs with no error", async () => {
-  const h = harness(async () => user);
+  const h = harness(() => Promise.resolve(user));
   await h.run("Bearer token-123");
   assert.equal(h.statusCode, null);
   assert.equal(h.req.userId, "user-1");
@@ -101,7 +99,7 @@ test("a verified user is attached to the request and next runs with no error", a
 });
 
 test("a verified user with no email attaches an empty email string", async () => {
-  const h = harness(async () => ({ id: "user-2" }) as User);
+  const h = harness(() => Promise.resolve({ id: "user-2" } as User));
   await h.run("Bearer token-123");
   assert.equal(h.req.userId, "user-2");
   assert.equal(h.req.userEmail, "");

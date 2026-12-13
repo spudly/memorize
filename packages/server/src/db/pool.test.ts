@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { ServerEnv } from "../env.ts";
+
 import { createPool } from "./pool.ts";
 
 const env: ServerEnv = {
