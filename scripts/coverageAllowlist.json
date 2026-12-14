@@ -70,12 +70,6 @@
     "packages/web/src/pages/ConsentPreferencesPage.tsx",
     "packages/web/src/pages/PrivacyPolicyPage.tsx",
     "packages/web/src/pages/TermsOfServicePage.tsx",
-    "packages/web/src/pages/legal/consentPreferencesContent.ts",
-    "packages/web/src/pages/legal/consentPreferencesContentContinued.ts",
-    "packages/web/src/pages/legal/privacyPolicyContent.ts",
-    "packages/web/src/pages/legal/privacyPolicyContentContinued.ts",
-    "packages/web/src/pages/legal/termsOfServiceContent.ts",
-    "packages/web/src/pages/legal/termsOfServiceContentContinued.ts",
     "packages/web/src/tamaguiConfig.ts"
   ],
   "missingStory": [
