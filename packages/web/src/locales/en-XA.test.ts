@@ -27,7 +27,7 @@ function assertMessageParts(parts: unknown, id: string): void {
       for (const piece of part.slice(1)) {
         if (typeof piece === "string") continue;
         assert.ok(piece !== null && typeof piece === "object" && !Array.isArray(piece), `catalog entry "${id}" carries a malformed element`);
-        for (const option of Object.values(piece)) assertMessageParts(option, id);
+        for (const option of Object.values(piece as Record<string, unknown>)) assertMessageParts(option, id);
       }
     }
   }
