@@ -13,13 +13,26 @@ await test("the en-XA catalog is non-empty", () => {
   assert.ok(Object.keys(messages).length > 0);
 });
 
-await test("every en-XA entry is a non-empty list of non-empty strings", () => {
-  for (const [id, value] of Object.entries(messages)) {
-    assert.ok(Array.isArray(value), `catalog entry "${id}" is not a list`);
-    assert.ok(value.length > 0, `catalog entry "${id}" is empty`);
-    for (const part of value) {
-      assert.equal(typeof part, "string", `catalog entry "${id}" carries a non-string part`);
+function assertMessageParts(parts: unknown, id: string): void {
+  assert.ok(Array.isArray(parts), `catalog entry "${id}" is not a list`);
+  assert.ok(parts.length > 0, `catalog entry "${id}" is empty`);
+  for (const part of parts) {
+    if (typeof part === "string") {
       assert.notEqual(part, "", `catalog entry "${id}" carries an empty part`);
+    } else {
+      // Compiled Lingui entries carry placeholders and plurals as element
+      // arrays, not plain strings — validate their shape recursively.
+      assert.ok(Array.isArray(part), `catalog entry "${id}" carries a malformed part`);
+      assert.equal(typeof part[0], "string", `catalog entry "${id}" element lacks a name`);
+      for (const piece of part.slice(1)) {
+        if (typeof piece === "string") continue;
+        assert.ok(piece !== null && typeof piece === "object" && !Array.isArray(piece), `catalog entry "${id}" carries a malformed element`);
+        for (const option of Object.values(piece)) assertMessageParts(option, id);
+      }
     }
   }
+}
+
+await test("every en-XA entry is a non-empty list of valid message parts", () => {
+  for (const [id, value] of Object.entries(messages)) assertMessageParts(value, id);
 });
