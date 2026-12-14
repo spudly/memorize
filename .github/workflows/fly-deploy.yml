@@ -43,13 +43,17 @@ jobs:
         # The VITE_* build args are inlined into the web bundle the
         # image builds (#198): the web app talks to this same origin
         # for sync, and to Supabase with the public anon key.
+        # NODE_AUTH_TOKEN is the BuildKit secret the Dockerfile mounts
+        # for the npm ci that fetches @spudly/ui from GitHub Packages.
         run: |
           flyctl deploy --remote-only \
             --build-arg "VITE_SUPABASE_URL=${VITE_SUPABASE_URL}" \
             --build-arg "VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}" \
-            --build-arg "VITE_SERVER_URL=${VITE_SERVER_URL}"
+            --build-arg "VITE_SERVER_URL=${VITE_SERVER_URL}" \
+            --build-secret "NODE_AUTH_TOKEN=${NODE_AUTH_TOKEN}"
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_SERVER_URL: https://emindray.fly.dev
