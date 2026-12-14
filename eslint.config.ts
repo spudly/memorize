@@ -283,8 +283,8 @@ export default [
     // 1.1.0 folds spudly/require-colocated-files into `base` at 'warn'
     // with no options, so this block re-states the rule with the
     // `ignore` option carrying today's known gaps. The list is the
-    // union of the missingUnitTest (71) and missingStory (40) lists
-    // in scripts/coverageAllowlist.json — 73 modules, because the
+    // union of the missingUnitTest (65) and missingStory (40) lists
+    // in scripts/coverageAllowlist.json — 67 modules, because the
     // rule's `ignore` is per-module: listing a module suppresses
     // both its test and story reports, so a module missing only
     // one of the two must still be listed. Backfill tranches remove
@@ -336,9 +336,7 @@ export default [
             "packages/client/src/syncController.ts",
             "packages/server/src/app.ts",
             "packages/server/src/pgSyncStore.ts",
-            "packages/server/src/supabase.ts",
             "packages/server/src/syncRoutes.ts",
-            "packages/server/src/syncStore.ts",
             "packages/types/src/index.ts",
             "packages/web/api/[...path].ts",
             "packages/web/api/_handler.ts",
@@ -361,14 +359,10 @@ export default [
             "packages/web/src/components/SignUpView.tsx",
             "packages/web/src/components/SyncSection.tsx",
             "packages/web/src/components/VersesTab.tsx",
-            "packages/web/src/components/shellFooter.ts",
             "packages/web/src/lib/auth.ts",
             "packages/web/src/lib/gospel.ts",
             "packages/web/src/lib/sync.ts",
-            "packages/web/src/lib/useAnchorRouting.ts",
             "packages/web/src/lib/useSyncController.ts",
-            "packages/web/src/locales/en-US.ts",
-            "packages/web/src/locales/en-XA.ts",
             "packages/web/src/pages/ConsentPreferencesPage.tsx",
             "packages/web/src/pages/PrivacyPolicyPage.tsx",
             "packages/web/src/pages/TermsOfServicePage.tsx",
