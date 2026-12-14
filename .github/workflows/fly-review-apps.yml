@@ -56,16 +56,21 @@ jobs:
           GOSPEL_ENGINE_API_KEY: ${{ secrets.GOSPEL_ENGINE_API_KEY }}
 
       - name: Deploy the review app
+        # The Dockerfile mounts NODE_AUTH_TOKEN as a BuildKit secret for
+        # the npm ci that fetches @spudly/ui from GitHub Packages — the
+        # repo's PACKAGES_READ_TOKEN secret, same as Eciperay's deploys.
         run: |
           flyctl deploy --remote-only \
             --config fly.toml \
             --app "pr-${{ github.event.number }}-emindray" \
             --build-arg "VITE_SUPABASE_URL=${VITE_SUPABASE_URL}" \
             --build-arg "VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}" \
-            --build-arg "VITE_SERVER_URL=https://pr-${{ github.event.number }}-emindray.fly.dev"
+            --build-arg "VITE_SERVER_URL=https://pr-${{ github.event.number }}-emindray.fly.dev" \
+            --build-secret "NODE_AUTH_TOKEN=${NODE_AUTH_TOKEN}"
           echo "Preview: https://pr-${{ github.event.number }}-emindray.fly.dev" >> "${GITHUB_STEP_SUMMARY}"
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 

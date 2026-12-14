@@ -15,7 +15,14 @@ COPY packages/web/package.json packages/web/
 COPY packages/app/package.json packages/app/
 COPY packages/server/package.json packages/server/
 
-RUN npm ci --ignore-scripts --legacy-peer-deps \
+# @spudly/ui is served from GitHub Packages and needs an auth token, even
+# though the package is public. The token arrives as a BuildKit secret
+# (flyctl --build-secret NODE_AUTH_TOKEN) and is mounted only for the
+# npm ci step below, so it never lands in an image layer; this .npmrc
+# holds just the ${NODE_AUTH_TOKEN} placeholder.
+RUN printf '@spudly:registry=https://npm.pkg.github.com/\n//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}\n' > .npmrc
+
+RUN --mount=type=secret,id=NODE_AUTH_TOKEN,env=NODE_AUTH_TOKEN npm ci --ignore-scripts --legacy-peer-deps \
   --workspace=@emindray/web \
   --workspace=@emindray/client \
   --workspace=@emindray/types \
@@ -54,7 +61,12 @@ COPY packages/web/package.json packages/web/
 COPY packages/app/package.json packages/app/
 COPY packages/server/package.json packages/server/
 
-RUN npm ci --omit=dev --ignore-scripts --legacy-peer-deps --workspace=@emindray/server --include-workspace-root
+# @spudly/ui is served from GitHub Packages and needs an auth token —
+# same BuildKit-secret pattern as the build stage above: the token is
+# mounted only for this npm ci step and never lands in a layer.
+RUN printf '@spudly:registry=https://npm.pkg.github.com/\n//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}\n' > .npmrc
+
+RUN --mount=type=secret,id=NODE_AUTH_TOKEN,env=NODE_AUTH_TOKEN npm ci --omit=dev --ignore-scripts --legacy-peer-deps --workspace=@emindray/server --include-workspace-root
 
 COPY packages/server packages/server
 COPY --from=build /app/packages/web/dist packages/web/dist
