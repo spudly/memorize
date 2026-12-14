@@ -20,15 +20,16 @@ await test("every section of privacyPolicySections has at least one block, and e
   for (const section of privacyPolicySections) {
     assert.ok(section.blocks.length > 0, `section "${section.title}" has no blocks`);
     for (const block of section.blocks) {
-      assert.ok(block.type === "paragraph" || block.type === "list", `unexpected block type in "${section.title}"`);
+      assert.ok(["paragraph", "list"].includes(block.type), `unexpected block type in "${section.title}"`);
     }
   }
 });
 
 await test("the last section of privacyPolicySections is Contact us and carries the legal contact link", () => {
-  const contact = privacyPolicySections[privacyPolicySections.length - 1];
-  assert.equal(contact?.title, "Contact us");
-  const spans = (contact?.blocks ?? []).flatMap((block) => (block.type === "paragraph" ? block.spans : []));
+  const contact = privacyPolicySections.at(-1);
+  assert.ok(contact);
+  assert.equal(contact.title, "Contact us");
+  const spans = contact.blocks.flatMap((block) => (block.type === "paragraph" ? block.spans : []));
   const link = spans.find((span) => span.type === "link");
   assert.deepEqual(link, {
     type: "link",
