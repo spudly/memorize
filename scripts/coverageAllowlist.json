@@ -1,11 +1,5 @@
 {
   "missingUnitTest": [
-    "packages/app/src/screens/ForgotPasswordScreen.tsx",
-    "packages/app/src/screens/ResetPasswordScreen.tsx",
-    "packages/app/src/screens/SearchScreen.tsx",
-    "packages/app/src/screens/SettingsScreen.tsx",
-    "packages/app/src/screens/SignInScreen.tsx",
-    "packages/app/src/screens/SignUpScreen.tsx",
     "packages/app/src/screens/SyncSection.tsx",
     "packages/app/src/screens/VersesScreen.tsx",
     "packages/app/src/shellTabs.tsx",
