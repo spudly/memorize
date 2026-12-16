@@ -29,6 +29,12 @@ type TestElement = {
   props: Record<string, unknown>;
 };
 
+function at<T>(items: readonly T[], index: number): T {
+  const item = items[index];
+  assert.ok(item !== undefined, `expected an element at index ${String(index)}`);
+  return item;
+}
+
 function renderSlot(props: LazySlotProps): TestElement {
   return LazySlot(props);
 }
@@ -68,10 +74,10 @@ test("the Suspense fallback is the busy skeleton panel with the neutral bones in
   );
   const bones = fallback.props.children as TestElement[];
   assert.equal(bones.length, 3);
-  assert.equal(bones[0].type, BoxSkeleton);
-  assert.equal(bones[0].props.height, 120, "the large box bone leads");
-  assert.equal(bones[1].type, TextSkeleton);
-  assert.equal(bones[1].props.lines, 3, "three text lines follow");
-  assert.equal(bones[2].type, BoxSkeleton);
-  assert.equal(bones[2].props.height, 80, "the second box bone closes the fallback");
+  assert.equal(at(bones, 0).type, BoxSkeleton);
+  assert.equal(at(bones, 0).props.height, 120, "the large box bone leads");
+  assert.equal(at(bones, 1).type, TextSkeleton);
+  assert.equal(at(bones, 1).props.lines, 3, "three text lines follow");
+  assert.equal(at(bones, 2).type, BoxSkeleton);
+  assert.equal(at(bones, 2).props.height, 80, "the second box bone closes the fallback");
 });

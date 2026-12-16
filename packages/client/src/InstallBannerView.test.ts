@@ -27,6 +27,12 @@ type TestElement = {
   props: Record<string, unknown>;
 };
 
+function at<T>(items: readonly T[], index: number): T {
+  const item = items[index];
+  assert.ok(item !== undefined, `expected an element at index ${String(index)}`);
+  return item;
+}
+
 const LINKS = [
   { label: "App Store", href: "https://apps.example/ios" },
   { label: "Google Play", href: "https://play.example/android" },
@@ -64,14 +70,14 @@ test("the message row leads with the message text, then one link per store link"
   assert.equal(text.props.children, "Get the app:");
   const links = parts[1] as TestElement[];
   assert.equal(links.length, 2);
-  assert.equal(links[0].type, TextLink);
-  assert.equal(links[0].props.href, "https://apps.example/ios");
-  assert.equal(links[0].props.children, "App Store");
-  assert.equal(links[0].key, "https://apps.example/ios", "each link is keyed by its href");
-  assert.equal(links[1].type, TextLink);
-  assert.equal(links[1].props.href, "https://play.example/android");
-  assert.equal(links[1].props.children, "Google Play");
-  assert.equal(links[1].key, "https://play.example/android");
+  assert.equal(at(links, 0).type, TextLink);
+  assert.equal(at(links, 0).props.href, "https://apps.example/ios");
+  assert.equal(at(links, 0).props.children, "App Store");
+  assert.equal(at(links, 0).key, "https://apps.example/ios", "each link is keyed by its href");
+  assert.equal(at(links, 1).type, TextLink);
+  assert.equal(at(links, 1).props.href, "https://play.example/android");
+  assert.equal(at(links, 1).props.children, "Google Play");
+  assert.equal(at(links, 1).key, "https://play.example/android");
 });
 
 test("an empty links list renders the message text alone", () => {
