@@ -213,14 +213,16 @@ test("push merges a verse against its live row before upserting", async () => {
   });
   const result = await store.push("user-1", { verses: [incoming], tombstones: [], settings: null });
   const merged = result.verses[0];
-  assert.equal(merged?.reviewsCompleted, 5, "progress never moves backwards");
-  assert.equal(merged?.status, "memorized", "memorized on either side wins");
+  assert.ok(merged);
+  assert.equal(merged.reviewsCompleted, 5, "progress never moves backwards");
+  assert.equal(merged.status, "memorized", "memorized on either side wins");
   const upsert = calls.find(({ sql }) => sql === UPSERT_VERSE_SQL);
-  assert.equal(upsert?.params[6], "memorized");
-  assert.equal(upsert?.params[11], 5);
-  assert.equal(upsert?.params[12], "2026-01-14T00:00:00.000Z", "the later review wins");
+  assert.ok(upsert);
+  assert.equal(upsert.params[6], "memorized");
+  assert.equal(upsert.params[11], 5);
+  assert.equal(upsert.params[12], "2026-01-14T00:00:00.000Z", "the later review wins");
   assert.equal(
-    upsert?.params[13],
+    upsert.params[13],
     "2026-01-15T00:00:00.000Z",
     "the next review is recomputed one interval day after the last review",
   );

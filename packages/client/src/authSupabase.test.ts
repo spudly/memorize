@@ -138,8 +138,9 @@ test("a missing email and expiry fall back to null in the mapped session", async
   const client = createSupabaseAuthClient(fake.client);
   const { session, error } = await client.getSession();
   assert.equal(error, null);
-  assert.deepEqual(session?.user, { id: "user-2", email: null });
-  assert.equal(session?.expires_at, null);
+  assert.ok(session);
+  assert.deepEqual(session.user, { id: "user-2", email: null });
+  assert.equal(session.expires_at, null);
 });
 
 test("a null session crosses as null and an error crosses as its message", async () => {
