@@ -1,11 +1,5 @@
 {
-  "missingUnitTest": [
-    "packages/web/src/lib/useSyncController.ts",
-    "packages/web/src/pages/ConsentPreferencesPage.tsx",
-    "packages/web/src/pages/PrivacyPolicyPage.tsx",
-    "packages/web/src/pages/TermsOfServicePage.tsx",
-    "packages/web/src/tamaguiConfig.ts"
-  ],
+  "missingUnitTest": [],
   "missingStory": [
     "packages/app/src/App.tsx",
     "packages/app/src/auth/AuthProvider.tsx",
