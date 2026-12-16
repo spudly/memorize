@@ -284,8 +284,8 @@ export default [
     // 1.1.0 folds spudly/require-colocated-files into `base` at 'warn'
     // with no options, so this block re-states the rule with the
     // `ignore` option carrying today's known gaps. The list is the
-    // union of the missingUnitTest (29) and missingStory (40) lists
-    // in scripts/coverageAllowlist.json — 51 modules, because the
+    // union of the missingUnitTest (23) and missingStory (40) lists
+    // in scripts/coverageAllowlist.json — 47 modules, because the
     // rule's `ignore` is per-module: listing a module suppresses
     // both its test and story reports, so a module missing only
     // one of the two must still be listed. Backfill tranches remove
@@ -323,10 +323,6 @@ export default [
             "packages/client/src/LazySlot.tsx",
             "packages/client/src/LoadingScope.tsx",
             "packages/client/src/StatusMessage.tsx",
-            "packages/web/api/[...path].ts",
-            "packages/web/api/_handler.ts",
-            "packages/web/scripts/assetsRegistryStub.ts",
-            "packages/web/scripts/svgSoundModuleStub.ts",
             "packages/web/src/App.tsx",
             "packages/web/src/auth/AuthProvider.tsx",
             "packages/web/src/auth/AuthSurface.tsx",
