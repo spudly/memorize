@@ -1,11 +1,5 @@
 {
   "missingUnitTest": [
-    "packages/client/src/ConsentBannerView.tsx",
-    "packages/client/src/EmptyState.tsx",
-    "packages/client/src/InstallBannerView.tsx",
-    "packages/client/src/LazySlot.tsx",
-    "packages/client/src/LoadingScope.tsx",
-    "packages/client/src/StatusMessage.tsx",
     "packages/client/src/authSupabase.ts",
     "packages/client/src/spudlyUiStub.ts",
     "packages/server/src/app.ts",
