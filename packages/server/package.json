@@ -18,7 +18,7 @@
     "dotenv": "^18.0.10",
     "express": "^5.0.0",
     "pg": "^8.0.0",
-    "tsx": "^4.0.0"
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
