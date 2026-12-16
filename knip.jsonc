@@ -65,7 +65,13 @@
       // expo-updates is reported from app.json by knip's Expo plugin,
       // but the app configures no updates service and no code imports
       // it; the SDK's built-in updates module needs no direct dep.
-      "ignoreDependencies": ["expo-updates"],
+      // @react-native-picker/picker is never imported by app code by
+      // name either: @spudly/ui uses it, and it is declared directly
+      // here so React Native 0.88 codegen/autolinking discovers its
+      // codegenConfig from the app's direct dependencies (#240) —
+      // as a transitive-only dep its component config was not found
+      // and the Android release bundle failed.
+      "ignoreDependencies": ["expo-updates", "@react-native-picker/picker"],
     },
   },
 }

@@ -1,11 +1,5 @@
 {
   "missingUnitTest": [
-    "packages/app/src/screens/SyncSection.tsx",
-    "packages/app/src/screens/VersesScreen.tsx",
-    "packages/app/src/shellTabs.tsx",
-    "packages/app/src/tamaguiConfig.ts",
-    "packages/client/src/BoundedList.tsx",
-    "packages/client/src/ChunkErrorBoundary.tsx",
     "packages/client/src/authSupabase.ts",
     "packages/client/src/spudlyUiStub.ts",
     "packages/server/src/app.ts",
