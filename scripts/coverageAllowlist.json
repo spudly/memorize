@@ -2,11 +2,6 @@
   "missingUnitTest": [],
   "missingStory": [
     "packages/app/src/App.tsx",
-    "packages/app/src/auth/AuthProvider.tsx",
-    "packages/app/src/auth/AuthSurface.tsx",
-    "packages/app/src/screens/DrillScreen.tsx",
-    "packages/app/src/screens/ExportSection.tsx",
-    "packages/app/src/screens/ForgotPasswordScreen.tsx",
     "packages/app/src/screens/ResetPasswordScreen.tsx",
     "packages/app/src/screens/ReviewScreen.tsx",
     "packages/app/src/screens/SearchScreen.tsx",
