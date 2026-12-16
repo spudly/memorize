@@ -21,17 +21,19 @@ const meta: Meta<typeof SyncSection> = {
 export default meta;
 type Story = StoryObj<typeof SyncSection>;
 
+function unsubscribe() {
+  // No listeners in the double.
+}
+
 function controllerDouble(state: SyncControllerState): SyncController {
   return {
     getState: () => state,
-    subscribe: () => () => {
-      // No listeners in the double.
-    },
+    subscribe: () => unsubscribe,
     syncNow: () => Promise.resolve(true),
     dispose: () => {
       // Nothing to dispose in the double.
     },
-  } as unknown as SyncController;
+  };
 }
 
 /** Before any sync: the title and the not-synced line, the trigger idle. */

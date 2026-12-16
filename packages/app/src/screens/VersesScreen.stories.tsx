@@ -26,37 +26,36 @@ const meta: Meta<typeof VersesScreen> = {
 export default meta;
 type Story = StoryObj<typeof VersesScreen>;
 
+const VERSES = [
+  {
+    verse: {
+      id: "practice-passage-1",
+      reference: "Practice Passage 1",
+      text: "The old lighthouse keeper climbed the spiral stairs each evening.",
+    },
+    status: "learning",
+    addedAt: "2026-11-01T00:00:00.000Z",
+    drillRound: 0,
+    drillPeeks: 0,
+    reviewsCompleted: 1,
+    nextReviewAt: "2026-12-20T00:00:00.000Z",
+  },
+  {
+    verse: {
+      id: "practice-passage-2",
+      reference: "Practice Passage 2",
+      text: "The ferry crossed the harbor at dawn, before the gulls woke.",
+    },
+    status: "memorized",
+    addedAt: "2026-11-02T00:00:00.000Z",
+    drillRound: 3,
+    drillPeeks: 1,
+    reviewsCompleted: 5,
+  },
+];
+
 function storeDouble(options: { withVerses?: boolean } = {}): MemorizeStore {
-  const verses =
-    options.withVerses === false
-      ? []
-      : [
-          {
-            verse: {
-              id: "practice-passage-1",
-              reference: "Practice Passage 1",
-              text: "The old lighthouse keeper climbed the spiral stairs each evening.",
-            },
-            status: "learning",
-            addedAt: "2026-11-01T00:00:00.000Z",
-            drillRound: 0,
-            drillPeeks: 0,
-            reviewsCompleted: 1,
-            nextReviewAt: "2026-12-20T00:00:00.000Z",
-          },
-          {
-            verse: {
-              id: "practice-passage-2",
-              reference: "Practice Passage 2",
-              text: "The ferry crossed the harbor at dawn, before the gulls woke.",
-            },
-            status: "memorized",
-            addedAt: "2026-11-02T00:00:00.000Z",
-            drillRound: 3,
-            drillPeeks: 1,
-            reviewsCompleted: 5,
-          },
-        ];
+  const verses = options.withVerses === false ? [] : VERSES;
   return {
     getState: () => ({ data: { verses, settings: {}, updatedAt: "2026-11-01T00:00:00.000Z" } }),
     actions: {

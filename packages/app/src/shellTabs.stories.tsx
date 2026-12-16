@@ -27,34 +27,36 @@ import { shellTabs } from "./shellTabs";
  * nextReviewAt is long past, as in the ReviewScreen
  * stories).
  */
+const VERSES = [
+  {
+    verse: {
+      id: "practice-passage-1",
+      reference: "Practice Passage 1",
+      text: "The old lighthouse keeper climbed the spiral stairs each evening.",
+    },
+    status: "learning",
+    addedAt: "2026-11-01T00:00:00.000Z",
+    drillRound: 0,
+    drillPeeks: 0,
+    reviewsCompleted: 1,
+    nextReviewAt: "2020-01-01T00:00:00.000Z",
+  },
+  {
+    verse: {
+      id: "practice-passage-2",
+      reference: "Practice Passage 2",
+      text: "The ferry crossed the harbor at dawn, before the gulls woke.",
+    },
+    status: "memorized",
+    addedAt: "2026-11-02T00:00:00.000Z",
+    drillRound: 3,
+    drillPeeks: 1,
+    reviewsCompleted: 5,
+  },
+];
+
 function storeDouble(): MemorizeStore {
-  const verses = [
-    {
-      verse: {
-        id: "practice-passage-1",
-        reference: "Practice Passage 1",
-        text: "The old lighthouse keeper climbed the spiral stairs each evening.",
-      },
-      status: "learning",
-      addedAt: "2026-11-01T00:00:00.000Z",
-      drillRound: 0,
-      drillPeeks: 0,
-      reviewsCompleted: 1,
-      nextReviewAt: "2020-01-01T00:00:00.000Z",
-    },
-    {
-      verse: {
-        id: "practice-passage-2",
-        reference: "Practice Passage 2",
-        text: "The ferry crossed the harbor at dawn, before the gulls woke.",
-      },
-      status: "memorized",
-      addedAt: "2026-11-02T00:00:00.000Z",
-      drillRound: 3,
-      drillPeeks: 1,
-      reviewsCompleted: 5,
-    },
-  ];
+  const verses = VERSES;
   return {
     getState: () => ({ data: { verses, settings: {}, updatedAt: "2026-11-01T00:00:00.000Z" } }),
     actions: {
@@ -70,17 +72,19 @@ const dataSourceDouble: ScriptureDataSource = {
   getVerse: () => Promise.reject(new Error("No verse in the fixture data source.")),
 };
 
+function unsubscribe() {
+  // No listeners in the double.
+}
+
 function syncControllerDouble(): SyncController {
   return {
     getState: () => ({ lastSyncedAt: null, isSyncing: false, error: null }),
-    subscribe: () => () => {
-      // No listeners in the double.
-    },
+    subscribe: () => unsubscribe,
     syncNow: () => Promise.resolve(true),
     dispose: () => {
       // Nothing to dispose in the double.
     },
-  } as unknown as SyncController;
+  };
 }
 
 function Shell({ activeTabId }: { activeTabId: string }) {
