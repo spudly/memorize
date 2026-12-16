@@ -1,11 +1,5 @@
 {
   "missingUnitTest": [
-    "packages/web/src/auth/AuthSurface.tsx",
-    "packages/web/src/auth/useAuthAction.ts",
-    "packages/web/src/components/DrillView.tsx",
-    "packages/web/src/components/EmailConfirmationView.tsx",
-    "packages/web/src/components/ExportSection.tsx",
-    "packages/web/src/components/ForgotPasswordView.tsx",
     "packages/web/src/components/ResetPasswordView.tsx",
     "packages/web/src/components/ReviewTab.tsx",
     "packages/web/src/components/SearchTab.tsx",
