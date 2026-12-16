@@ -21,7 +21,6 @@
 import assert from "node:assert/strict";
 
 import { FlatList, View } from "./reactNativeStub";
-
 import { BoundedList, type BoundedListProps } from "./BoundedList";
 
 type TestElement = {
@@ -41,7 +40,7 @@ function baseProps(overrides: Partial<BoundedListProps<string>> = {}): BoundedLi
 }
 
 function renderList(overrides: Partial<BoundedListProps<string>> = {}): TestElement {
-  return BoundedList(baseProps(overrides)) as unknown as TestElement;
+  return BoundedList(baseProps(overrides));
 }
 
 function separatorElement(tree: TestElement): TestElement {

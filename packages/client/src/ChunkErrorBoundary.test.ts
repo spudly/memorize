@@ -98,7 +98,7 @@ test("a caller-supplied onReload puts the reload action on the fallback and pres
   const actions = tree.props.actions as { label: string; onPress: () => void }[];
   assert.equal(actions.length, 1);
   assert.equal(actions[0]?.label, "Reload the app");
-  actions[0]?.onPress();
+  actions[0].onPress();
   assert.equal(reloads, 1, "the action performs the caller-supplied recovery");
 });
 

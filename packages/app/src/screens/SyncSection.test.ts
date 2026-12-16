@@ -64,7 +64,9 @@ function controllerDouble(state: SyncControllerState) {
   const syncNow = jest.fn(() => Promise.resolve(true));
   const controller = {
     getState: () => state,
-    subscribe: jest.fn(() => () => undefined),
+    subscribe: jest.fn(() => () => {
+      // No listeners in the double.
+    }),
     syncNow,
     dispose: jest.fn(),
   } as unknown as SyncController;
