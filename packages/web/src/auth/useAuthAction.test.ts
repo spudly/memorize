@@ -19,7 +19,7 @@ import * as realReact from "react";
 const slots: unknown[] = [];
 let cursor = 0;
 
-function useStateFake<T>(initial: T): [T, (next: T) => void] {
+function stateDouble<T>(initial: T): [T, (next: T) => void] {
   const index = cursor;
   cursor += 1;
   if (!(index in slots)) {
@@ -32,13 +32,14 @@ function useStateFake<T>(initial: T): [T, (next: T) => void] {
 }
 
 mock.module("react", {
-  exports: { ...realReact, useState: useStateFake },
+  exports: { ...realReact, useState: stateDouble },
 });
 
 const { useAuthAction } = await import("./useAuthAction");
 
 const renderHook = (onSuccess?: () => void): ReturnType<typeof useAuthAction> => {
   cursor = 0;
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- renderHook is this suite's render harness, not a component: it calls the hook under test unconditionally at its top level, exactly as a component body would, so each call is one render against the slot double.
   return useAuthAction(onSuccess);
 };
 

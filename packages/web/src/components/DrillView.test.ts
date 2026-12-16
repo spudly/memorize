@@ -110,13 +110,13 @@ await test("a found verse renders the ready state at its persisted round with th
   );
   const expectedBlanks = blankedIndices(words.length, 2, "v-1");
   assert.equal(expectedBlanks.size, 3, "round 2 blanks 35% of ten words, floored");
-  words.forEach((word, index) => {
+  for (const [index, word] of words.entries()) {
     if (expectedBlanks.has(index)) {
       assert.deepEqual(word.blank, { revealed: false }, `word ${index} is an unrevealed blank`);
     } else {
       assert.equal(word.blank, undefined, `word ${index} is bare`);
     }
-  });
+  }
 });
 
 await test("round zero blanks nothing and the final round flags isFinalRound", () => {

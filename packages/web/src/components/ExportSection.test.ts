@@ -28,7 +28,7 @@ import { createEmptyAppData, type MemorizeStore } from "@emindray/client";
 const slots: unknown[] = [];
 let cursor = 0;
 
-function useStateFake<T>(initial: T): [T, (next: T) => void] {
+function stateDouble<T>(initial: T): [T, (next: T) => void] {
   const index = cursor;
   cursor += 1;
   if (!(index in slots)) {
@@ -41,7 +41,7 @@ function useStateFake<T>(initial: T): [T, (next: T) => void] {
 }
 
 mock.module("react", {
-  exports: { ...realReact, useState: useStateFake },
+  exports: { ...realReact, useState: stateDouble },
 });
 
 const { default: ExportSection } = await import("./ExportSection");
@@ -60,8 +60,8 @@ const revokedUrls: string[] = [];
 const links: FakeLink[] = [];
 
 const globals = globalThis as unknown as Record<string, unknown>;
-const realCreateObjectURL = URL.createObjectURL;
-const realRevokeObjectURL = URL.revokeObjectURL;
+const realCreateObjectURL = URL.createObjectURL.bind(URL);
+const realRevokeObjectURL = URL.revokeObjectURL.bind(URL);
 const realDocument = globals.document;
 
 URL.createObjectURL = (blob: Blob): string => {
@@ -100,11 +100,11 @@ const renderSection = (store: MemorizeStore): TestElement => {
   return ExportSection({ store }) as unknown as TestElement;
 };
 
-const childrenOf = (tree: TestElement): TestElement[] =>
-  (tree.props.children as TestElement[]).map((child) => child as TestElement);
+const childrenOf = (tree: TestElement): (TestElement | null)[] =>
+  tree.props.children as (TestElement | null)[];
 
 const buttonOf = (tree: TestElement): TestElement => {
-  const button = childrenOf(tree).find((child) => child.type === "button");
+  const button = childrenOf(tree).find((child) => child?.type === "button");
   assert.ok(button, "the section renders a button");
   return button;
 };
@@ -127,10 +127,12 @@ await test("the section renders its title, description, and export button with n
   assert.equal(tree.type, "section");
   assert.equal(tree.props["aria-label"], "Your data");
   const [heading, description, alertSlot] = childrenOf(tree);
-  assert.equal(heading?.type, "h2");
-  assert.equal(heading?.props.children, "Your data");
-  assert.equal(description?.type, "p");
-  assert.equal(description?.props.children, "Save a copy of your verses and settings as JSON.");
+  assert.ok(heading, "the section renders a heading");
+  assert.equal(heading.type, "h2");
+  assert.equal(heading.props.children, "Your data");
+  assert.ok(description, "the section renders a description");
+  assert.equal(description.type, "p");
+  assert.equal(description.props.children, "Save a copy of your verses and settings as JSON.");
   assert.equal(alertSlot, null, "no error, no alert");
   assert.equal(buttonOf(tree).props.children, "Export my data");
   assert.equal(buttonOf(tree).props.type, "button");
@@ -161,10 +163,12 @@ await test("clicking export downloads the serialized store data as emindray-expo
   assert.deepEqual(parsed.deletedVerses, []);
   assert.deepEqual(parsed.settings, createEmptyAppData().settings);
   assert.equal(links.length, 1);
-  assert.equal(links[0]?.href, createdUrls[0]?.url);
-  assert.equal(links[0]?.download, "emindray-export.json");
-  assert.equal(links[0]?.clicks, 1);
-  assert.deepEqual(revokedUrls, [createdUrls[0]?.url]);
+  const link = links[0];
+  assert.ok(link, "the export created one download link");
+  assert.equal(link.href, created.url);
+  assert.equal(link.download, "emindray-export.json");
+  assert.equal(link.clicks, 1);
+  assert.deepEqual(revokedUrls, [created.url]);
   const after = renderSection(store);
   assert.equal(childrenOf(after)[2], null, "a successful export leaves no alert");
 });
