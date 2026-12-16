@@ -32,7 +32,8 @@ import type { SyncController, SyncControllerState } from "@emindray/client";
 
 const slots: unknown[] = [];
 let cursor = 0;
-let pendingEffect: (() => void | (() => void)) | null = null;
+type EffectFn = () => (() => void) | undefined;
+let pendingEffect: EffectFn | null = null;
 
 function stateDouble<T>(initial: T | (() => T)): [T, (next: T) => void] {
   const index = cursor;
@@ -46,7 +47,7 @@ function stateDouble<T>(initial: T | (() => T)): [T, (next: T) => void] {
   return [slots[index] as T, setState];
 }
 
-function effectDouble(effect: () => void | (() => void)): void {
+function effectDouble(effect: EffectFn): void {
   pendingEffect = effect;
 }
 
@@ -75,7 +76,7 @@ const listeners = new Set<() => void>();
 const syncNowCalls: string[] = [];
 let syncNowBehavior: () => Promise<boolean> = () => Promise.resolve(true);
 
-const fakeController = {
+const fakeController: SyncController = {
   getState: (): SyncControllerState => controllerState,
   subscribe: (listener: () => void): (() => void) => {
     listeners.add(listener);
@@ -88,7 +89,7 @@ const fakeController = {
     return syncNowBehavior();
   },
   dispose: (): void => {},
-} as unknown as SyncController;
+};
 
 type TestElement = {
   type: unknown;
