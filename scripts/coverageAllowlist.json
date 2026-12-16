@@ -1,11 +1,5 @@
 {
   "missingUnitTest": [
-    "packages/client/src/authSupabase.ts",
-    "packages/client/src/spudlyUiStub.ts",
-    "packages/server/src/app.ts",
-    "packages/server/src/pgSyncStore.ts",
-    "packages/server/src/syncRoutes.ts",
-    "packages/types/src/index.ts",
     "packages/web/api/[...path].ts",
     "packages/web/api/_handler.ts",
     "packages/web/scripts/assetsRegistryStub.ts",

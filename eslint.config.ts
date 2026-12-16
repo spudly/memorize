@@ -123,6 +123,7 @@ export default [
           "./packages/client/tsconfig.eslint.json",
           "./packages/web/tsconfig.eslint.json",
           "./packages/server/tsconfig.eslint.json",
+          "./packages/types/tsconfig.eslint.json",
         ],
         tsconfigRootDir: import.meta.dirname,
       },
@@ -283,8 +284,8 @@ export default [
     // 1.1.0 folds spudly/require-colocated-files into `base` at 'warn'
     // with no options, so this block re-states the rule with the
     // `ignore` option carrying today's known gaps. The list is the
-    // union of the missingUnitTest (35) and missingStory (40) lists
-    // in scripts/coverageAllowlist.json — 57 modules, because the
+    // union of the missingUnitTest (29) and missingStory (40) lists
+    // in scripts/coverageAllowlist.json — 51 modules, because the
     // rule's `ignore` is per-module: listing a module suppresses
     // both its test and story reports, so a module missing only
     // one of the two must still be listed. Backfill tranches remove
@@ -322,12 +323,6 @@ export default [
             "packages/client/src/LazySlot.tsx",
             "packages/client/src/LoadingScope.tsx",
             "packages/client/src/StatusMessage.tsx",
-            "packages/client/src/authSupabase.ts",
-            "packages/client/src/spudlyUiStub.ts",
-            "packages/server/src/app.ts",
-            "packages/server/src/pgSyncStore.ts",
-            "packages/server/src/syncRoutes.ts",
-            "packages/types/src/index.ts",
             "packages/web/api/[...path].ts",
             "packages/web/api/_handler.ts",
             "packages/web/scripts/assetsRegistryStub.ts",
