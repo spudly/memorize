@@ -31,7 +31,7 @@ mock.module("../lib/auth.ts", {
   exports: { authStore },
 });
 
-const { AuthProvider, useAuth, useAuthStore } = await import("./AuthProvider.tsx");
+const { AuthProvider, useAuth, useAuthStore } = await import("./AuthProvider");
 
 type TestElement = {
   type: { $$typeof?: symbol };

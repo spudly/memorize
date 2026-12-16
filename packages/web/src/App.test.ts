@@ -169,7 +169,7 @@ const windowStub = {
 };
 (globalThis as { window?: unknown }).window = windowStub;
 
-const { default: App } = await import("./App.tsx");
+const { default: App } = await import("./App");
 
 function resetRecordings(): void {
   storeCreations.length = 0;
