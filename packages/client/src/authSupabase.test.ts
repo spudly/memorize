@@ -21,7 +21,7 @@ import assert from "node:assert/strict";
 
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 
-import type { KeyValueStorage } from "./auth";
+import type { KeyValueStorage } from "./storage";
 import { createSupabaseAuthClient, createSupabaseClient } from "./authSupabase";
 
 let mockCreatedClient: unknown = null;
