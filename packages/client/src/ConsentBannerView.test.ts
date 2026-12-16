@@ -17,6 +17,7 @@
  */
 /* eslint-disable jest/expect-expect -- this suite asserts with node:assert (strict equality on the element tree is the contract being pinned); jest/expect-expect only counts expect() calls. */
 import assert from "node:assert/strict";
+
 import { Fragment } from "react";
 
 import { ConsentBannerView, type ConsentBannerViewProps } from "./ConsentBannerView";
@@ -33,14 +34,14 @@ function baseProps(overrides: Partial<ConsentBannerViewProps> = {}): ConsentBann
     linkLabel: "Privacy Policy",
     linkHref: "/privacy",
     messageAfterLink: ".",
-    onAccept: () => undefined,
-    onDecline: () => undefined,
+    onAccept: () => {},
+    onDecline: () => {},
     ...overrides,
   };
 }
 
 function renderBanner(overrides: Partial<ConsentBannerViewProps> = {}): TestElement {
-  return ConsentBannerView(baseProps(overrides)) as unknown as TestElement;
+  return ConsentBannerView(baseProps(overrides));
 }
 
 test("the view renders the DS FixedActionBanner", () => {

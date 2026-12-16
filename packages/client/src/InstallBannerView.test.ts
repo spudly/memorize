@@ -36,13 +36,13 @@ function baseProps(overrides: Partial<InstallBannerViewProps> = {}): InstallBann
   return {
     message: "Get the app:",
     links: LINKS,
-    onDismiss: () => undefined,
+    onDismiss: () => {},
     ...overrides,
   };
 }
 
 function renderBanner(overrides: Partial<InstallBannerViewProps> = {}): TestElement {
-  return InstallBannerView(baseProps(overrides)) as unknown as TestElement;
+  return InstallBannerView(baseProps(overrides));
 }
 
 test("the view renders the DS FixedActionBanner pinned to the top", () => {
@@ -64,14 +64,14 @@ test("the message row leads with the message text, then one link per store link"
   assert.equal(text.props.children, "Get the app:");
   const links = parts[1] as TestElement[];
   assert.equal(links.length, 2);
-  assert.equal(links[0]?.type, TextLink);
-  assert.equal(links[0]?.props.href, "https://apps.example/ios");
-  assert.equal(links[0]?.props.children, "App Store");
-  assert.equal(links[0]?.key, "https://apps.example/ios", "each link is keyed by its href");
-  assert.equal(links[1]?.type, TextLink);
-  assert.equal(links[1]?.props.href, "https://play.example/android");
-  assert.equal(links[1]?.props.children, "Google Play");
-  assert.equal(links[1]?.key, "https://play.example/android");
+  assert.equal(links[0].type, TextLink);
+  assert.equal(links[0].props.href, "https://apps.example/ios");
+  assert.equal(links[0].props.children, "App Store");
+  assert.equal(links[0].key, "https://apps.example/ios", "each link is keyed by its href");
+  assert.equal(links[1].type, TextLink);
+  assert.equal(links[1].props.href, "https://play.example/android");
+  assert.equal(links[1].props.children, "Google Play");
+  assert.equal(links[1].key, "https://play.example/android");
 });
 
 test("an empty links list renders the message text alone", () => {
@@ -88,7 +88,7 @@ test("the dismiss intent crosses to the banner and fires the host's callback", (
   };
   const tree = renderBanner({ onDismiss });
   assert.equal(tree.props.onDismiss, onDismiss);
-  (tree.props.onDismiss as () => void)();
+  (tree.props.onDismiss)();
   assert.equal(dismissals, 1);
 });
 

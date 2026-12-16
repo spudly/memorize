@@ -27,7 +27,7 @@ type TestElement = {
 };
 
 function renderState(props: EmptyStateProps): TestElement {
-  return EmptyState(props) as unknown as TestElement;
+  return EmptyState(props);
 }
 
 function slots(tree: TestElement): unknown[] {
@@ -60,7 +60,7 @@ test("the body slot is empty without a body and a centered hint with one", () =>
 });
 
 test("the action slot is empty when no action label is supplied, even with a handler", () => {
-  const tree = renderState({ title: "T", onAction: () => undefined });
+  const tree = renderState({ title: "T", onAction: () => {} });
   assert.equal(slots(tree)[2], null, "a handler without a label renders no button");
 });
 
@@ -102,7 +102,7 @@ test("the link form wins when both an href and a callback cross", () => {
     title: "T",
     actionLabel: "Go",
     actionHref: "/go",
-    onAction: () => undefined,
+    onAction: () => {},
   });
   const action = slots(tree)[2] as TestElement;
   assert.equal(action.props.href, "/go");

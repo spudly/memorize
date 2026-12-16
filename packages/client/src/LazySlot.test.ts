@@ -17,6 +17,7 @@
  */
 /* eslint-disable jest/expect-expect -- this suite asserts with node:assert (strict equality on the element tree is the contract being pinned); jest/expect-expect only counts expect() calls. */
 import assert from "node:assert/strict";
+
 import { Suspense } from "react";
 
 import { ChunkErrorBoundary } from "./ChunkErrorBoundary";
@@ -29,7 +30,7 @@ type TestElement = {
 };
 
 function renderSlot(props: LazySlotProps): TestElement {
-  return LazySlot(props) as unknown as TestElement;
+  return LazySlot(props);
 }
 
 test("the slot renders its internal ChunkErrorBoundary around everything", () => {
@@ -67,10 +68,10 @@ test("the Suspense fallback is the busy skeleton panel with the neutral bones in
   );
   const bones = fallback.props.children as TestElement[];
   assert.equal(bones.length, 3);
-  assert.equal(bones[0]?.type, BoxSkeleton);
-  assert.equal(bones[0]?.props.height, 120, "the large box bone leads");
-  assert.equal(bones[1]?.type, TextSkeleton);
-  assert.equal(bones[1]?.props.lines, 3, "three text lines follow");
-  assert.equal(bones[2]?.type, BoxSkeleton);
-  assert.equal(bones[2]?.props.height, 80, "the second box bone closes the fallback");
+  assert.equal(bones[0].type, BoxSkeleton);
+  assert.equal(bones[0].props.height, 120, "the large box bone leads");
+  assert.equal(bones[1].type, TextSkeleton);
+  assert.equal(bones[1].props.lines, 3, "three text lines follow");
+  assert.equal(bones[2].type, BoxSkeleton);
+  assert.equal(bones[2].props.height, 80, "the second box bone closes the fallback");
 });

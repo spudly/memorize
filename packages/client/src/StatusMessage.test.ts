@@ -30,7 +30,7 @@ type TestElement = {
 };
 
 function renderMessage(props: StatusMessageProps): TestElement {
-  return StatusMessage(props) as unknown as TestElement;
+  return StatusMessage(props);
 }
 
 test("the root is a Col that stays in the tree and is a polite live region on web", () => {

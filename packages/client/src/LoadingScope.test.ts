@@ -16,13 +16,13 @@ import assert from "node:assert/strict";
 
 import { LoadingScope, useLoadingScope } from "./LoadingScope";
 
-let mockScopedLoading = false;
+let isMockScopedLoading = false;
 
 jest.mock("react", () => {
   const actual = jest.requireActual<typeof import("react")>("react");
   return {
     ...actual,
-    use: () => mockScopedLoading,
+    use: () => isMockScopedLoading,
   };
 });
 
@@ -51,17 +51,17 @@ test("the active flag defaults to false", () => {
 });
 
 test("useLoadingScope is true when the caller's own prop is true, whatever the scope", () => {
-  mockScopedLoading = false;
+  isMockScopedLoading = false;
   assert.equal(useLoadingScope(true), true);
-  mockScopedLoading = true;
+  isMockScopedLoading = true;
   assert.equal(useLoadingScope(true), true);
 });
 
 test("useLoadingScope falls through to the scope when the prop is false or absent", () => {
-  mockScopedLoading = true;
+  isMockScopedLoading = true;
   assert.equal(useLoadingScope(false), true, "an explicit false prop does not mask the scope");
   assert.equal(useLoadingScope(), true, "no prop reads the scope alone");
-  mockScopedLoading = false;
+  isMockScopedLoading = false;
   assert.equal(useLoadingScope(false), false);
   assert.equal(useLoadingScope(), false);
   assert.equal(useLoadingScope(undefined), false);
