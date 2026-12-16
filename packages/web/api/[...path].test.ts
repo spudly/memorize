@@ -32,16 +32,18 @@ after(() => {
 
 async function withFetch(run: (calls: FetchCall[]) => Promise<void>): Promise<void> {
   const calls: FetchCall[] = [];
-  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+  globalThis.fetch = (input: string | URL | Request, init?: RequestInit) => {
     calls.push({
       url: typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
       init,
     });
-    return new Response(JSON.stringify({ ok: true }), {
-      status: 200,
-      headers: { "content-type": "application/json" },
-    });
-  }) as typeof fetch;
+    return Promise.resolve(
+      new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+  };
   try {
     await run(calls);
   } finally {
@@ -75,12 +77,12 @@ await test("a request crosses to the upstream through the shared handler", async
 
 await test("the platform context argument is never forwarded as the server key", async () => {
   await withFetch(async (calls) => {
-    const invoke = handler as (request: Request, context?: unknown) => Promise<Response>;
+    const invoke: (request: Request, context?: unknown) => Promise<Response> = handler;
     const response = await invoke(
       new Request("https://emindray.example/api/get", {
         headers: { authorization: "Bearer client-key" },
       }),
-      { waitUntil: () => undefined },
+      { waitUntil: () => null },
     );
     assert.equal(response.status, 200);
     // Had the context been forwarded as the handler's server key,

@@ -36,14 +36,14 @@ async function withFetch(
   run: (calls: FetchCall[]) => Promise<void>,
 ): Promise<void> {
   const calls: FetchCall[] = [];
-  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+  globalThis.fetch = async (input: string | URL | Request, init?: RequestInit) => {
     const call: FetchCall = {
       url: typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
       init,
     };
     calls.push(call);
     return respond(call);
-  }) as typeof fetch;
+  };
   try {
     await run(calls);
   } finally {
@@ -78,7 +78,7 @@ await test("an allowed endpoint is forwarded to the upstream origin with path an
     assert.equal(response.status, 200);
     assert.equal(calls.length, 1);
     assert.equal(calls[0]?.url, "https://engine.ibeco.me/api/search?q=ether+12");
-    assert.equal(calls[0]?.init?.method, "GET");
+    assert.equal(calls[0].init?.method, "GET");
   });
 });
 
