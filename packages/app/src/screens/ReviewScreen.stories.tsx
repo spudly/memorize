@@ -29,52 +29,44 @@ const meta: Meta<typeof ReviewScreen> = {
 export default meta;
 type Story = StoryObj<typeof ReviewScreen>;
 
+function entry(id: string, text: string, nextReviewAt: string, reviewsCompleted: number) {
+  return {
+    verse: { id, reference: `Practice Passage ${id.slice(-1)}`, text },
+    status: "learning",
+    addedAt: "2026-11-01T00:00:00.000Z",
+    drillRound: 0,
+    drillPeeks: 0,
+    reviewsCompleted,
+    nextReviewAt,
+  };
+}
+
+const DUE_VERSES = [
+  entry(
+    "practice-passage-1",
+    "The old lighthouse keeper climbed the spiral stairs each evening.",
+    "2020-01-01T00:00:00.000Z",
+    1,
+  ),
+  entry(
+    "practice-passage-2",
+    "The ferry crossed the harbor at dawn, before the gulls woke.",
+    "2020-01-02T00:00:00.000Z",
+    2,
+  ),
+];
+
+const NOT_DUE_VERSES = [
+  entry(
+    "practice-passage-1",
+    "The old lighthouse keeper climbed the spiral stairs each evening.",
+    "2999-01-01T00:00:00.000Z",
+    0,
+  ),
+];
+
 function storeDouble(options: { withDueVerses?: boolean } = {}): MemorizeStore {
-  const verses =
-    options.withDueVerses === false
-      ? [
-          {
-            verse: {
-              id: "practice-passage-1",
-              reference: "Practice Passage 1",
-              text: "The old lighthouse keeper climbed the spiral stairs each evening.",
-            },
-            status: "learning",
-            addedAt: "2026-11-01T00:00:00.000Z",
-            drillRound: 0,
-            drillPeeks: 0,
-            reviewsCompleted: 0,
-            nextReviewAt: "2999-01-01T00:00:00.000Z",
-          },
-        ]
-      : [
-          {
-            verse: {
-              id: "practice-passage-1",
-              reference: "Practice Passage 1",
-              text: "The old lighthouse keeper climbed the spiral stairs each evening.",
-            },
-            status: "learning",
-            addedAt: "2026-11-01T00:00:00.000Z",
-            drillRound: 0,
-            drillPeeks: 0,
-            reviewsCompleted: 1,
-            nextReviewAt: "2020-01-01T00:00:00.000Z",
-          },
-          {
-            verse: {
-              id: "practice-passage-2",
-              reference: "Practice Passage 2",
-              text: "The ferry crossed the harbor at dawn, before the gulls woke.",
-            },
-            status: "learning",
-            addedAt: "2026-11-02T00:00:00.000Z",
-            drillRound: 0,
-            drillPeeks: 0,
-            reviewsCompleted: 2,
-            nextReviewAt: "2020-01-02T00:00:00.000Z",
-          },
-        ];
+  const verses = options.withDueVerses === false ? NOT_DUE_VERSES : DUE_VERSES;
   return {
     getState: () => ({ data: { verses, settings: {}, updatedAt: "" } }),
     actions: {
