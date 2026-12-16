@@ -23,9 +23,10 @@
  * observable here.
  */
 import assert from "node:assert/strict";
+import test, { mock } from "node:test";
+
 import { createElement, Fragment, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
-import test, { mock } from "node:test";
 
 type StubProps = Record<string, unknown> & { children?: ReactNode };
 
@@ -36,7 +37,7 @@ const tamaguiConfigSentinel = { kind: "web-tamagui-config" };
 const dataSourceSentinel = { kind: "data-source" };
 
 const fakeStore = {
-  subscribe: () => () => undefined,
+  subscribe: () => () => {},
   ready: Promise.resolve(),
 };
 
@@ -53,7 +54,7 @@ function dataSourceFor(): typeof dataSourceSentinel {
 }
 
 const syncControllerCalls: unknown[] = [];
-function useSyncController(store: unknown): null {
+function syncControllerFake(store: unknown): null {
   syncControllerCalls.push(store);
   return null;
 }
@@ -70,7 +71,7 @@ type AnchorRoutingArgs = {
   onOpenLegal: unknown;
 };
 const anchorRoutingCalls: AnchorRoutingArgs[] = [];
-function useAnchorRouting(args: AnchorRoutingArgs): void {
+function anchorRoutingFake(args: AnchorRoutingArgs): void {
   anchorRoutingCalls.push(args);
 }
 
@@ -86,15 +87,21 @@ function PageStub(): null {
   return null;
 }
 
-let providerProps: StubProps | null = null;
+const providerCapture = new Map<string, StubProps>();
+function recordProviderProps(props: StubProps): void {
+  providerCapture.set("props", props);
+}
 function TamaguiProviderStub(props: StubProps): ReactNode {
-  providerProps = props;
+  recordProviderProps(props);
   return createElement(Fragment, null, props.children);
 }
 
-let spinnerProps: StubProps | null = null;
+const spinnerCapture = new Map<string, StubProps>();
+function recordSpinnerProps(props: StubProps): void {
+  spinnerCapture.set("props", props);
+}
 function SpinnerStub(props: StubProps): ReactNode {
-  spinnerProps = props;
+  recordSpinnerProps(props);
   return createElement("span", null, "spinner");
 }
 
@@ -145,7 +152,7 @@ mock.module("./lib/storage.ts", {
   exports: { webStorage: webStorageSentinel },
 });
 mock.module("./lib/useSyncController.ts", {
-  exports: { useSyncController },
+  exports: { useSyncController: syncControllerFake },
 });
 mock.module("./lib/useAnchorRouting.ts", {
   exports: {
@@ -155,7 +162,7 @@ mock.module("./lib/useAnchorRouting.ts", {
       terms: "/terms",
     },
     legalPageFromPath: () => null,
-    useAnchorRouting,
+    useAnchorRouting: anchorRoutingFake,
   },
 });
 
@@ -163,9 +170,9 @@ mock.module("./lib/useAnchorRouting.ts", {
 
 const windowStub = {
   location: { pathname: "/search" },
-  addEventListener: () => undefined,
-  removeEventListener: () => undefined,
-  history: { pushState: () => undefined },
+  addEventListener: () => {},
+  removeEventListener: () => {},
+  history: { pushState: () => {} },
 };
 (globalThis as { window?: unknown }).window = windowStub;
 
@@ -177,8 +184,8 @@ function resetRecordings(): void {
   syncControllerCalls.length = 0;
   authRouteCalls.length = 0;
   anchorRoutingCalls.length = 0;
-  providerProps = null;
-  spinnerProps = null;
+  providerCapture.clear();
+  spinnerCapture.clear();
 }
 
 // --- Tests ---------------------------------------------------------------
@@ -192,10 +199,14 @@ await test("before the store is ready, App renders the loading gate on the web T
   windowStub.location.pathname = "/search";
   const html = renderToString(createElement(App));
   assert.ok(html.includes("Loading Emindray"), html);
-  assert.equal(providerProps?.config, tamaguiConfigSentinel);
-  assert.equal(providerProps?.defaultTheme, "light");
-  assert.equal(spinnerProps?.size, "large");
-  assert.equal(spinnerProps?.accessibilityLabel, "Loading Emindray");
+  const providerProps = providerCapture.get("props");
+  assert.ok(providerProps, "expected the Tamagui provider to render");
+  assert.equal(providerProps.config, tamaguiConfigSentinel);
+  assert.equal(providerProps.defaultTheme, "light");
+  const spinnerProps = spinnerCapture.get("props");
+  assert.ok(spinnerProps, "expected the loading spinner to render");
+  assert.equal(spinnerProps.size, "large");
+  assert.equal(spinnerProps.accessibilityLabel, "Loading Emindray");
 });
 
 await test("the render creates the store once over the web storage and wires its collaborators", () => {

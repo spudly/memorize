@@ -19,10 +19,10 @@
  * contract is what a server render can observe.
  */
 import assert from "node:assert/strict";
-import { createElement } from "react";
-import { renderToString } from "react-dom/server";
 import test, { mock } from "node:test";
 
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
 import { createAuthStore, type AuthState, type AuthStore } from "@emindray/client";
 
 const authStore = createAuthStore(null);

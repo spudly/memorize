@@ -18,7 +18,8 @@ await test("the stub exports exactly getAssetByID", () => {
 });
 
 await test("getAssetByID resolves nothing", () => {
-  assert.equal(stub.getAssetByID(), undefined);
+  const getAssetByID = stub.getAssetByID as () => unknown;
+  assert.equal(getAssetByID(), undefined);
 });
 
 await test("getAssetByID resolves nothing for an asset id either", () => {
