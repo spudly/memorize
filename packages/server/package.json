@@ -10,7 +10,7 @@
     "migrate": "tsx src/db/migrate.ts",
     "start": "tsx src/server.ts",
     "dev": "tsx watch src/server.ts",
-    "test": "tsx --test src/server.test.ts src/sync.test.ts src/syncMerge.test.ts src/syncRows.test.ts src/env.test.ts src/syncStore.test.ts src/supabase.test.ts src/staticWeb.test.ts src/gospelProxy.test.ts src/db/migrations.test.ts src/db/pool.test.ts src/middleware/requireAuth.test.ts",
+    "test": "tsx --test src/server.test.ts src/sync.test.ts src/syncMerge.test.ts src/syncRows.test.ts src/env.test.ts src/syncStore.test.ts src/supabase.test.ts src/staticWeb.test.ts src/gospelProxy.test.ts src/db/migrations.test.ts src/db/pool.test.ts src/middleware/requireAuth.test.ts src/app.test.ts src/pgSyncStore.test.ts src/syncRoutes.test.ts",
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
