@@ -58,7 +58,10 @@ await test("the hook starts settled: not loading, no error", () => {
 
 await test("run sets loading and clears the error while the action is in flight", async () => {
   slots.length = 0;
-  let resolveAction: ((result: { error: string | null }) => void) | null = null;
+  // The Promise executor runs synchronously, so resolveAction is
+  // assigned before it is called below; a `| null` initial value
+  // narrows the variable to never at the call site (TS2349).
+  let resolveAction!: (result: { error: string | null }) => void;
   const pending = new Promise<{ error: string | null }>((resolve) => {
     resolveAction = resolve;
   });
@@ -67,7 +70,7 @@ await test("run sets loading and clears the error while the action is in flight"
   const inFlight = renderHook();
   assert.equal(inFlight.loading, true);
   assert.equal(inFlight.error, null);
-  resolveAction?.({ error: null });
+  resolveAction({ error: null });
   await flush();
 });
 
