@@ -1,11 +1,5 @@
 {
   "missingUnitTest": [
-    "packages/web/src/components/ResetPasswordView.tsx",
-    "packages/web/src/components/ReviewTab.tsx",
-    "packages/web/src/components/SearchTab.tsx",
-    "packages/web/src/components/SettingsTab.tsx",
-    "packages/web/src/components/Shell.tsx",
-    "packages/web/src/components/SignInView.tsx",
     "packages/web/src/components/SignUpView.tsx",
     "packages/web/src/components/SyncSection.tsx",
     "packages/web/src/components/VersesTab.tsx",
