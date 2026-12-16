@@ -35,6 +35,6 @@ await test("the config is created through the DS factory with the memorize theme
 });
 
 await test("webTamaguiConfig is exactly the factory's result", () => {
-  assert.equal(webTamaguiConfig as unknown, configDouble);
+  assert.equal(webTamaguiConfig, configDouble);
   assert.deepEqual(webTamaguiConfig, { theme: themeDouble });
 });

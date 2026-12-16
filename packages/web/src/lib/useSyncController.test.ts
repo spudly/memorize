@@ -115,6 +115,7 @@ const storeB = { id: "store-b" } as unknown as MemorizeStore;
 const renderHook = (store: MemorizeStore): SyncController | null => {
   memoCursor = 0;
   pendingEffect = null;
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- renderHook is this suite's render harness, not a component: it calls the hook under test unconditionally at its top level, exactly as a component body would, so each call is one render against the slot doubles.
   return useSyncController(store);
 };
 
