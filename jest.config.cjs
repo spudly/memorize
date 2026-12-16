@@ -42,6 +42,21 @@ const appTransform = {
   ...transform,
   "^.+\\.mjs$": esmTransform,
   "^.+\\.js$": esmTransform,
+  // The app project hosts the .tsx screens and auth surface whose
+  // colocated Jest suites (#211 tranche 9) import them directly, so
+  // its transform covers .tsx as well as .ts, mirroring the client
+  // project's tsx transform below.
+  "^.+\\.tsx$": [
+    "@swc/jest",
+    {
+      jsc: {
+        parser: { syntax: "typescript", tsx: true },
+        transform: { react: { runtime: "automatic" } },
+        target: "es2022",
+      },
+      module: { type: "commonjs" },
+    },
+  ],
 };
 
 const os = require("node:os");
