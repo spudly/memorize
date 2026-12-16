@@ -283,7 +283,7 @@ export default [
     // 1.1.0 folds spudly/require-colocated-files into `base` at 'warn'
     // with no options, so this block re-states the rule with the
     // `ignore` option carrying today's known gaps. The list is the
-    // union of the missingUnitTest (47) and missingStory (40) lists
+    // union of the missingUnitTest (41) and missingStory (40) lists
     // in scripts/coverageAllowlist.json — 58 modules, because the
     // rule's `ignore` is per-module: listing a module suppresses
     // both its test and story reports, so a module missing only
