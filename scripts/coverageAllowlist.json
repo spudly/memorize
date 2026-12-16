@@ -1,11 +1,5 @@
 {
   "missingUnitTest": [
-    "packages/app/src/auth/AuthProvider.tsx",
-    "packages/app/src/auth/AuthSurface.tsx",
-    "packages/app/src/auth/useSyncController.ts",
-    "packages/app/src/locales/useLocaleReady.ts",
-    "packages/app/src/screens/DrillScreen.tsx",
-    "packages/app/src/screens/ExportSection.tsx",
     "packages/app/src/screens/SyncSection.tsx",
     "packages/app/src/screens/VersesScreen.tsx",
     "packages/app/src/shellTabs.tsx",
