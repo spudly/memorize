@@ -1,11 +1,5 @@
 {
   "missingUnitTest": [
-    "packages/web/api/[...path].ts",
-    "packages/web/api/_handler.ts",
-    "packages/web/scripts/assetsRegistryStub.ts",
-    "packages/web/scripts/svgSoundModuleStub.ts",
-    "packages/web/src/App.tsx",
-    "packages/web/src/auth/AuthProvider.tsx",
     "packages/web/src/auth/AuthSurface.tsx",
     "packages/web/src/auth/useAuthAction.ts",
     "packages/web/src/components/DrillView.tsx",
