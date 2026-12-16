@@ -7,7 +7,7 @@
     "react-native": "0.88.1"
   },
   "devDependencies": {
-    "@storybook/react": "^10.6.10",
+    "@storybook/react": "^11.0.5",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.3",
     "jest": "^30.5.2"
