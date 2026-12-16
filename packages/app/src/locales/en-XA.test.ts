@@ -19,7 +19,9 @@ describe("en-XA catalog", () => {
   });
 
   it("every entry is a non-empty list of valid message parts", () => {
-    for (const [id, value] of Object.entries(messages)) assertMessageParts(value, id);
+    const entries = Object.entries(messages);
+    expect(entries.length).toBeGreaterThan(0);
+    for (const [id, value] of entries) assertMessageParts(value, id);
   });
 });
 

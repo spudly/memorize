@@ -6,6 +6,8 @@
  * created). AsyncStorage is mocked in-memory — its published
  * entry is ESM-only and cannot load in Jest's CommonJS registry.
  */
+import { AUTH_HREFS, authStore } from "./client";
+
 jest.mock("@react-native-async-storage/async-storage", () => {
   const map = new Map<string, string>();
   return {
@@ -23,8 +25,6 @@ jest.mock("@react-native-async-storage/async-storage", () => {
     },
   };
 });
-
-import { AUTH_HREFS, authStore } from "./client";
 
 describe("AUTH_HREFS", () => {
   it("names the deep link for every auth destination", () => {

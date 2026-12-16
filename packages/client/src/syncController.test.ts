@@ -70,7 +70,7 @@ function harness(client: SyncClient, storage: KeyValueStorage = memoryStorage())
   return {
     controller,
     store,
-    signIn() {
+    signIn: () => {
       session = SESSION;
       authListener?.();
     },
@@ -92,7 +92,7 @@ describe("createSyncController", () => {
     const storage = memoryStorage({ [SYNC_KEY]: JSON.stringify(persisted) });
     const { client } = fakeClient();
     const { controller } = harness(client, storage);
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => { setImmediate(resolve); });
     expect(controller.getState().lastSyncedAt).toBe("2026-12-01T00:00:00.000Z");
     controller.dispose();
   });

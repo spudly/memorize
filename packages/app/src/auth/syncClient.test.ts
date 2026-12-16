@@ -5,6 +5,10 @@
  * is mocked in-memory — its published entry is ESM-only and
  * cannot load in Jest's CommonJS registry.
  */
+import type { MemorizeStore } from "@emindray/client";
+
+import { createAppSyncController } from "./syncClient";
+
 jest.mock("@react-native-async-storage/async-storage", () => {
   const map = new Map<string, string>();
   return {
@@ -22,10 +26,6 @@ jest.mock("@react-native-async-storage/async-storage", () => {
     },
   };
 });
-
-import type { MemorizeStore } from "@emindray/client";
-
-import { createAppSyncController } from "./syncClient";
 
 describe("createAppSyncController", () => {
   it("returns null when EXPO_PUBLIC_SERVER_URL is unset", () => {

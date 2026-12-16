@@ -5,6 +5,10 @@
  * Jest's CommonJS registry), and dataSourceFor always returns the
  * offline demo data source.
  */
+import { DemoDataSource } from "@emindray/client";
+
+import { appStorage, dataSourceFor } from "./lib";
+
 jest.mock("@react-native-async-storage/async-storage", () => {
   const map = new Map<string, string>();
   return {
@@ -22,10 +26,6 @@ jest.mock("@react-native-async-storage/async-storage", () => {
     },
   };
 });
-
-import { DemoDataSource } from "@emindray/client";
-
-import { appStorage, dataSourceFor } from "./lib";
 
 describe("appStorage", () => {
   it("round-trips values through AsyncStorage", async () => {
