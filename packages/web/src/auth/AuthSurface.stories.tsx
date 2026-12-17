@@ -4,6 +4,7 @@ import { I18nProvider } from "@lingui/react";
 import { Text } from "@spudly/ui";
 
 import { i18n } from "../locales/i18n";
+
 import AuthSurface from "./AuthSurface";
 
 /**

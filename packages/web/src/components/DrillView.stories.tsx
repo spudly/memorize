@@ -3,6 +3,7 @@ import { I18nProvider } from "@lingui/react";
 import type { MemorizeStore } from "@emindray/client";
 
 import { i18n } from "../locales/i18n";
+
 import DrillView from "./DrillView";
 
 /**
