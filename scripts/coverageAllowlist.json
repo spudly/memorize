@@ -3,11 +3,6 @@
   "missingStory": [
     "packages/app/src/App.tsx",
     "packages/web/src/App.tsx",
-    "packages/web/src/components/ExportSection.tsx",
-    "packages/web/src/components/ForgotPasswordView.tsx",
-    "packages/web/src/components/ResetPasswordView.tsx",
-    "packages/web/src/components/ReviewTab.tsx",
-    "packages/web/src/components/SearchTab.tsx",
     "packages/web/src/components/SettingsTab.tsx",
     "packages/web/src/components/Shell.tsx",
     "packages/web/src/components/SignUpView.tsx",
