@@ -1,8 +1,5 @@
 {
   "missingUnitTest": [],
   "missingStory": [],
-  "missingNativeTest": [
-    "packages/client/src/ChunkErrorBoundary.tsx",
-    "packages/client/src/StatusMessage.tsx"
-  ]
+  "missingNativeTest": []
 }
