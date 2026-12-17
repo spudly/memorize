@@ -284,8 +284,8 @@ export default [
     // 1.1.0 folds spudly/require-colocated-files into `base` at 'warn'
     // with no options, so this block re-states the rule with the
     // `ignore` option carrying today's known gaps. The list is the
-    // union of the missingUnitTest (0) and missingStory (15) lists
-    // in scripts/coverageAllowlist.json — 15 modules, because the
+    // union of the missingUnitTest (0) and missingStory (10) lists
+    // in scripts/coverageAllowlist.json — 10 modules, because the
     // rule's `ignore` is per-module: listing a module suppresses
     // both its test and story reports, so a module missing only
     // one of the two must still be listed. Backfill tranches remove
@@ -303,11 +303,6 @@ export default [
           ignore: [
             "packages/app/src/App.tsx",
             "packages/web/src/App.tsx",
-            "packages/web/src/components/ExportSection.tsx",
-            "packages/web/src/components/ForgotPasswordView.tsx",
-            "packages/web/src/components/ResetPasswordView.tsx",
-            "packages/web/src/components/ReviewTab.tsx",
-            "packages/web/src/components/SearchTab.tsx",
             "packages/web/src/components/SettingsTab.tsx",
             "packages/web/src/components/Shell.tsx",
             "packages/web/src/components/SignUpView.tsx",
