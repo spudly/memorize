@@ -284,8 +284,8 @@ export default [
     // 1.1.0 folds spudly/require-colocated-files into `base` at 'warn'
     // with no options, so this block re-states the rule with the
     // `ignore` option carrying today's known gaps. The list is the
-    // union of the missingUnitTest (0) and missingStory (5) lists
-    // in scripts/coverageAllowlist.json — 5 modules, because the
+    // union of the missingUnitTest (0) and missingStory (0) lists
+    // in scripts/coverageAllowlist.json — 0 modules, because the
     // rule's `ignore` is per-module: listing a module suppresses
     // both its test and story reports, so a module missing only
     // one of the two must still be listed. Backfill tranches remove
@@ -293,20 +293,14 @@ export default [
     // it only ever shrinks. The allowlist's two missingNativeTest
     // entries (packages/client/src/ChunkErrorBoundary.tsx and
     // packages/client/src/StatusMessage.tsx) need no extra entries:
-    // both are already in the union, and the rule treats a
-    // platform-specific module as sharing its base module's
-    // siblings, so it requires no separate native test.
+    // both already carry their colocated test and story, and the
+    // rule treats a platform-specific module as sharing its base
+    // module's siblings, so it requires no separate native test.
     rules: {
       "spudly/require-colocated-files": [
         "warn",
         {
-          ignore: [
-            "packages/app/src/App.tsx",
-            "packages/web/src/App.tsx",
-            "packages/web/src/pages/ConsentPreferencesPage.tsx",
-            "packages/web/src/pages/PrivacyPolicyPage.tsx",
-            "packages/web/src/pages/TermsOfServicePage.tsx",
-          ],
+          ignore: [],
         },
       ],
     },
