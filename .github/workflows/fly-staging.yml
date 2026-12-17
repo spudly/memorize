@@ -1,0 +1,104 @@
+name: Fly Staging
+
+# Manually-dispatched staging deploys on Fly.io, backing the staging
+# pool (issue #197): three persistent slots — emindray-staging-1,
+# emindray-staging-2, emindray-staging-3 — that any ref can be deployed
+# to on demand, so signed-in screenshots and manual tests have a
+# stable target alongside the per-PR review apps (fly-review-apps.yml).
+#
+# Why a workflow: the pool apps can only be provisioned from here. The
+# agents that manage the pool hold no Fly token, and the apps' runtime
+# secret values exist only as GitHub Actions secrets — so app creation,
+# secret setup, and deploys all run in Actions, where both already live.
+# Secrets are only ever referenced by name below, never printed.
+#
+# Usage: Actions > Fly Staging > Run workflow — pick a slot (1/2/3) and
+# the ref to deploy. The app is created on first use; later runs
+# redeploy in place. URL: https://emindray-staging-<slot>.fly.dev
+#
+# Config, build args, and secret mappings mirror fly-review-apps.yml
+# (fly.toml); only the trigger, the target app, and the deployed ref
+# differ.
+
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: Staging slot to deploy to
+        required: true
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '3'
+      ref:
+        description: Git ref to deploy
+        required: true
+        default: main
+        type: string
+
+concurrency:
+  group: fly-staging-app-${{ inputs.slot }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy staging slot
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Setup Flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Create the staging app if needed
+        run: flyctl apps create "emindray-staging-${{ inputs.slot }}" || true
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+      # Same conditional pattern as fly-review-apps.yml: a secret that
+      # is unset in GitHub is skipped, never written empty. That is
+      # what lets a deploy proceed while GOSPEL_ENGINE_API_KEY is
+      # still unset in this repo (issue #259).
+      - name: Set staging app secrets
+        run: |
+          secrets_to_set=()
+          [ -n "${DATABASE_URL:-}" ] && secrets_to_set+=("DATABASE_URL=${DATABASE_URL}")
+          [ -n "${SUPABASE_URL:-}" ] && secrets_to_set+=("SUPABASE_URL=${SUPABASE_URL}")
+          [ -n "${SUPABASE_SECRET_KEY:-}" ] && secrets_to_set+=("SUPABASE_SECRET_KEY=${SUPABASE_SECRET_KEY}")
+          [ -n "${SUPABASE_ANON_KEY:-}" ] && secrets_to_set+=("SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}")
+          [ -n "${GOSPEL_ENGINE_API_KEY:-}" ] && secrets_to_set+=("GOSPEL_ENGINE_API_KEY=${GOSPEL_ENGINE_API_KEY}")
+          if [ "${#secrets_to_set[@]}" -gt 0 ]; then
+            flyctl secrets set --app "emindray-staging-${{ inputs.slot }}" "${secrets_to_set[@]}"
+          else
+            echo "No runtime secrets configured in GitHub secrets; skipping."
+          fi
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOSPEL_ENGINE_API_KEY: ${{ secrets.GOSPEL_ENGINE_API_KEY }}
+
+      - name: Deploy the staging app
+        # The Dockerfile mounts NODE_AUTH_TOKEN as a BuildKit secret for
+        # the npm ci that fetches @spudly/ui from GitHub Packages — the
+        # repo's PACKAGES_READ_TOKEN secret, same as the review apps.
+        run: |
+          flyctl deploy --remote-only \
+            --config fly.toml \
+            --app "emindray-staging-${{ inputs.slot }}" \
+            --build-arg "VITE_SUPABASE_URL=${VITE_SUPABASE_URL}" \
+            --build-arg "VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}" \
+            --build-arg "VITE_SERVER_URL=https://emindray-staging-${{ inputs.slot }}.fly.dev" \
+            --build-secret "NODE_AUTH_TOKEN=${NODE_AUTH_TOKEN}"
+          echo "Staging: https://emindray-staging-${{ inputs.slot }}.fly.dev" >> "${GITHUB_STEP_SUMMARY}"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
