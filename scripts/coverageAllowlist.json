@@ -2,11 +2,6 @@
   "missingUnitTest": [],
   "missingStory": [
     "packages/app/src/App.tsx",
-    "packages/app/src/screens/SyncSection.tsx",
-    "packages/app/src/screens/VersesScreen.tsx",
-    "packages/app/src/shellTabs.tsx",
-    "packages/client/src/LazySlot.tsx",
-    "packages/client/src/LoadingScope.tsx",
     "packages/client/src/StatusMessage.tsx",
     "packages/web/src/App.tsx",
     "packages/web/src/auth/AuthProvider.tsx",
