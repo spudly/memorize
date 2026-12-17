@@ -62,7 +62,11 @@ jobs:
       # Same conditional pattern as fly-review-apps.yml: a secret that
       # is unset in GitHub is skipped, never written empty. That is
       # what lets a deploy proceed while GOSPEL_ENGINE_API_KEY is
-      # still unset in this repo (issue #259).
+      # still unset in this repo (issue #259). One deliberate
+      # difference from the review flow: --stage, so applying secrets
+      # never rolls out the slot's current release first — a
+      # crash-looping slot cannot block the deploy of its fix; the
+      # deploy step below applies the staged secrets.
       - name: Set staging app secrets
         run: |
           secrets_to_set=()
@@ -72,7 +76,7 @@ jobs:
           [ -n "${SUPABASE_ANON_KEY:-}" ] && secrets_to_set+=("SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}")
           [ -n "${GOSPEL_ENGINE_API_KEY:-}" ] && secrets_to_set+=("GOSPEL_ENGINE_API_KEY=${GOSPEL_ENGINE_API_KEY}")
           if [ "${#secrets_to_set[@]}" -gt 0 ]; then
-            flyctl secrets set --app "emindray-staging-${{ inputs.slot }}" "${secrets_to_set[@]}"
+            flyctl secrets set --stage --app "emindray-staging-${{ inputs.slot }}" "${secrets_to_set[@]}"
           else
             echo "No runtime secrets configured in GitHub secrets; skipping."
           fi
