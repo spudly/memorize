@@ -1,12 +1,6 @@
 {
   "missingUnitTest": [],
-  "missingStory": [
-    "packages/app/src/App.tsx",
-    "packages/web/src/App.tsx",
-    "packages/web/src/pages/ConsentPreferencesPage.tsx",
-    "packages/web/src/pages/PrivacyPolicyPage.tsx",
-    "packages/web/src/pages/TermsOfServicePage.tsx"
-  ],
+  "missingStory": [],
   "missingNativeTest": [
     "packages/client/src/ChunkErrorBoundary.tsx",
     "packages/client/src/StatusMessage.tsx"
