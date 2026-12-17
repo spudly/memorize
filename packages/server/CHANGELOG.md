@@ -1,5 +1,13 @@
 # @emindray/server
 
+## 0.1.3
+
+### Patch Changes
+
+- cd30174: Internal lint tooling with no user-visible effect: adopt the shared `spudly/require-colocated-files` rule (#211 adoption tranche) by bumping @spudly/eslint-config from 0.10.0 to 1.1.0, which folds the rule into `base` at 'warn'. eslint.config.ts re-states the rule with its `ignore` option carrying today's known gaps — the union of the missingUnitTest (101) and missingStory (40) lists in scripts/coverageAllowlist.json, 103 modules — so the rule reports only new gaps while backfill tranches shrink the list. The bump also reconciles the config for 1.1.0: the standalone styling/stack rules now live under the `spudly/` plugin namespace, non-code files (Markdown step docs, YAML data) are ignored instead of parsed as code, and unicorn/prefer-ternary plus unicorn/prefer-default-parameters are held at 'warn' because unicorn v80 expanded their detection over pre-existing app code (their sites burn down in a dedicated tranche).
+- de57358: Fix the Fly Docker builds failing at `npm ci` with E401 from GitHub Packages (#198): @spudly/ui requires an auth token even though the package is public, but the server Dockerfile and the Fly workflows never passed one into the build. The Dockerfile now writes the ${NODE_AUTH_TOKEN} .npmrc in both stages and mounts NODE_AUTH_TOKEN as a BuildKit secret for both `npm ci` steps, and the fly-review-apps and fly-deploy workflows pass it from the repo's PACKAGES_READ_TOKEN secret — the same pattern Eciperay's Fly builds use. No user-visible change; this unblocks PR review apps and the production Fly deploy.
+- f4338d3: Serve the web app from the Fly server (#198, mirroring Eciperay): in production the server now serves the built @emindray/web dist with an SPA fallback mounted after the /api routes (API paths never fall through to the SPA), the server Dockerfile builds @emindray/web and ships its dist in the image, and the server answers the web app's same-origin /api scripture-search proxy endpoints (search/get/list/related/citations) itself, injecting the GOSPEL_ENGINE_API_KEY secret server-side. PR previews deploy as Fly review apps (pr-<number>-emindray.fly.dev) instead of Vercel. Vercel retirement follows once Fly serving is verified in production and previews.
+
 ## 0.1.2
 
 ### Patch Changes
