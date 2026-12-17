@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { I18nProvider } from "@lingui/react";
 import type { MemorizeStore } from "@emindray/client";
 
-import DrillView from "./DrillView";
 import { i18n } from "../locales/i18n";
+import DrillView from "./DrillView";
 
 /**
  * Stories for DrillView (#211 tranche 23) — the memorization

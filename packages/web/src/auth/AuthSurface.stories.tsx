@@ -3,8 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { I18nProvider } from "@lingui/react";
 import { Text } from "@spudly/ui";
 
-import AuthSurface from "./AuthSurface";
 import { i18n } from "../locales/i18n";
+import AuthSurface from "./AuthSurface";
 
 /**
  * Stories for AuthSurface (#211 tranche 23) — the auth
