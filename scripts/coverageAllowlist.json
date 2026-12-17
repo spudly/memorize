@@ -3,11 +3,6 @@
   "missingStory": [
     "packages/app/src/App.tsx",
     "packages/web/src/App.tsx",
-    "packages/web/src/components/SettingsTab.tsx",
-    "packages/web/src/components/Shell.tsx",
-    "packages/web/src/components/SignUpView.tsx",
-    "packages/web/src/components/SyncSection.tsx",
-    "packages/web/src/components/VersesTab.tsx",
     "packages/web/src/pages/ConsentPreferencesPage.tsx",
     "packages/web/src/pages/PrivacyPolicyPage.tsx",
     "packages/web/src/pages/TermsOfServicePage.tsx"
