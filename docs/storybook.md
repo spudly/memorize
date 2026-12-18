@@ -29,19 +29,28 @@ the hand-rolled DSVR system is not carried over (DS #1142).
 
 ## Chromatic
 
-Two label-gated workflows mirror the design system's trigger model
-(expensive steps run on request at release finalization, never on
-main pushes):
+Two workflows mirror the design system's pair. Trigger model
+(Stephen, 2026-12-17): every PR publishes its Storybook build to
+Chromatic, publish-only — the job exits once the build uploads, so a
+viewable Storybook exists for every change. Snapshot comparisons run
+only on finalization PRs — the Version Packages PR
+(`changeset-release/*`) and the release branch PR (`release/*`) —
+while a release is being finalized (and on manual
+`workflow_dispatch` runs for RN). TurboSnap scopes the web snapshot
+runs:
 
-- `.github/workflows/chromatic.yml` — web Storybook; add the
-  one-shot `visual-check` label to a PR to request a run
-  (TurboSnap-scoped). Needs the `CHROMATIC_PROJECT_TOKEN` secret.
-- `.github/workflows/chromatic-rn.yml` — React Native Storybook
-  (separate Chromatic RN project, Android); add the one-shot
-  `visual-check-rn` label to the release PR, or run it manually via
-  workflow_dispatch. Needs the `CHROMATIC_RN_PROJECT_TOKEN` secret.
+- `.github/workflows/chromatic.yml` — web. Publishes `packages/web`'s
+  Storybook via chromaui/action with `onlyChanged: true` on every PR;
+  regular PRs pass `exitOnceUploaded`, and a finalization PR's run
+  runs the full snapshot flow and carries the visual verdict.
+- `.github/workflows/chromatic-rn.yml` — React Native. Two jobs: build
+  the Storybook APK with `chromatic react-native-build`, then publish
+  the prebuilt artifact with `chromatic --storybook-build-dir` from
+  `packages/app`. Regular PRs publish with `--exit-once-uploaded`;
+  finalization PRs and manual runs run the full snapshot flow.
 
 Both secrets are one-time setup only Stephen can do (create the
-Chromatic projects linked to this repo and store their tokens).
-Until they exist, the workflows' publish steps fail in their own
+Chromatic projects linked to this repo and store their tokens:
+`CHROMATIC_PROJECT_TOKEN` for web, `CHROMATIC_RN_PROJECT_TOKEN` for
+RN). Until they exist, the workflows' publish steps fail in their own
 checks only; CI is unaffected.

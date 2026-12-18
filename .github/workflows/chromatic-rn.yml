@@ -7,13 +7,33 @@ name: React Native storybook (Chromatic)
 # its hosted Android emulator and diffs them against the accepted
 # baseline. Android only, matching the design system's RN wiring.
 #
-# Trigger model mirrors the design system's chromatic-rn.yml
-# (release-finalization model): pushes to main never run; PR runs
-# happen only on the release (Version Packages) PR when the
-# one-shot `visual-check-rn` label is added — TurboSnap is not
-# supported for React Native, so every RN build snapshots the full
-# story set and the label discipline carries the budget.
-# workflow_dispatch is the manual escape hatch.
+# Trigger model (Stephen, 2026-12-17 — mirrors the web model in
+# chromatic.yml, replacing the 2026-11-06 label-requested model):
+#
+# - Pull requests: EVERY PR from this repo builds and publishes
+#   its RN Storybook, so a viewable Storybook exists for every
+#   change. Regular PR builds are publish-only: the publish step
+#   passes --exit-once-uploaded, so the run exits as soon as the
+#   build is uploaded instead of waiting on snapshot results. No
+#   label, no gates.
+# - Releases being finalized: a PR whose head branch is the
+#   Version Packages branch (changeset-release/*) or a release
+#   finalization branch (release/* — branch-based finalization
+#   supersedes the Version Packages PR) runs the FULL
+#   snapshot flow — its run is the release's visual check under
+#   the finalization battery. TurboSnap is NOT supported for
+#   React Native, so a finalization build snapshots the full story
+#   set; that cost is exactly why snapshot runs are confined to
+#   finalization.
+# - Pushes to main: NEVER run.
+# - Manual runs: workflow_dispatch runs the full snapshot flow on
+#   any branch on demand — the escape hatch for re-seeding
+#   baselines or checking a specific branch outside a release.
+#
+# Snapshot budget: the Chromatic free tier allows 5,000
+# snapshots/month SHARED with the web project. Snapshot
+# comparisons run only on the finalization and manual builds
+# above; regular PR builds never wait on or gate against them.
 #
 # Build/publish split follows the design system's: one job builds
 # the Storybook artifact with the CLI's `react-native-build`
@@ -26,17 +46,21 @@ name: React Native storybook (Chromatic)
 # publish step fails, confined to this workflow's own checks.
 
 on:
+  # No push trigger: main pushes never run Chromatic RN. Every
+  # PR publishes (see the header's trigger model).
   pull_request:
-    types: [opened, reopened, synchronize, labeled]
+    types: [opened, reopened, synchronize]
+  # Manual path: run the workflow on any branch on demand.
   workflow_dispatch:
 
 jobs:
   chromatic-rn:
     name: Build RN Storybook artifact
+    # Fork PRs never receive repository secrets — skip them.
+    # Manual workflow_dispatch runs are admitted outright.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (contains(github.event.pull_request.labels.*.name, 'visual-check-rn') &&
-      startsWith(github.head_ref, 'changeset-release/'))
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
@@ -47,21 +71,7 @@ jobs:
       packages: read
       issues: write
       pull-requests: write
-    outputs:
-      run: ${{ steps.mark.outputs.run }}
     steps:
-      - name: Mark run
-        id: mark
-        run: echo "run=true" >> "$GITHUB_OUTPUT"
-
-      - name: Consume the visual-check-rn label (one-shot)
-        if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          gh api --method DELETE "repos/${{ github.repository }}/issues/${PR_NUMBER}/labels/visual-check-rn" || true
-
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -111,7 +121,6 @@ jobs:
   publish-chromatic-rn:
     name: Publish RN Storybook to Chromatic
     needs: chromatic-rn
-    if: needs.chromatic-rn.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -150,5 +159,16 @@ jobs:
         working-directory: packages/app
         env:
           CHROMATIC_RN_PROJECT_TOKEN: ${{ secrets.CHROMATIC_RN_PROJECT_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
-          npx --yes chromatic --project-token "$CHROMATIC_RN_PROJECT_TOKEN" --ci --exit-zero-on-changes --storybook-build-dir build/storybook-static
+          publish_flags=(--exit-zero-on-changes)
+          if [[ "$EVENT_NAME" == "pull_request" && "$HEAD_REF" != changeset-release/* && "$HEAD_REF" != release/* ]]; then
+            # Regular PR: publish-only — exit once the build is
+            # uploaded instead of waiting on the snapshot pass.
+            # Finalization PRs (changeset-release/*, release/*)
+            # and manual dispatch runs keep the full snapshot
+            # flow (see the header's trigger model).
+            publish_flags+=(--exit-once-uploaded)
+          fi
+          npx --yes chromatic --project-token "$CHROMATIC_RN_PROJECT_TOKEN" --ci "${publish_flags[@]}" --storybook-build-dir build/storybook-static
