@@ -27,8 +27,8 @@ test-data rules, and the Maestro suite notes.
   scope for major `@spudly/ui` upgrades or changes to storage or the
   spaced repetition schedule.
 - **Environment.** Runs execute against the Emindray web preview
-  deployment (Vercel preview for the change under test), or
-  production (https://memorize-ivory.vercel.app) for smoke checks of
+  deployment (the Fly review app for the change under test), or
+  production (https://emindray.fly.dev) for smoke checks of
   a release. Emindray has no accounts of its own: all state is local
   to the browser, so test data never touches another user's data.
 - **Who runs it.** An AI agent driving a browser, or a person by
@@ -38,7 +38,7 @@ test-data rules, and the Maestro suite notes.
   Clean up created data at the end of a run (remove QA verses) unless
   a case says to keep it for a later case in the same run. There is
   no user gospel-engine API key (#101): web search runs on the
-  server key via the edge proxy, and native search uses the built-in
+  server key via the same-origin server proxy, and native search uses the built-in
   demo set.
 
 ## Maintaining the manual steps
