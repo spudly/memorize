@@ -61,8 +61,9 @@ The API's response shapes were mapped defensively in
 commands to verify the field mapping against a live response.
 
 > **Note (web):** the API sends no CORS headers, so a browser can't call it
-> directly. On mobile this doesn't apply. For the web app, deploy to Vercel
-> (below) — its edge proxy solves this — or use the demo data locally.
+> directly. On mobile this doesn't apply. For the web app, the Fly server
+> (below) serves the app and its same-origin proxy solves this — or use
+> the demo data locally.
 
 ## Data model
 
@@ -79,43 +80,42 @@ app is for personal study; displaying Church content to other users in a
 published app requires the Church's written permission — see
 <https://permissions.lds.org>.
 
-## Deploying the web app (Vercel)
+## Deploying the web app (Fly)
 
-The web app (`packages/web`) deploys to Vercel as a static Vite site plus one
-edge function:
+The web app is served by the Fly app (`emindray.fly.dev`) — there is no
+separate web hosting. The server image's multi-stage Dockerfile builds
+`@emindray/web` and ships its dist inside the image; in production the
+server serves the dist itself with an SPA fallback mounted after the API
+routes, so one origin serves the API and the web app. Pull requests get
+Fly review apps (`pr-<number>-emindray.fly.dev`) from the Fly Review App
+workflow, which is also where manual-test passes run.
 
-1. In Vercel, choose **Add New → Project** and import the `spudly/memorize`
-   repository.
-2. Set **Root Directory** to `packages/web`.
-3. Add the API key as a server secret: **Settings → Environment Variables** →
-   add `GOSPEL_ENGINE_API_KEY` with your gospel-engine key, for both
-   **Production** and **Preview**.
-4. Nothing else to configure — the framework preset, install/build commands,
-   output directory, and environment all come from `packages/web/vercel.json`.
+The API key lives on the server: `GOSPEL_ENGINE_API_KEY` is a Fly secret
+on the app (and a GitHub Actions secret for review/staging deploys), so
+the deployed app needs no per-user key.
 
-### Why the edge proxy exists
+### Why the proxy exists
 
 The gospel-engine API (`https://engine.ibeco.me`) sends no CORS headers, so a
-browser blocks the web app from calling it directly. The edge function in
-`packages/web/api` receives requests at `/api/*` on the app's own origin and
-forwards them to the API server-side, where CORS does not apply. Only the
-scripture endpoints (`search`, `get`, `list`, `related`, `citations`) can be
-reached through it, and the upstream origin is hardcoded — it is not an open
-proxy. It injects the API key from the `GOSPEL_ENGINE_API_KEY` secret, so the
-deployed app needs no per-user key.
+browser blocks the web app from calling it directly. The server's gospel
+proxy (`packages/server/src/gospelProxy.ts`) receives the scripture
+requests at `/api/*` on the app's own origin and forwards them to the API
+server-side, where CORS does not apply. Only the scripture endpoints
+(`search`, `get`, `list`, `related`, `citations`) can be reached through
+it, and the upstream origin is hardcoded — it is not an open proxy. It
+injects the API key from the `GOSPEL_ENGINE_API_KEY` secret when one is
+set.
 
 One trade-off to know about: the deployed proxy is reachable by anyone who
 has the site URL, so visitors effectively share your key. The exposure is
 bounded — the endpoint allowlist limits what the key can be used for through
-the proxy, and the key itself is rate-limited — but if you want the site
-private, enable **Vercel password protection** (Deployment Protection) on the
-project.
+the proxy, and the key itself is rate-limited.
 
-The proxy is switched on by `VITE_USE_GOSPEL_PROXY=1`, which `vercel.json`
-sets for the Vercel build; with it set, the app calls `/api/*` on its own
-origin instead of the API origin. The in-app Settings key field still exists
-as a fallback — it is what non-Vercel hosting and local direct mode (below)
-use.
+The proxy is switched on by `VITE_USE_GOSPEL_PROXY=1`, which the committed
+`packages/web/.env.production` sets for production builds; with it set, the
+app calls `/api/*` on its own origin instead of the API origin. The in-app
+Settings key field still exists as a fallback — it is what local direct
+mode (below) uses.
 
 ### Local development
 
@@ -131,9 +131,9 @@ VITE_USE_GOSPEL_PROXY=1
 GOSPEL_ENGINE_API_KEY=<your gospel-engine key>
 ```
 
-The first line switches the app to proxy mode (the same flag `vercel.json`
-sets for the Vercel build); the second is the key the dev proxy injects,
-mirroring the Vercel secret. The key line is optional — without it, the key
+The first line switches the app to proxy mode (the same flag
+`.env.production` sets for production builds); the second is the key the
+dev proxy injects, mirroring the server secret. The key line is optional — without it, the key
 from the app's Settings screen is passed through instead. Without the file
 at all, local dev falls back to the direct API, which browser CORS blocks
 for real-key search (demo data and the mobile app are unaffected).
