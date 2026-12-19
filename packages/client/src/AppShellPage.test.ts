@@ -231,7 +231,7 @@ describe("AppShellPageFrame (#274, absorbed from @spudly/ui)", () => {
   }
 
   it("wraps the shell in BigFooterShell (content scroll mode) with the footer data", () => {
-    const tree = AppShellPageFrame(frameBase({ footer: FOOTER as FrameProps["footer"] }));
+    const tree = AppShellPageFrame(frameBase({ footer: FOOTER as NonNullable<FrameProps["footer"]> }));
     assert.equal(tree.type, StubBigFooterShell);
     assert.equal(tree.props.scrollMode, "content");
     assert.deepEqual(tree.props.footer, FOOTER);
