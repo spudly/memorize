@@ -90,6 +90,7 @@ export default [
       // either — lint them against the eslint tsconfigs like
       // the test files above.
       "packages/client/src/AppShellPage.tsx",
+      "packages/client/src/AppShellPageFrame.tsx",
       "packages/client/src/AppShellPage.demos.tsx",
       "packages/client/src/MemorizationSessionPage.tsx",
       "packages/client/src/MemorizeReviewPage.tsx",
