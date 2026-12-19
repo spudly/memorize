@@ -103,6 +103,13 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Workspace packages (@emindray/client, @emindray/types) resolve to
+      # dist/ builds that are not committed — build them first or Metro
+      # cannot resolve them when bundling the release JS (memorize #276;
+      # mirrors the same step in android.yml).
+      - name: Build workspace dependencies of the app
+        run: npx turbo run build --filter=@emindray/app^...
+
       - name: Build RN Storybook artifact
         working-directory: packages/app
         env:
