@@ -1,3 +1,4 @@
+/* eslint-disable import-x/no-commonjs, no-undef -- Expo config plugins are loaded by Expo as CommonJS; this file cannot be an ES module. */
 // Expo config plugin: React Native 0.89 removed
 // DefaultNewArchitectureEntryPoint.fabricEnabled (the new architecture
 // is the only architecture, so Fabric is always enabled), but the
@@ -8,15 +9,16 @@
 // prebuild and never committed, so the fix has to patch the
 // generated file: drop the removed import and pass the literal
 // `true` the flag always resolved to under the new architecture.
-const { withDangerousMod } = require('expo/config-plugins');
 const fs = require('node:fs');
 const path = require('node:path');
+
+const { withDangerousMod } = require('expo/config-plugins');
 
 const FABRIC_IMPORT =
   'import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled\n';
 
 function patchMainActivity(source) {
-  return source.replace(FABRIC_IMPORT, '').replace(/\bfabricEnabled\b/g, 'true');
+  return source.replaceAll(FABRIC_IMPORT, '').replaceAll(/\bfabricEnabled\b/g, 'true');
 }
 
 function withMainActivityFabric(config) {

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 // The plugin is plain JS so Expo's prebuild loader can require it
 // without a compile step; its transform is exported for this test.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- The plugin is plain JS loaded by Expo as CommonJS, so the test requires it directly.
 const { patchMainActivity } = require('./withMainActivityFabric.js') as {
   patchMainActivity: (source: string) => string;
 };
