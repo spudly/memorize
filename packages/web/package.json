@@ -38,7 +38,7 @@
     "i18n:compile": "lingui compile",
     "i18n:check": "tsx ../../scripts/checkI18n.ts",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "turbo build --filter=@emindray/web^... && storybook build"
   },
   "type": "module",
   "version": "1.1.6"
