@@ -107,9 +107,29 @@ jobs:
         working-directory: packages/app
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Tee the build output to rn-build.log: the chromatic CLI
+        # swallows the gradle output when the Android build fails
+        # (memorize #276 — the job log ended with no gradle error),
+        # so the failure upload step below is the only place the
+        # real error can be read from.
         run: |
-          npm run storybook:generate
-          npx --yes chromatic react-native-build --platform=android --output-dir=build
+          set -o pipefail
+          npm run storybook:generate 2>&1 | tee rn-build.log
+          npx --yes chromatic react-native-build --platform=android --output-dir=build 2>&1 | tee -a rn-build.log
+
+      - name: Upload RN Storybook build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rn-storybook-build-logs
+          path: |
+            packages/app/rn-build.log
+            packages/app/build
+            packages/app/android/app/build/outputs
+            packages/app/android/app/build/reports
+            /home/runner/.gradle/daemon
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload RN Storybook artifact
         uses: actions/upload-artifact@v7
