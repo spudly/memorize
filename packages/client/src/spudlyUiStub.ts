@@ -129,11 +129,23 @@ export function Spacer(_props: { y?: string }): null {
   return null;
 }
 
-export function AppTopBar(_props: { brand?: { label: string } }): null {
+export function AppTopBar(_props: Record<string, unknown>): null {
   return null;
 }
 
-export function AppShellPage(_props: Record<string, unknown>): null {
+export function ContextualTopBar(_props: Record<string, unknown>): null {
+  return null;
+}
+
+export function BigFooterShell(_props: Record<string, unknown>): null {
+  return null;
+}
+
+export function TabBarView(_props: Record<string, unknown>): null {
+  return null;
+}
+
+export function FeedbackBubbleView(_props: Record<string, unknown>): null {
   return null;
 }
 

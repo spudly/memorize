@@ -1,6 +1,9 @@
 import { lazy, type FC } from "react";
-import { AppShellPage, type AppShellPageTab } from "@emindray/client/AppShellPage";
-import type { AppShellPageAction } from "@spudly/ui";
+import {
+  AppShellPage,
+  type AppShellPageAction,
+  type AppShellPageTab,
+} from "@emindray/client/AppShellPage";
 import {
   type MemorizeStore,
   type ScriptureDataSource,

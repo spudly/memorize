@@ -16,7 +16,7 @@
 import assert from "node:assert/strict";
 import test, { mock } from "node:test";
 
-import type { AppShellPageAction } from "@spudly/ui";
+import type { AppShellPageAction } from "@emindray/client/AppShellPage";
 import type { MemorizeStore, ScriptureDataSource, SyncController } from "@emindray/client";
 
 import type { AuthRoute } from "../auth/AuthSurface";

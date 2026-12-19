@@ -15,6 +15,7 @@
   ],
   "exclude": [
     "src/AppShellPage.tsx",
+    "src/AppShellPageFrame.tsx",
     "src/AppShellPage.demos.tsx",
     "src/**/*.test.ts",
     "src/**/*.stories.tsx",
