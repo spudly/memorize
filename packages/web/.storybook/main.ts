@@ -15,6 +15,33 @@ import type { UserConfig } from "vite";
 const svgSoundModuleStub = join(process.cwd(), "scripts/svgSoundModuleStub.ts");
 const assetsRegistryStub = join(process.cwd(), "scripts/assetsRegistryStub.ts");
 
+// react-native-svg's three PEG.js parsers are CommonJS-only files
+// (a single `module.exports = { parse, SyntaxError }`) inside its ESM
+// module tree. The production bundler's CJS interop handles them, but
+// Vite dev serves the package's files raw (it is excluded from
+// pre-bundling — see optimizeDeps below), so the browser hits
+// "does not provide an export named 'parse'". This serve-only plugin
+// wraps those exact files with a local CommonJS shim and re-exports
+// the parser as ESM. The build is untouched (apply: "serve").
+// Mirrors the design system's web Storybook (.storybook/main.ts in
+// spudly/design-system), which carries the same plugin.
+const rnsvgPegParserPattern =
+  /react-native-svg\/lib\/module\/(?:lib\/extract\/(?:transform|transformToRn)|filter-image\/extract\/extractFiltersString)\.js(?:\?.*)?$/;
+const rnsvgPegCjsPlugin = {
+  name: "rnsvg-peg-cjs-exports",
+  apply: "serve" as const,
+  transform(code: string, id: string) {
+    if (!rnsvgPegParserPattern.test(id)) return null;
+    return [
+      "const module = { exports: {} };",
+      code.replace('"use strict";', ""),
+      "export const parse = module.exports.parse;",
+      "export const SyntaxError = module.exports.SyntaxError;",
+      "export default module.exports;",
+    ].join("\n");
+  },
+};
+
 // Tamagui reads process.env.* flags that do not exist in the browser;
 // Vite only defines NODE_ENV for pre-bundled deps, so define the rest
 // as empty strings (every use is a string comparison or truthiness
@@ -116,16 +143,41 @@ const config: StorybookConfig = {
   viteFinal: (config) => {
     return {
       ...config,
+      plugins: [...(config.plugins ?? []), rnsvgPegCjsPlugin],
       resolve: storybookResolve(config.resolve),
       define: {
         ...config.define,
         ...tamaguiDefine,
+        // React Native's __DEV__ global: Metro defines it, Vite does
+        // not, and React Native library code in the story graph
+        // (@react-native-picker/picker's UnimplementedView, reached
+        // through @spudly/ui) reads it at module scope, so dev
+        // rendering dies with "ReferenceError: __DEV__ is not
+        // defined". Storybook dev is a development build, so true.
+        __DEV__: JSON.stringify(true),
       },
       optimizeDeps: {
         ...config.optimizeDeps,
         // react-native-svg must not be pre-bundled: pre-bundling
         // resolves its native entry (see the extensions note above).
         exclude: [...(config.optimizeDeps?.exclude ?? []), "react-native-svg"],
+        // Pre-bundled deps do not see the top-level define above:
+        // Vite 8's dep optimizer runs on Rolldown, whose transform
+        // define is where defines reach pre-bundled chunks (the
+        // @react-native-picker chunk that reads __DEV__ is one).
+        // Same propagation the design system's Storybook applies
+        // to its Tamagui defines.
+        rolldownOptions: {
+          ...config.optimizeDeps?.rolldownOptions,
+          transform: {
+            ...config.optimizeDeps?.rolldownOptions?.transform,
+            define: {
+              ...config.optimizeDeps?.rolldownOptions?.transform?.define,
+              ...tamaguiDefine,
+              __DEV__: JSON.stringify(true),
+            },
+          },
+        },
       },
     };
   },
