@@ -1,4 +1,5 @@
 /* eslint-disable import-x/no-commonjs, no-undef -- Metro configs are loaded as CommonJS. */
+const fs = require("node:fs");
 const path = require("node:path");
 
 const { getDefaultConfig } = require("expo/metro-config");
@@ -11,7 +12,41 @@ const config = getDefaultConfig(__dirname);
 // transport Chromatic's RN capture uses). It is enabled only when
 // EXPO_PUBLIC_STORYBOOK_ENABLED=true, matching index.ts; production
 // and ordinary dev bundles are untouched.
-module.exports = withStorybook(config, {
+const storybookConfig = withStorybook(config, {
   enabled: process.env.EXPO_PUBLIC_STORYBOOK_ENABLED === "true",
   configPath: path.resolve(__dirname, "./.rnstorybook"),
 });
+
+// @spudly/ui picker platform split (memorize #276): SelectField's
+// compiled dist imports "./nativePicker.js", whose documented design
+// expects Metro to select the sibling nativePicker.native.js (bare
+// @react-native-picker/picker specifier, codegen-registered) ahead
+// of it on native platforms. In this repo's Metro configuration the
+// .native sibling is not selected for an import specifier that
+// already carries an explicit ".js" extension, so the plain file
+// is resolved instead:
+// it loads the picker's compiled dist/module entry, whose
+// AndroidDropdownPickerNativeComponent.js has lost the Flow generic
+// carrying its component config, and @react-native/babel-plugin-
+// codegen throws "Could not find component config for native
+// component" during createBundleReleaseJsAndAssets (verified
+// locally: a plain `expo export --platform android` of the app
+// entry fails identically, so this is not Storybook-specific).
+// Redirect that one specifier to its .native sibling on native
+// platforms; web keeps the plain file exactly as @spudly/ui intends.
+const innerResolveRequest = storybookConfig.resolver.resolveRequest;
+storybookConfig.resolver.resolveRequest = (context, moduleName, platform) => {
+  const resolve = innerResolveRequest ?? context.resolveRequest;
+  if (platform !== "web" && moduleName.endsWith("nativePicker.js")) {
+    const nativeFile = path.resolve(
+      path.dirname(context.originModulePath),
+      "nativePicker.native.js",
+    );
+    if (fs.existsSync(nativeFile)) {
+      return { type: "sourceFile", filePath: nativeFile };
+    }
+  }
+  return resolve(context, moduleName, platform);
+};
+
+module.exports = storybookConfig;

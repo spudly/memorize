@@ -103,13 +103,40 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Workspace packages (@emindray/client, @emindray/types) resolve to
+      # dist/ builds that are not committed — build them first or Metro
+      # cannot resolve them when bundling the release JS (memorize #276;
+      # mirrors the same step in android.yml).
+      - name: Build workspace dependencies of the app
+        run: npx turbo run build --filter=@emindray/app^...
+
       - name: Build RN Storybook artifact
         working-directory: packages/app
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Tee the build output to rn-build.log: the chromatic CLI
+        # swallows the gradle output when the Android build fails
+        # (memorize #276 — the job log ended with no gradle error),
+        # so the failure upload step below is the only place the
+        # real error can be read from.
         run: |
-          npm run storybook:generate
-          npx --yes chromatic react-native-build --platform=android --output-dir=build
+          set -o pipefail
+          npm run storybook:generate 2>&1 | tee rn-build.log
+          npx --yes chromatic react-native-build --platform=android --output-dir=build 2>&1 | tee -a rn-build.log
+
+      - name: Upload RN Storybook build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rn-storybook-build-logs
+          path: |
+            packages/app/rn-build.log
+            packages/app/build
+            packages/app/android/app/build/outputs
+            packages/app/android/app/build/reports
+            /home/runner/.gradle/daemon
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload RN Storybook artifact
         uses: actions/upload-artifact@v7
@@ -153,7 +180,14 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: rn-storybook-build
-          path: packages/app/build
+          # The publish step's --storybook-build-dir is
+          # build/storybook-static, so the artifact (storybook.apk
+          # at its root) must land INSIDE that directory — downloading
+          # to build/ left storybook-static empty and the publish
+          # failed with "missing storybook.apk" (memorize #276;
+          # mirrors the design system's download-into-storybook-static
+          # wiring).
+          path: packages/app/build/storybook-static
 
       - name: Publish RN Storybook to Chromatic
         working-directory: packages/app
