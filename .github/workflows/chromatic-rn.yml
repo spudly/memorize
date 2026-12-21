@@ -4,8 +4,17 @@ name: React Native storybook (Chromatic)
 # — one of the host's two Storybooks, memorize #180 / DS #1137 §2;
 # the web Storybook is covered by chromatic.yml) to a SEPARATE
 # Chromatic React Native project. Chromatic captures the stories on
-# its hosted Android emulator and diffs them against the accepted
-# baseline. Android only, matching the design system's RN wiring.
+# its hosted iOS Simulator and Android Emulator and diffs them
+# against the accepted baseline.
+#
+# The Chromatic project is configured server-side for iOS +
+# Android and the publish validation requires BOTH artifacts:
+# Stephen confirmed (2026-12-21) that iOS builds are already
+# enabled in the Emindray Chromatic RN project and cannot be
+# disabled there. The fix is on this side — build iOS too, the
+# same resolution Eciperay adopted (2026-12-18) — so a second
+# job builds the iOS Storybook artifact on a macOS runner and
+# the publish job downloads both artifacts.
 #
 # Trigger model (Stephen, 2026-12-17 — mirrors the web model in
 # chromatic.yml, replacing the 2026-11-06 label-requested model):
@@ -35,10 +44,10 @@ name: React Native storybook (Chromatic)
 # comparisons run only on the finalization and manual builds
 # above; regular PR builds never wait on or gate against them.
 #
-# Build/publish split follows the design system's: one job builds
-# the Storybook artifact with the CLI's `react-native-build`
-# sub-command, a second publishes it with
-# `chromatic --storybook-build-dir`.
+# Build/publish split follows the design system's: two jobs build
+# the Storybook artifacts (Android on Linux, iOS on macOS) with the
+# CLI's `react-native-build` sub-command, and a third publishes
+# them together with `chromatic --storybook-build-dir`.
 #
 # Setup (one-time, Stephen): create a Chromatic React Native
 # project for this repo and store its token as the
@@ -145,9 +154,90 @@ jobs:
           path: packages/app/build
           if-no-files-found: error
 
+  chromatic-rn-ios:
+    name: Build RN Storybook artifact (iOS)
+    # Same admission rule as the Android build job above.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: macos-15
+    timeout-minutes: 60
+    concurrency:
+      group: chromatic-rn-ios-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      packages: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@spudly"
+
+      - name: Enable Corepack (pinned npm)
+        run: corepack enable npm
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Same workspace-build prerequisite as the Android job:
+      # Metro cannot resolve the workspace packages' dist/ builds
+      # when bundling the release JS without it (memorize #276).
+      - name: Build workspace dependencies of the app
+        run: npx turbo run build --filter=@emindray/app^...
+
+      - name: Build RN Storybook artifact (iOS)
+        working-directory: packages/app
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Tee the build output to rn-build-ios.log for the same
+        # reason as the Android job: the chromatic CLI swallows
+        # the native build output on failure (memorize #276), so
+        # the failure upload below is where the real error lives.
+        # This repo commits no ios/ project — the CLI's
+        # react-native-build runs expo prebuild for iOS, then
+        # pod install and xcodebuild, and writes storybook.app
+        # into the output dir alongside the Android job's
+        # storybook.apk.
+        run: |
+          set -o pipefail
+          npm run storybook:generate 2>&1 | tee rn-build-ios.log
+          npx --yes chromatic react-native-build --platform=ios --output-dir=build 2>&1 | tee -a rn-build-ios.log
+
+      - name: Upload RN Storybook build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rn-storybook-build-logs-ios
+          path: |
+            packages/app/rn-build-ios.log
+            packages/app/build
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload RN Storybook artifact (iOS)
+        uses: actions/upload-artifact@v7
+        with:
+          name: rn-storybook-build-ios
+          path: packages/app/build
+          if-no-files-found: error
+
   publish-chromatic-rn:
     name: Publish RN Storybook to Chromatic
-    needs: chromatic-rn
+    needs: [chromatic-rn, chromatic-rn-ios]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -187,6 +277,15 @@ jobs:
           # failed with "missing storybook.apk" (memorize #276;
           # mirrors the design system's download-into-storybook-static
           # wiring).
+          path: packages/app/build/storybook-static
+
+      - name: Download RN Storybook artifact (iOS)
+        uses: actions/download-artifact@v8
+        with:
+          name: rn-storybook-build-ios
+          # Lands storybook.app alongside storybook.apk in the
+          # same directory — the Chromatic project requires both
+          # platform artifacts at publish (memorize #276).
           path: packages/app/build/storybook-static
 
       - name: Publish RN Storybook to Chromatic
