@@ -14,6 +14,15 @@ import type { UserConfig } from "vite";
 // be resolved against the importing file inside react-native-svg.
 const svgSoundModuleStub = join(process.cwd(), "scripts/svgSoundModuleStub.ts");
 const assetsRegistryStub = join(process.cwd(), "scripts/assetsRegistryStub.ts");
+// Absolute react-native-web entry for the aliases below: Vite
+// 8.4.4 / Rolldown 1.5.1's builtin vite-alias plugin no longer
+// re-resolves a bare replacement specifier, leaving it unloadable
+// (UNLOADABLE_DEPENDENCY) while direct react-native-web imports
+// from packages that cannot resolve it from their own location
+// resolve as external (INVALID_EXTERNAL_ID). Same fix as
+// vite.config.ts — every import must converge on this one
+// absolute, non-external module.
+const reactNativeWebEntry = join(process.cwd(), "node_modules/react-native-web/dist/index.js");
 
 // Tamagui reads process.env.* flags that do not exist in the browser;
 // Vite only defines NODE_ENV for pre-bundled deps, so define the rest
@@ -82,7 +91,8 @@ function storybookResolve(
       // react-native alias below.
       { find: /^.*NativeSvgSoundModule(\.js)?$/, replacement: svgSoundModuleStub },
       { find: /^@react-native\/assets-registry\/registry$/, replacement: assetsRegistryStub },
-      { find: /^react-native$/, replacement: "react-native-web" },
+      { find: /^react-native$/, replacement: reactNativeWebEntry },
+      { find: /^react-native-web$/, replacement: reactNativeWebEntry },
     ],
   };
 }
