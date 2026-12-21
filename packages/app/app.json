@@ -17,7 +17,8 @@
     "version": "1.1.6",
     "plugins": [
       "expo-status-bar",
-      "./plugins/withMainActivityFabric"
+      "./plugins/withMainActivityFabric",
+      "./plugins/withAppDelegateSourceUrl"
     ]
   }
 }
