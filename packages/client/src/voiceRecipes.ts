@@ -1,6 +1,6 @@
 import type { Voice } from "@spudly/ui" with { "resolution-mode": "import" };
 
-export const voiceRecipes: Pick<Voice, "recipeImageView" | "recipeIngredientListView" | "recipeIngredientRowView" | "recipeInstructionListView" | "recipeInstructionRowView" | "recipeTipsEditorView" | "recipeTipRowView" | "recipePendingImageView" | "recipeImageCropView" | "recipeIngredientLinksView" | "recipeIngredientLinkingView" | "recipeOverviewPanel" | "recipeIngredientsPanel"> = {
+export const voiceRecipes: Pick<Voice, "recipeImageView" | "recipeIngredientListView" | "recipeReferencePickerView" | "recipeIngredientRowView" | "recipeInstructionListView" | "recipeInstructionRowView" | "recipeTipsEditorView" | "recipeTipRowView" | "recipePendingImageView" | "recipeImageCropView" | "recipeIngredientLinksView" | "recipeIngredientLinkingView" | "recipeOverviewPanel" | "recipeIngredientsPanel"> = {
   recipeImageView: {
       label: "Recipe image",
       emptyMessage: "Choose an image from your library or generate one",
@@ -20,6 +20,13 @@ export const voiceRecipes: Pick<Voice, "recipeImageView" | "recipeIngredientList
       addIngredientLabel: "Add ingredient",
       addHeadingLabel: "+ Add heading",
       addHeadingAccessibilityLabel: "Add ingredient heading",
+      addRecipeReferenceLabel: "+ Add recipe",
+      addRecipeReferenceAccessibilityLabel: "Add recipe reference",
+  },
+  recipeReferencePickerView: {
+      searchPlaceholder: "Search recipes\u2026",
+      searchLabel: "Search recipes",
+      emptyMessage: "No recipes match your search.",
   },
   recipeIngredientRowView: {
       quantityPlaceholder: "Qty",
@@ -33,6 +40,9 @@ export const voiceRecipes: Pick<Voice, "recipeImageView" | "recipeIngredientList
       headingLabel: (position) => `Ingredient heading ${position}`,
       headingPlaceholder: "Group heading",
       removeHeadingLabel: (position) => `Remove ingredient heading ${position}`,
+      referenceServingsLabel: (position) => `Recipe reference ${position} servings`,
+      referenceServingsPlaceholder: "Servings",
+      removeReferenceLabel: (position) => `Remove recipe reference ${position}`,
   },
   recipeInstructionListView: {
       label: "Instructions",
