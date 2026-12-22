@@ -1,7 +1,7 @@
 import { voiceRecipes } from "./voiceRecipes";
 
 describe("voiceRecipes", () => {
-  test("carries exactly the thirteen recipe voice bundles", () => {
+  test("carries exactly the fourteen recipe voice bundles", () => {
     expect(Object.keys(voiceRecipes).sort()).toEqual(
       [
         "recipeImageCropView",
@@ -15,6 +15,7 @@ describe("voiceRecipes", () => {
         "recipeInstructionRowView",
         "recipeOverviewPanel",
         "recipePendingImageView",
+        "recipeReferencePickerView",
         "recipeTipRowView",
         "recipeTipsEditorView",
       ].sort(),
