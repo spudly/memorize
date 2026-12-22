@@ -19,7 +19,17 @@
       // vite is likewise root-declared for hoisting: @storybook/builder-vite
       // (a packages/web Storybook dep, #180) resolves vite from the root
       // tree, while packages/web's own copy nests under its workspace.
-      "ignoreDependencies": ["eslint-import-resolver-node", "expo", "vite"],
+      // @types/react is root-declared for the same reason: react-native's
+      // generated types live in the root tree and resolve 'react' types
+      // from there; the review-app Docker build installs only the
+      // web/client/types workspaces, where no root copy otherwise exists
+      // and FlatList's JSX typing breaks (PR #280).
+      "ignoreDependencies": [
+        "eslint-import-resolver-node",
+        "expo",
+        "vite",
+        "@types/react",
+      ],
     },
     // @emindray/types and @emindray/client are published packages whose public
     // surface is src/index.ts (exports "." -> dist); knip's defaults already
