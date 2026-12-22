@@ -1,32 +1,51 @@
 import type { ReactNode } from "react";
-import {
-  AppShellPage as DsAppShellPage,
-  type AppShellPageAction,
-  type AppShellPageConsentBanner,
-  type AppShellPageInstallBanner,
-  type AppShellPageNavItemKind,
-  type AppShellPageTabBar,
-  type BigFooterData,
-} from "@spudly/ui";
+import type { BigFooterData } from "@spudly/ui";
+
+import { AppShellPageFrame } from "./AppShellPageFrame";
+import type {
+  AppShellPageAction,
+  AppShellPageConsentBanner,
+  AppShellPageInstallBanner,
+  AppShellPageNavItemKind,
+  AppShellPageTabBar,
+} from "./AppShellPageFrame";
+
+export { AppShellPageFrame } from "./AppShellPageFrame";
+export type {
+  AppShellPageAction,
+  AppShellPageConsentBanner,
+  AppShellPageContextualHeader,
+  AppShellPageFeedbackBubble,
+  AppShellPageFrameProps,
+  AppShellPageInstallBanner,
+  AppShellPageNavItem,
+  AppShellPageNavItemKind,
+  AppShellPageSearch,
+  AppShellPageTabBar,
+  AppShellPageTabBarPresentation,
+  AppShellPageTabBarTabType,
+} from "./AppShellPageFrame";
+
 
 /**
  * AppShellPage (#199, #205): Emindray's ONE host shell — the
- * DS frame page (@spudly/ui's AppShellPage) composed with
- * Emindray's chrome data, mirroring how Eciperay's host
- * composes the same shell (@eciperay/client's AppShellPage
- * with Eciperay's brand / nav / footer data). Stephen asked
- * for "a similar header and footer to what eciperay has"
- * (2026-12-10); the DS owns the shell's design (top bar,
- * bottom tab bar, BigFooter), and this host composition owns
- * only the content — brand, sections as data, header actions,
- * and one shared footer data object.
+ * shell frame (absorbed into this package under #274; the
+ * frame itself lives in ./AppShellPageFrame) composed with
+ * Emindray's chrome data, mirroring how Eciperay's host composes its own shell
+ * copy (@eciperay/client's AppShellPage with Eciperay's
+ * brand / nav / footer data). Stephen asked for "a similar
+ * header and footer to what eciperay has" (2026-12-10); the
+ * frame owns the shell's design (top bar, bottom tab bar,
+ * BigFooter), and this host composition owns only the
+ * content — brand, sections as data, header actions, and one
+ * shared footer data object.
  *
  * One shell, two section forms (#205, DS #1178/#1181): the
  * web host passes its sections as routed nav items (the
  * `tabs` form below), and the native host passes the same
  * four sections as bottom-tab-bar data (the `onTabSelect`
- * form — see AppShellPageTabBarTab): the DS shell renders
- * its own bottom bar from that data, so neither host renders
+ * form — see AppShellPageTabBarTab): the frame renders its
+ * own bottom bar from that data, so neither host renders
  * its own tab bar or header, and neither hard-codes a tab
  * tint or icon. There is NO header search (Stephen,
  * 2026-12-10): Search stays a section, so no `search` data
@@ -44,11 +63,11 @@ import {
  * `/drill/:id` and the auth paths. This page owns none of
  * that: it maps tab data to nav data, renders the active
  * tab's surface (or the override `children` — the drill /
- * auth case, when NO nav item is current), and hands the DS
- * shell the footer and header actions as data.
+ * auth case, when NO nav item is current), and hands the
+ * frame the footer and header actions as data.
  *
  * Typed sections (#205, DS #1181): every tab carries its
- * section `type`, so the DS renders its own icon for the
+ * section `type`, so the frame renders its own icon for the
  * section instead of label-only — verses → `verses`, search
  * → `find` (the DS names the search section `find`: `search`
  * already names the header search), review → `review`,
@@ -60,9 +79,9 @@ import {
  * (`memorize://drill/<id>` / `/drill/:id`) and the signed-in
  * auth surfaces. While one shows, `activeTabId` is null and
  * the surface crosses as the override (`children` on web;
- * the tab bar's `immersiveContent` on native, with the DS
- * bottom bar suppressed). Signed-in auth surfaces use this
- * same immersive/override presentation — never a second
+ * the tab bar's `immersiveContent` on native, with the
+ * frame's bottom bar suppressed). Signed-in auth surfaces use
+ * this same immersive/override presentation — never a second
  * shell shape.
  *
  * Signed-in / signed-out (as Eciperay's shell handles both):
@@ -85,7 +104,7 @@ import {
  * renders nothing.
  *
  * Lazy content: hosts define lazy components and pass them
- * in as tab content; the DS shell renders the active surface
+ * in as tab content; the frame renders the active surface
  * through its internal LazySlot (Suspense + the DS loading
  * state + the internal ChunkErrorBoundary fallback), so the
  * host never imports the boundary — the same contract
@@ -107,7 +126,7 @@ export type AppShellPageTab = {
   id: string;
   /**
    * The tab's nav-item kind (#880/#1079, #1181): the semantic
-   * section it leads to. The DS renders its own icon for the
+   * section it leads to. The frame renders its own icon for the
    * kind. Every Emindray tab passes one (#205): verses →
    * `verses`, search → `find`, review → `review`, settings →
    * `settings`. Omit it and the item renders label-only.
@@ -125,7 +144,7 @@ export type AppShellPageTab = {
   /**
    * The tab's surface: the host's content for this tab (a page,
    * or a lazy component the host defined), rendered through
-   * the DS shell's lazy slot while this tab is active.
+   * the frame's lazy slot while this tab is active.
    */
   content: ReactNode;
 };
@@ -140,28 +159,28 @@ export type AppShellPageTab = {
 export type AppShellPageTabBarTab = {
   /** The tab's identity — the value `activeTabId` names and `onTabSelect` reports. It is NOT the icon contract: pass `type` for the icon. */
   id: string;
-  /** The tab's section kind (#1181): verses → `verses`, search → `find`, review → `review`, settings → `settings`. The DS renders its own icon for the kind. */
+  /** The tab's section kind (#1181): verses → `verses`, search → `find`, review → `review`, settings → `settings`. The frame renders its own icon for the kind. */
   type?: AppShellPageNavItemKind;
   /** The tab's visible label — also its accessible name. */
   label: string;
   /**
    * The tab's surface: the host's content for this tab,
-   * rendered through the DS shell's lazy slot while this tab
+   * rendered through the frame's lazy slot while this tab
    * is active.
    */
   content: ReactNode;
 };
 
-/** The bottom tab bar as data (#1181): the DS AppShellPage tabBar shape, aliased per the page-prop rule. */
+/** The bottom tab bar as data (#1181): the frame's tabBar shape, aliased per the page-prop rule. */
 export type EmindrayAppShellTabBar = AppShellPageTabBar;
 
-/** A header action as data: the DS AppShellPage action shape, aliased per the page-prop rule. */
+/** A header action as data: the frame's action shape, aliased per the page-prop rule. */
 export type EmindrayAppShellAction = AppShellPageAction;
 
-/** The consent banner as data (#879): the DS shell's consent-banner prop shape, aliased per the page-prop rule. */
+/** The consent banner as data (#879): the frame's consent-banner prop shape, aliased per the page-prop rule. */
 export type EmindrayAppShellConsentBanner = AppShellPageConsentBanner;
 
-/** The install banner as data (#879): the DS shell's install-banner prop shape, aliased per the page-prop rule. */
+/** The install banner as data (#879): the frame's install-banner prop shape, aliased per the page-prop rule. */
 export type EmindrayAppShellInstallBanner = AppShellPageInstallBanner;
 
 /** The footer as data (#410): the ONE BigFooter data object, aliased per the page-prop rule. */
@@ -195,31 +214,31 @@ type AppShellPageBaseProps = {
   /**
    * An optional non-blocking notice, as data: a message plus
    * an optional recovery action ({ label, onPress } — a
-   * callback, never an href, per #248), forwarded to the DS
-   * shell, which renders it between the top bar and the
+   * callback, never an href, per #248), forwarded to the
+   * frame, which renders it between the top bar and the
    * content slot.
    */
   notice?: { message: string; action?: { label: string; onPress: () => void } };
   /**
    * The analytics consent banner as data: when present, the
-   * DS shell renders it itself after the content slot. Omit
+   * frame renders it itself after the content slot. Omit
    * (or pass null) while consent is not outstanding.
    */
   consentBanner?: AppShellPageConsentBanner | null;
   /**
    * The mobile-app install banner as data: when present, the
-   * DS shell renders it itself after the content slot. Omit
+   * frame renders it itself after the content slot. Omit
    * (or pass null) once dismissed.
    */
   installBanner?: AppShellPageInstallBanner | null;
   /**
    * Recovery action for a failed lazy chunk, forwarded to the
-   * DS shell's internal boundary. Omit it where the boundary's
+   * frame's internal boundary. Omit it where the boundary's
    * default (a full page reload on web) is right.
    */
   onReload?: () => void;
   /**
-   * The lazy slot's remount key, forwarded to the DS shell.
+   * The lazy slot's remount key, forwarded to the frame.
    * Defaults there to the active nav item's id; pass it when
    * override surfaces need finer keys (per-entity surfaces).
    */
@@ -227,7 +246,7 @@ type AppShellPageBaseProps = {
   /**
    * The override surface (the drill / auth case): when
    * provided it replaces the active tab's content, rendered
-   * through the DS shell's lazy slot like tab content. Omit
+   * through the frame's lazy slot like tab content. Omit
    * it to show the active tab's content.
    */
   children?: ReactNode;
@@ -244,7 +263,7 @@ export type AppShellPageProps = AppShellPageBaseProps &
     | {
         /**
          * Tab-bar form (native, #205): the tabs to render in
-         * the DS shell's bottom tab bar, in display order;
+         * the frame's bottom tab bar, in display order;
          * each carries its id, label, type, and content — no
          * href, because the tabs switch in-page content.
          */
@@ -255,7 +274,7 @@ export type AppShellPageProps = AppShellPageBaseProps &
   );
 
 /**
- * Emindray's app shell: the DS AppShellPage composed with
+ * Emindray's app shell: the absorbed shell frame composed with
  * Emindray's brand, its sections as data (routed nav on web,
  * the bottom tab bar on native), the host's auth actions,
  * and the BigFooter data. Controlled — see the file header
@@ -282,7 +301,7 @@ export function AppShellPage(props: AppShellPageProps) {
 
   if (props.onTabSelect !== undefined) {
     // Tab-bar form (native, #205): the sections cross as
-    // tabBar data and the DS shell renders its own bottom
+    // tabBar data and the frame renders its own bottom
     // bar. An override surface with no tab current is the
     // immersive presentation (#1181): the surface crosses as
     // the tab bar's immersiveContent and the bar is
@@ -290,7 +309,7 @@ export function AppShellPage(props: AppShellPageProps) {
     // shell shape.
     const isImmersive = activeTabId === null && children !== undefined;
     return (
-      <DsAppShellPage
+      <AppShellPageFrame
         // Tab-bar tabs carry no href; the brand's home
         // destination is the shell's "/" fallback, as in the
         // routed form when no tab supplies one.
@@ -319,7 +338,7 @@ export function AppShellPage(props: AppShellPageProps) {
         {...(contentKey === undefined ? null : { contentKey })}
       >
         {content}
-      </DsAppShellPage>
+      </AppShellPageFrame>
     );
   }
 
@@ -327,7 +346,7 @@ export function AppShellPage(props: AppShellPageProps) {
   // tab here carries its href.
   const routedTabs = tabs as AppShellPageTab[];
   return (
-    <DsAppShellPage
+    <AppShellPageFrame
       brand={{ label: brandLabel, href: routedTabs[0]?.href ?? "/" }}
       navItems={routedTabs.map((tab) => ({
         id: tab.id,
@@ -346,6 +365,6 @@ export function AppShellPage(props: AppShellPageProps) {
       {...(contentKey === undefined ? null : { contentKey })}
     >
       {content}
-    </DsAppShellPage>
+    </AppShellPageFrame>
   );
 }

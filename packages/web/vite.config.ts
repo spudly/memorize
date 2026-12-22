@@ -156,6 +156,7 @@ const WEB_EXTENSIONS = [
 function webResolveOptions(
   svgSoundModuleStub: string,
   assetsRegistryStub: string,
+  reactNativeWebEntry: string,
 ): NonNullable<UserConfig["resolve"]> {
   return {
     // Keep workspace symlinks (node_modules/@emindray/* -> packages/*) intact
@@ -186,7 +187,21 @@ function webResolveOptions(
       // web Storybook and the eciperay web build make. Exact-name
       // alias only: subpath imports (react-native/...) are not used
       // and must not be rewritten.
-      { find: /^react-native$/, replacement: "react-native-web" },
+      // The replacement must be the absolute entry path, not the
+      // bare "react-native-web" specifier: Vite 8.4.4 / Rolldown
+      // 1.5.1's builtin vite-alias plugin no longer re-resolves a
+      // bare replacement (it warns "rewrote react-native to
+      // react-native-web but was not an absolute path"), leaving
+      // the rewritten id unloadable from importers such as
+      // react-native-svg (UNLOADABLE_DEPENDENCY) while direct
+      // react-native-web imports from packages that cannot resolve
+      // it from their own location (e.g. @react-native-picker/picker
+      // at the workspace root, where react-native-web is not
+      // installed) resolve as external (INVALID_EXTERNAL_ID).
+      // Aliasing react-native-web itself to the same absolute
+      // entry makes every import converge on one non-external module.
+      { find: /^react-native$/, replacement: reactNativeWebEntry },
+      { find: /^react-native-web$/, replacement: reactNativeWebEntry },
     ],
   };
 }
@@ -206,10 +221,11 @@ export default defineConfig(({ mode }) => {
   // which consumes @spudly/ui pages the same way.
   const svgSoundModuleStub = join(process.cwd(), "scripts/svgSoundModuleStub.ts");
   const assetsRegistryStub = join(process.cwd(), "scripts/assetsRegistryStub.ts");
+  const reactNativeWebEntry = join(process.cwd(), "node_modules/react-native-web/dist/index.js");
   return {
     plugins: webPlugins(gospelServerKey),
     build: webBuildOptions(),
     server: { port: 5173 },
-    resolve: webResolveOptions(svgSoundModuleStub, assetsRegistryStub),
+    resolve: webResolveOptions(svgSoundModuleStub, assetsRegistryStub, reactNativeWebEntry),
   };
 });
