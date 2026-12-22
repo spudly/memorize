@@ -12,6 +12,7 @@
   "extends": "../../tsconfig.base.json",
   "include": [
     "src/AppShellPage.tsx",
+    "src/AppShellPageFrame.tsx",
     "src/MemorizationSessionPage.tsx",
     "src/MemorizeReviewPage.tsx",
     "src/MyVersesPage.tsx",
