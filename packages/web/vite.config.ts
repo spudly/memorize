@@ -224,6 +224,17 @@ export default defineConfig(({ mode }) => {
   const reactNativeWebEntry = join(process.cwd(), "node_modules/react-native-web/dist/index.js");
   return {
     plugins: webPlugins(gospelServerKey),
+    // The Tamagui configuration CSS is output as the static
+    // @spudly/ui/styles/emindray.css file imported by the entry
+    // (#273), so TamaguiProvider must not also emit it inline.
+    // Memorize's web app has no separate SSR bundle build — this
+    // Vite config is the only production web bundler, so this is
+    // the sole define site; the Storybook config keeps its own
+    // empty define because its preview does not import the
+    // stylesheet and still relies on the provider's inline block.
+    define: {
+      "process.env.TAMAGUI_DID_OUTPUT_CSS": JSON.stringify("1"),
+    },
     build: webBuildOptions(),
     server: { port: 5173 },
     resolve: webResolveOptions(svgSoundModuleStub, assetsRegistryStub, reactNativeWebEntry),
