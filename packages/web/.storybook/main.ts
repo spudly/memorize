@@ -135,20 +135,27 @@ const config: StorybookConfig = {
     name: "@storybook/react-vite",
     options: {},
   },
-  // Docgen must go through the TypeScript compiler, not the
-  // default react-docgen (#271): react-docgen follows the
-  // react-native type imports in shared client components
-  // (BoundedList's ListRenderItem, NativeSyntheticEvent, …) into
-  // react-native's Flow-typed index.js and dies on its Flow syntax
+  // Docgen must go through the TypeScript compiler, not
+  // react-docgen (#271): react-docgen follows the react-native
+  // type imports in shared client components (BoundedList's
+  // ListRenderItem, NativeSyntheticEvent, …) into react-native's
+  // Flow-typed index.js and dies on its Flow syntax
   // (`} as ReactNativePublicAPI;`). Its react-native-web fallback
   // only fires when react-native resolves to the hoisted root
   // copy; a fresh install nests react-native under packages/client,
   // where no react-native-web sibling exists, so CI builds fail
-  // while warm local ones pass. react-docgen-typescript reads the
-  // same props through react-native's generated .d.ts types
-  // instead, which it parses cleanly.
-  typescript: {
-    reactDocgen: "react-docgen-typescript",
+  // while warm local ones pass. Storybook 10 met this with
+  // `typescript.reactDocgen: "react-docgen-typescript"`, which
+  // read the same props through react-native's generated .d.ts
+  // types instead. Storybook 11 deprecates that builder docgen
+  // (removed in Storybook 12) in favour of the docgen server,
+  // which extracts props on the server with the TypeScript
+  // compiler API / Language Service — the same .d.ts-based path,
+  // never react-docgen's import-following — so it preserves the
+  // #271 behaviour. It is on by default for @storybook/react-vite;
+  // set it explicitly so the requirement stays visible.
+  features: {
+    docgenServer: true,
   },
   viteFinal: (config) => {
     return {
