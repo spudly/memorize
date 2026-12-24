@@ -1,4 +1,5 @@
-import { createTamaguiConfig, memorizeTheme } from "@spudly/ui";
+import { memorizeTheme } from "@spudly/ui/themes";
+import { createTamaguiConfig } from "@spudly/ui/tamagui.config";
 
 /**
  * The app's Tamagui config — created here via the DS factory, NOT

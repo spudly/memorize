@@ -18,9 +18,14 @@ const themeDouble = { name: "memorize-theme-double" };
 const configDouble = { theme: themeDouble };
 const factoryCalls: unknown[] = [];
 
-mock.module("@spudly/ui", {
+mock.module("@spudly/ui/themes", {
   exports: {
     memorizeTheme: themeDouble,
+  },
+});
+
+mock.module("@spudly/ui/tamagui.config", {
+  exports: {
     createTamaguiConfig: (theme: unknown): unknown => {
       factoryCalls.push(theme);
       return configDouble;

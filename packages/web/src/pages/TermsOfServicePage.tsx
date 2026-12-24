@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { LegalDocumentPage } from "@spudly/ui";
+import { LegalDocumentPage } from "@spudly/ui/pages";
 
 import { buildShellFooter } from "../components/shellFooter";
 import { TAB_HREFS } from "../lib/tabRouting";

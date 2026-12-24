@@ -6,17 +6,23 @@
  * creation per app entry the module's header requires. The DS
  * surface is mocked.
  */
-import { createTamaguiConfig, memorizeTheme } from "@spudly/ui";
+import { memorizeTheme } from "@spudly/ui/themes";
+import { createTamaguiConfig } from "@spudly/ui/tamagui.config";
 
 import { appTamaguiConfig } from "./tamaguiConfig";
 
-jest.mock("@spudly/ui", () => {
+jest.mock("@spudly/ui/themes", () => {
   const theme = { name: "memorize-theme-double" };
-  const config = { theme };
   return {
     __esModule: true,
     memorizeTheme: theme,
-    createTamaguiConfig: jest.fn(() => config),
+  };
+});
+
+jest.mock("@spudly/ui/tamagui.config", () => {
+  return {
+    __esModule: true,
+    createTamaguiConfig: jest.fn((theme: unknown) => ({ theme })),
   };
 });
 

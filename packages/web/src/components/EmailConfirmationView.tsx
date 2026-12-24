@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { AuthConfirmationPage } from "@spudly/ui";
+import { AuthConfirmationPage } from "@spudly/ui/pages";
 
 type Props = {
   title: string;

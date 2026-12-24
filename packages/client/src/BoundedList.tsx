@@ -6,7 +6,7 @@ import type {
   NativeScrollEvent,
   NativeSyntheticEvent,
 } from "react-native";
-import { tokens } from "@spudly/ui";
+import { tokens } from "@spudly/ui/tokens";
 
 /**
  * BoundedList (#119): the shared bounded FlatList for the fixed

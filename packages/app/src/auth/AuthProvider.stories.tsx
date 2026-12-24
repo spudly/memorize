@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Text } from "@spudly/ui";
+import { Text } from "@spudly/ui/widgets";
 
 import { AuthProvider, useAuth } from "./AuthProvider";
 

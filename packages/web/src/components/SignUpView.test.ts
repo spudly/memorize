@@ -80,7 +80,7 @@ const passThroughI18n = {
   _: (descriptor: { message: string }): string => descriptor.message,
 };
 
-mock.module("@spudly/ui", {
+mock.module("@spudly/ui/pages", {
   exports: {
     SignUpPage: SignUpPageStub,
     AuthConfirmationPage: AuthConfirmationPageStub,

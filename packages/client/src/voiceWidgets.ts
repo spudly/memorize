@@ -1,4 +1,4 @@
-import type { Voice } from "@spudly/ui" with { "resolution-mode": "import" };
+import type { Voice } from "@spudly/ui/voice" with { "resolution-mode": "import" };
 
 export const voiceWidgets: Pick<Voice, "common" | "commentItem" | "ratingsCard" | "candidateList" | "backLink" | "prevNextNav" | "bulkSelectToolbar" | "stepOverlay" | "secretRevealPanel" | "alert" | "fixedActionBanner" | "changedListBanner" | "autocompletePicker" | "checkboxSelectList" | "selectField" | "colorPickerField" | "starRatingInput" | "ratingForm" | "consentBannerView" | "installBannerView"> = {
   common: {

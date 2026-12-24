@@ -1,5 +1,5 @@
 import { useState, type FC } from "react";
-import { SignInPage } from "@spudly/ui";
+import { SignInPage } from "@spudly/ui/pages";
 
 import { useAuthStore } from "../auth/AuthProvider";
 import { AUTH_HREFS } from "../auth/client";

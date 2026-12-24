@@ -1,4 +1,4 @@
-import type { LegalDocumentSection } from "@spudly/ui";
+import type { LegalDocumentSection } from "@spudly/ui/pages";
 import { LEGAL_OPERATOR_NAME } from "@emindray/client";
 
 import { list, paragraph, strong, text } from "./privacyPolicyHelpers";

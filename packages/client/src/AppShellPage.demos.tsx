@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, SectionCard, Text } from "@spudly/ui";
+import { Card, SectionCard, Text } from "@spudly/ui/widgets";
 
 import { AppShellPage, type AppShellPageTab, type AppShellPageTabBarTab, type EmindrayAppShellFooter } from "./AppShellPage";
 

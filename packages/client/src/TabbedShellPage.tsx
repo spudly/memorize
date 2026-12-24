@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AppTopBar, Button, Row, ScreenContainer, Tabs } from "@spudly/ui";
+import { AppTopBar, Button, Row, ScreenContainer, Tabs } from "@spudly/ui/widgets";
 
 import { ConsentBannerView, type ConsentBannerViewProps } from "./ConsentBannerView";
 import { InstallBannerView, type InstallBannerViewProps } from "./InstallBannerView";

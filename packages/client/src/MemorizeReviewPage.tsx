@@ -1,4 +1,4 @@
-import { Button, ButtonRow, Card, ScreenContainer, Text } from "@spudly/ui";
+import { Button, ButtonRow, Card, ScreenContainer, Text } from "@spudly/ui/widgets";
 
 import { BoundedList } from "./BoundedList";
 import { EmptyState } from "./EmptyState";

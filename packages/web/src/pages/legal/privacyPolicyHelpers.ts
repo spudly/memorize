@@ -1,4 +1,4 @@
-import type { LegalDocumentBlock, LegalDocumentSpan } from "@spudly/ui";
+import type { LegalDocumentBlock, LegalDocumentSpan } from "@spudly/ui/pages";
 import { LEGAL_CONTACT_EMAIL } from "@emindray/client";
 
 export const text = (value: string): LegalDocumentSpan => ({ type: "text", text: value });

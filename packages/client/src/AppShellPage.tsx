@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { BigFooterData } from "@spudly/ui";
+import type { BigFooterData } from "@spudly/ui/pages";
 
 import { AppShellPageFrame } from "./AppShellPageFrame";
 import type {

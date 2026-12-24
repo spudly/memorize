@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { I18nProvider } from "@lingui/react";
-import { VoiceProvider } from "@spudly/ui";
+import { VoiceProvider } from "@spudly/ui/voice";
 import { AppShellPage } from "@emindray/client/AppShellPage";
 import {
   emindrayVoice,

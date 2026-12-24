@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { VoiceProvider } from "@spudly/ui";
+import { VoiceProvider } from "@spudly/ui/voice";
 import { emindrayVoice } from "@emindray/client";
 
 import App from "./App";

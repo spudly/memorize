@@ -63,7 +63,7 @@ const fakeAuthStore = {
   },
 };
 
-mock.module("@spudly/ui", {
+mock.module("@spudly/ui/pages", {
   exports: { SignInPage: SignInPageStub },
 });
 mock.module("../auth/AuthProvider.tsx", {

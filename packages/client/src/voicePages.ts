@@ -1,4 +1,4 @@
-import type { Voice } from "@spudly/ui" with { "resolution-mode": "import" };
+import type { Voice } from "@spudly/ui/voice" with { "resolution-mode": "import" };
 
 export const voicePages: Pick<Voice, "recipeCommentsView" | "recipeSharingView" | "recipeExportPickerView" | "signInPage" | "signUpPage" | "forgotPasswordPage" | "resetPasswordPage" | "feedbackPage" | "routeErrorPage" | "payPage" | "manualEntryPage" | "legalDocumentPage" | "nutritionPanel"> = {
   recipeCommentsView: {

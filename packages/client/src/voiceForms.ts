@@ -1,4 +1,4 @@
-import type { Voice } from "@spudly/ui" with { "resolution-mode": "import" };
+import type { Voice } from "@spudly/ui/voice" with { "resolution-mode": "import" };
 
 export const voiceForms: Pick<Voice, "signInForm" | "signUpForm" | "forgotPasswordForm" | "resetPasswordForm" | "nutritionGoalsForm" | "accessTokensPanel" | "accountDataView" | "feedbackPreferenceView" | "authorDisplayView" | "familySharingView" | "showLessView" | "hiddenRecipesView" | "subscriptionView" | "transferRecipesView"> = {
   signInForm: {

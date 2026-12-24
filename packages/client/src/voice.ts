@@ -1,4 +1,4 @@
-import type { Voice } from "@spudly/ui" with { "resolution-mode": "import" };
+import type { Voice } from "@spudly/ui/voice" with { "resolution-mode": "import" };
 
 import { voiceWidgets } from "./voiceWidgets";
 import { voiceForms } from "./voiceForms";

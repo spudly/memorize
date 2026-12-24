@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from "react";
 import { Platform } from "react-native";
-import { Alert } from "@spudly/ui";
+import { Alert } from "@spudly/ui/widgets";
 
 export type ChunkErrorBoundaryProps = {
   /**

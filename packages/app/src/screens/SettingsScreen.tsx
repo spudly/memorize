@@ -1,5 +1,5 @@
 import type { FC } from "react";
-import { ProfilePage } from "@spudly/ui";
+import { ProfilePage } from "@spudly/ui/pages";
 import { MemorizeSettingsPage } from "@emindray/client/MemorizeSettingsPage";
 import type { MemorizeStore, SyncController } from "@emindray/client";
 
