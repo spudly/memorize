@@ -1,4 +1,4 @@
-import { Button, Col, Text } from "@spudly/ui";
+import { Button, Col, Text } from "@spudly/ui/widgets";
 
 /**
  * EmptyState: copied from spudly/design-system

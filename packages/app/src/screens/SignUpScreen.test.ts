@@ -7,7 +7,7 @@
  * a rejection surfaces the generic failure message. The DS pages,
  * auth provider, and Lingui are mocked; useState is stubbed.
  */
-import { AuthConfirmationPage, SignUpPage } from "@spudly/ui";
+import { AuthConfirmationPage, SignUpPage } from "@spudly/ui/pages";
 import type { ReactElement } from "react";
 import * as React from "react";
 
@@ -15,7 +15,7 @@ import { useAuthStore } from "../auth/AuthProvider";
 
 import SignUpScreen from "./SignUpScreen";
 
-jest.mock("@spudly/ui", () => {
+jest.mock("@spudly/ui/pages", () => {
   function MockSignUpPage(): null {
     return null;
   }

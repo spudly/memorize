@@ -1,4 +1,5 @@
-import { FixedActionBanner, Row, Text, TextLink, useVoice } from "@spudly/ui";
+import { FixedActionBanner, Row, Text, TextLink } from "@spudly/ui/widgets";
+import { useVoice } from "@spudly/ui/voice";
 
 type InstallBannerViewLink = {
   label: string;

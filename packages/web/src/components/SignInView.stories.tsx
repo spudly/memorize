@@ -1,6 +1,6 @@
 import { useState, type FC } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { SignInPage } from "@spudly/ui";
+import { SignInPage } from "@spudly/ui/pages";
 
 // Starter story for this host's web Storybook (memorize #180): it
 // proves the Storybook renders a page this host actually ships —

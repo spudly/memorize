@@ -89,7 +89,8 @@ module.exports = {
       // @spudly/ui (the engine barrel stays free of it), so the
       // mapper affects only the page and its contract test.
       moduleNameMapper: {
-        "^@spudly/ui$": path.join(__dirname, "packages/client/src/spudlyUiStub.ts"),
+        "^@spudly/ui/(pages|widgets|views|icons|contexts|themes|tokens|voice|tamagui\\.config)$":
+          path.join(__dirname, "packages/client/src/spudlyUiStub.ts"),
         // The migrated BoundedList (#182) imports react-native,
         // whose published entry a plain Node process likewise
         // cannot parse; the contract tests inspect element

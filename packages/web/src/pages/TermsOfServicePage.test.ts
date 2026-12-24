@@ -36,7 +36,7 @@ const passThroughI18n = {
   _: (descriptor: { message: string }): string => descriptor.message,
 };
 
-mock.module("@spudly/ui", {
+mock.module("@spudly/ui/pages", {
   exports: { LegalDocumentPage: LegalDocumentPageStub },
 });
 mock.module("../locales/i18n.ts", {

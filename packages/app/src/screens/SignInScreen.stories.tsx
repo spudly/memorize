@@ -1,6 +1,6 @@
 import { useState, type FC } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
-import { SignInPage } from "@spudly/ui";
+import { SignInPage } from "@spudly/ui/pages";
 
 // Starter story for this host's on-device Storybook (memorize
 // #180): the native counterpart of the web starter story — the DS

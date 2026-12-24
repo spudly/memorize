@@ -6,7 +6,7 @@
  * generic failure message. The DS pages, auth provider, and Lingui
  * are mocked; useState is stubbed with value overrides and setters.
  */
-import { AuthConfirmationPage, ForgotPasswordPage } from "@spudly/ui";
+import { AuthConfirmationPage, ForgotPasswordPage } from "@spudly/ui/pages";
 import type { ReactElement } from "react";
 import * as React from "react";
 
@@ -14,7 +14,7 @@ import { useAuthStore } from "../auth/AuthProvider";
 
 import ForgotPasswordScreen from "./ForgotPasswordScreen";
 
-jest.mock("@spudly/ui", () => {
+jest.mock("@spudly/ui/pages", () => {
   function MockForgotPasswordPage(): null {
     return null;
   }

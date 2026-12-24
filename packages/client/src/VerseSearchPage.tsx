@@ -1,4 +1,4 @@
-import { Alert, Button, Card, FieldRow, ScreenContainer, SearchField, Spinner, Text } from "@spudly/ui";
+import { Alert, Button, Card, FieldRow, ScreenContainer, SearchField, Spinner, Text } from "@spudly/ui/widgets";
 
 import { BoundedList } from "./BoundedList";
 import { EmptyState } from "./EmptyState";

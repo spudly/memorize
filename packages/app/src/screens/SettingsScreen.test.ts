@@ -8,7 +8,7 @@
  */
 import { MemorizeSettingsPage } from "@emindray/client/MemorizeSettingsPage";
 import type { MemorizeStore, SyncController } from "@emindray/client";
-import { ProfilePage } from "@spudly/ui";
+import { ProfilePage } from "@spudly/ui/pages";
 import type { ReactElement } from "react";
 import * as React from "react";
 
@@ -19,7 +19,7 @@ import SettingsScreen from "./SettingsScreen";
 import SignInScreen from "./SignInScreen";
 import SyncSection from "./SyncSection";
 
-jest.mock("@spudly/ui", () => {
+jest.mock("@spudly/ui/pages", () => {
   function MockProfilePage(): null {
     return null;
   }

@@ -6,7 +6,7 @@
  * failure message. The DS page and auth provider are mocked;
  * useState is stubbed with value overrides and recorded setters.
  */
-import { SignInPage } from "@spudly/ui";
+import { SignInPage } from "@spudly/ui/pages";
 import type { ReactElement } from "react";
 import * as React from "react";
 
@@ -14,7 +14,7 @@ import { useAuthStore } from "../auth/AuthProvider";
 
 import SignInScreen from "./SignInScreen";
 
-jest.mock("@spudly/ui", () => {
+jest.mock("@spudly/ui/pages", () => {
   function MockSignInPage(): null {
     return null;
   }

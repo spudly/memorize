@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { SectionCard, Text } from "@spudly/ui";
+import { SectionCard, Text } from "@spudly/ui/widgets";
 
 import { LazySlot } from "./LazySlot";
 

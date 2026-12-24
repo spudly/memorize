@@ -57,7 +57,7 @@ const fakeAuthStore = {
   },
 };
 
-mock.module("@spudly/ui", {
+mock.module("@spudly/ui/pages", {
   exports: { ProfilePage: ProfilePageStub },
 });
 mock.module("@emindray/client/MemorizeSettingsPage", {

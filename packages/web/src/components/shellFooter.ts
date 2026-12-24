@@ -1,5 +1,5 @@
 import type { AppShellPageTab } from "@emindray/client/AppShellPage";
-import type { BigFooterData } from "@spudly/ui";
+import type { BigFooterData } from "@spudly/ui/pages";
 
 import { TAB_HREFS } from "../lib/tabRouting";
 import { i18n } from "../locales/i18n";

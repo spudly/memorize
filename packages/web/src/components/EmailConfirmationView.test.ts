@@ -20,7 +20,7 @@ function AuthConfirmationPageStub(): ReactNode {
   return null;
 }
 
-mock.module("@spudly/ui", {
+mock.module("@spudly/ui/pages", {
   exports: { AuthConfirmationPage: AuthConfirmationPageStub },
 });
 

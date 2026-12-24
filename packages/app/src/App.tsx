@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Spinner, TamaguiProvider, YStack } from "tamagui";
-import { VoiceProvider } from "@spudly/ui";
+import { VoiceProvider } from "@spudly/ui/voice";
 import { AppShellPage } from "@emindray/client/AppShellPage";
 import { createMemorizeStore, emindrayVoice, type MemorizeStore } from "@emindray/client";
 import { I18nProvider } from "@lingui/react";

@@ -1,25 +1,26 @@
 import type { ReactNode } from "react";
+import { BigFooterShell, type BigFooterData } from "@spudly/ui/pages";
 import {
   AppTopBar,
-  BigFooterShell,
   Button,
   ContextualTopBar,
-  FeedbackBubbleView,
   Row,
   ScreenContainer,
-  TabBarView,
   type AppTopBarAction,
   type AppTopBarContextualHeader,
   type AppTopBarNavItem,
   type AppTopBarNavItemKind,
   type AppTopBarSearch,
-  type BigFooterData,
-  type BrandMarkName,
+} from "@spudly/ui/widgets";
+import {
+  FeedbackBubbleView,
+  TabBarView,
   type FeedbackBubbleViewProps,
   type TabBarViewPresentation,
   type TabBarViewProps,
   type TabBarViewTabType,
-} from "@spudly/ui";
+} from "@spudly/ui/views";
+import type { BrandMarkName } from "@spudly/ui/icons";
 
 import { ConsentBannerView, type ConsentBannerViewProps } from "./ConsentBannerView";
 import { InstallBannerView, type InstallBannerViewProps } from "./InstallBannerView";

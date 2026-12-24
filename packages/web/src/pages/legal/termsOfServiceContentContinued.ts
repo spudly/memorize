@@ -1,4 +1,4 @@
-import type { LegalDocumentSection } from "@spudly/ui";
+import type { LegalDocumentSection } from "@spudly/ui/pages";
 
 import { contactLink, list, paragraph, text } from "./privacyPolicyHelpers";
 

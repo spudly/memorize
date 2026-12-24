@@ -1,4 +1,5 @@
-import { FixedActionBanner, TextLink, useVoice } from "@spudly/ui";
+import { FixedActionBanner, TextLink } from "@spudly/ui/widgets";
+import { useVoice } from "@spudly/ui/voice";
 
 export type ConsentBannerViewProps = {
   /** The message up to the policy link. */

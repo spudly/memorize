@@ -1,5 +1,5 @@
 import { useState, type FC } from "react";
-import { AuthConfirmationPage, ForgotPasswordPage } from "@spudly/ui";
+import { AuthConfirmationPage, ForgotPasswordPage } from "@spudly/ui/pages";
 import { useLingui } from "@lingui/react";
 
 import { useAuthStore } from "../auth/AuthProvider";

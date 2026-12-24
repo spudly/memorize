@@ -8,7 +8,7 @@ import {
   StepDots,
   Text,
   VerseText,
-} from "@spudly/ui";
+} from "@spudly/ui/widgets";
 
 /**
  * MemorizationSessionPage (#49): Memorize's memorization

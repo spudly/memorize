@@ -1,4 +1,4 @@
-import { ScreenContainer, Text } from "@spudly/ui";
+import { ScreenContainer, Text } from "@spudly/ui/widgets";
 
 /**
  * MemorizeSettingsPage (#127, B4): Memorize's Settings screen

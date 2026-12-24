@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { I18nProvider } from "@lingui/react";
-import { Text } from "@spudly/ui";
+import { Text } from "@spudly/ui/widgets";
 import type { MemorizeStore, ScriptureDataSource } from "@emindray/client";
 
 import { i18n } from "../locales/i18n";

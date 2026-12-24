@@ -1,6 +1,6 @@
 import { View } from "react-native";
 import type { Meta, StoryObj } from "@storybook/react";
-import { Card, Text } from "@spudly/ui";
+import { Card, Text } from "@spudly/ui/widgets";
 
 import { BoundedList } from "./BoundedList";
 
