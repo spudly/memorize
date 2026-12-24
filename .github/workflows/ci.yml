@@ -126,13 +126,44 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$knip_status"
 
+  # Issue #213 (eslint-config#138 tranche): no new ESLint warnings
+  # on changed lines. @spudly/tooling's check-new-warnings runs
+  # ESLint with the JSON formatter, intersects the results with the
+  # PR diff hunks against the merge base of the target branch, and
+  # fails only on warnings that fall on added/changed lines —
+  # warnings on untouched lines are ignored, and errors stay with
+  # the ci job's lint step. Part of the common check contract that
+  # check-drift enforces (the check-new-warnings script must exist
+  # in package.json). Pull requests only: there is no PR diff on a
+  # main push, and ci-gate treats a skipped job as a pass.
+  new-warnings:
+    name: new warnings
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+      - name: Enable Corepack (pinned npm)
+        run: corepack enable npm
+      - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm run check-new-warnings
+
   # Always-reporting gate for branch protection: needs every blocking
   # job in this workflow and reports on every run. It fails only when
   # a needed job failed or was cancelled, and passes when the rest
   # succeeded or were legitimately skipped.
   ci-gate:
     name: ci-gate
-    needs: [ci, knip, jscpd]
+    needs: [ci, knip, jscpd, new-warnings]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
