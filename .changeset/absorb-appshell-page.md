@@ -1,6 +1,0 @@
----
-"@emindray/client": patch
-"@emindray/web": patch
----
-
-Absorb AppShellPage fully into @emindray/client (memorize #274), ahead of the @spudly/ui ^19 bump (#273): @spudly/ui v19 removes AppShellPage and its types (the page has migrated to its hosts — DS #1162), and Emindray's shell was a wrapper over the DS page, so the bump would break it. The DS v18 shell frame now lives in @emindray/client as `AppShellPageFrame` inside the existing `./AppShellPage` subpath module — composed from the DS pieces that remain exported in v19 (AppTopBar, ContextualTopBar, BigFooterShell, TabBarView, FeedbackBubbleView) plus this package's existing local copies of LazySlot, StatusMessage, ConsentBannerView, and InstallBannerView — and the removed alias types (AppShellPageAction, AppShellPageTabBar, AppShellPageConsentBanner, and the rest) are defined there from those surviving shapes. The host-facing AppShellPage contract (brandLabel, tabs, actions, footer, the routed and native tab-bar forms) is unchanged, and the web host's Shell now takes its AppShellPageAction type from @emindray/client/AppShellPage instead of @spudly/ui. No @spudly/ui imports of AppShellPage or its removed types remain, and the shell renders unchanged.

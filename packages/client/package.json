@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@emindray/types": "1.1.6",
+    "@emindray/types": "1.1.7",
     "@spudly/ui": "^20.0.0",
     "@supabase/supabase-js": "^2.120.1",
     "react": "19.3.1",
@@ -60,5 +60,5 @@
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit -p tsconfig.check.json"
   },
   "types": "./dist/index.d.ts",
-  "version": "1.1.6"
+  "version": "1.1.7"
 }
