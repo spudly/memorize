@@ -1,5 +1,17 @@
 # @memorize/app
 
+## 1.1.7
+
+### Patch Changes
+
+- 4770ebb: Bump `@spudly/ui` from ^19.3.0 to ^20.0.0 and adopt its subpath-only export surface (DS #1258 host migration, memorize #279): @spudly/ui 20.0.0 removes the root barrel, so every root import in this repo now resolves through the subpath that actually exports the symbol — pages (`@spudly/ui/pages`), widgets (`@spudly/ui/widgets`), views (`@spudly/ui/views`), icons (`@spudly/ui/icons`), themes (`@spudly/ui/themes`), tokens (`@spudly/ui/tokens`), voice (`@spudly/ui/voice`), and the Tamagui factory (`@spudly/ui/tamagui.config`). Test doubles follow the same split: the app and web suites mock the subpaths their screens import, and the client Jest project's moduleNameMapper maps each @spudly/ui subpath to the local spudlyUiStub. The existing `@spudly/ui/styles/emindray.css` import already matches a 20.0.0 subpath and is unchanged. No visual or behavior change is intended.
+- 60dc35a: Bump `@spudly/ui` from ^18 to ^19.3.0 (prerequisite for #273): the major bump is landed as its own reviewable PR ahead of the `@spudly/ui/styles.css` adoption in #273. The last shell blocker for v19 was already removed by #275, which absorbed `AppShellPage` (removed from @spudly/ui in v19) into `@emindray/client`. No source changes are included here — this PR is the dependency bump and lockfile update only.
+- Updated dependencies [c8f7ab8]
+- Updated dependencies [4770ebb]
+- Updated dependencies [60dc35a]
+  - @emindray/client@1.1.7
+  - @emindray/types@1.1.7
+
 ## 1.1.6
 
 ### Patch Changes

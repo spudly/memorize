@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@emindray/client": "1.1.6",
+    "@emindray/client": "1.1.7",
     "@lingui/core": "^6.13.0",
     "@lingui/react": "^6.13.0",
     "@spudly/ui": "^20.0.0",
@@ -41,5 +41,5 @@
     "build-storybook": "turbo build --filter=@emindray/web^... && storybook build"
   },
   "type": "module",
-  "version": "1.1.6"
+  "version": "1.1.7"
 }
