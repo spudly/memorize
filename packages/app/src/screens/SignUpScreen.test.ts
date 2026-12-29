@@ -144,14 +144,14 @@ describe("SignUpScreen", () => {
 
   it("submitting signs up with trimmed email and display name, password as typed", async () => {
     const { signUp } = authDouble({ user: { email: "user@example.com" } });
-    hookReact.__values[DISPLAY_NAME_VALUE] = "  Stephen  ";
+    hookReact.__values[DISPLAY_NAME_VALUE] = "  Alex  ";
     hookReact.__values[EMAIL_VALUE] = "  user@example.com  ";
     hookReact.__values[PASSWORD_VALUE] = " secret ";
     const onSignedIn = jest.fn();
     const tree = renderScreen({ onSignedIn });
     tree.props.onSubmit?.();
     await flush();
-    expect(signUp).toHaveBeenCalledWith("user@example.com", " secret ", "Stephen");
+    expect(signUp).toHaveBeenCalledWith("user@example.com", " secret ", "Alex");
     expect(hookReact.__setters[LOADING_SETTER]).toHaveBeenCalledWith(true);
     expect(hookReact.__setters[LOADING_SETTER]).toHaveBeenLastCalledWith(false);
     expect(onSignedIn).toHaveBeenCalledTimes(1);

@@ -57,7 +57,7 @@ export const SignedIn: Story = {
       actions={[
         {
           id: "account",
-          label: "stephen@example.com",
+          label: "alex@example.com",
           onPress: () => {
             /* noop */
           },
