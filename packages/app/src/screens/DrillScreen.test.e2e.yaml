@@ -60,6 +60,12 @@ appId: com.emindray.app
 # moved the verse down; blank 2's hierarchy bounds are
 # [659,1092][678,1159] on the 1080x2400 profile, center
 # (62%, 47%). Tap that center.
+# Re-measured 2026-12-29 (#302, PR #292 head afda7404, run
+# 52529665121): the layout shifted UP again — the failure
+# hierarchy puts blank 2 at [659,952][678,1019], center
+# (62%, 41%), and the 47% tap landed below it, so the reveal
+# never registered (assertVisible passed; assertNotVisible
+# after the tap failed). Tap the new center.
 # Proof the tap registered: assert blank word 2 is present
 # BEFORE the tap so its disappearance cannot pass vacuously, then
 # verify the reveal two ways — the consumed button leaves the
@@ -70,7 +76,7 @@ appId: com.emindray.app
 # though the word was visibly revealed in the screenshot).
 - assertVisible: "Reveal blank word 2 of .*"
 - tapOn:
-    point: "62%, 47%"
+    point: "62%, 41%"
 - assertNotVisible: "Reveal blank word 2 of .*"
 - assertVisible: "Reveal blank word 1 of .*"
 - assertVisible: "Reveal blank word 3 of .*"
@@ -88,8 +94,12 @@ appId: com.emindray.app
 # + tab bar) pushed the link down, and the CI failure hierarchy
 # puts its bounds at [178,549][271,606] on the 1080x2400 profile,
 # center (21%, 24%).
+# Re-measured 2026-12-29 (#302, same run as above): the shell
+# layout shifted up with the verse — the failure hierarchy puts
+# the back link text at [178,409][271,466], center (21%, 18%);
+# the 24% point now lands on the verse title and no-ops.
 - tapOn:
-    point: "21%, 24%"
+    point: "21%, 18%"
 - assertVisible: "My verses"
 - stopApp: com.emindray.app
 - launchApp
