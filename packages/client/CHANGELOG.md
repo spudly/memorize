@@ -1,5 +1,14 @@
 # @memorize/core
 
+## 1.1.7
+
+### Patch Changes
+
+- c8f7ab8: Absorb AppShellPage fully into @emindray/client (memorize #274), ahead of the @spudly/ui ^19 bump (#273): @spudly/ui v19 removes AppShellPage and its types (the page has migrated to its hosts — DS #1162), and Emindray's shell was a wrapper over the DS page, so the bump would break it. The DS v18 shell frame now lives in @emindray/client as `AppShellPageFrame` inside the existing `./AppShellPage` subpath module — composed from the DS pieces that remain exported in v19 (AppTopBar, ContextualTopBar, BigFooterShell, TabBarView, FeedbackBubbleView) plus this package's existing local copies of LazySlot, StatusMessage, ConsentBannerView, and InstallBannerView — and the removed alias types (AppShellPageAction, AppShellPageTabBar, AppShellPageConsentBanner, and the rest) are defined there from those surviving shapes. The host-facing AppShellPage contract (brandLabel, tabs, actions, footer, the routed and native tab-bar forms) is unchanged, and the web host's Shell now takes its AppShellPageAction type from @emindray/client/AppShellPage instead of @spudly/ui. No @spudly/ui imports of AppShellPage or its removed types remain, and the shell renders unchanged.
+- 4770ebb: Bump `@spudly/ui` from ^19.3.0 to ^20.0.0 and adopt its subpath-only export surface (DS #1258 host migration, memorize #279): @spudly/ui 20.0.0 removes the root barrel, so every root import in this repo now resolves through the subpath that actually exports the symbol — pages (`@spudly/ui/pages`), widgets (`@spudly/ui/widgets`), views (`@spudly/ui/views`), icons (`@spudly/ui/icons`), themes (`@spudly/ui/themes`), tokens (`@spudly/ui/tokens`), voice (`@spudly/ui/voice`), and the Tamagui factory (`@spudly/ui/tamagui.config`). Test doubles follow the same split: the app and web suites mock the subpaths their screens import, and the client Jest project's moduleNameMapper maps each @spudly/ui subpath to the local spudlyUiStub. The existing `@spudly/ui/styles/emindray.css` import already matches a 20.0.0 subpath and is unchanged. No visual or behavior change is intended.
+- 60dc35a: Bump `@spudly/ui` from ^18 to ^19.3.0 (prerequisite for #273): the major bump is landed as its own reviewable PR ahead of the `@spudly/ui/styles.css` adoption in #273. The last shell blocker for v19 was already removed by #275, which absorbed `AppShellPage` (removed from @spudly/ui in v19) into `@emindray/client`. No source changes are included here — this PR is the dependency bump and lockfile update only.
+- @emindray/types@1.1.7
+
 ## 1.1.6
 
 ### Patch Changes
