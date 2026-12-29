@@ -38,23 +38,14 @@ const innerResolveRequest = storybookConfig.resolver.resolveRequest;
 storybookConfig.resolver.resolveRequest = (context, moduleName, platform) => {
   const resolve = innerResolveRequest ?? context.resolveRequest;
   // One @spudly/ui copy only on native (memorize #302): the
-  // lockfile installs three separate physical copies of @spudly/ui
-  // (under packages/app, packages/client, and packages/web), with
-  // no hoisted root copy. App.tsx resolves VoiceProvider from the
-  // app copy, while @emindray/client (packages/client/src) resolves
-  // @spudly/ui/widgets and @spudly/ui/voice from the client copy —
-  // two physical copies means two VoiceContext instances, so the
-  // root VoiceProvider is invisible to the client's consumers and
-  // useVoice throws "no VoiceProvider found" the moment a throwing
-  // widget (the Search tab's demo-banner Alert) renders, crashing
-  // the app to the launcher (CI run 52452110919 on PR #292). The
-  // web build already dedupes this in vite.config.ts (#205); Metro
-  // has no dedupe option, so resolve every "@spudly/ui" specifier
-  // from this package's own copy instead: provider and consumers
-  // then share one context instance. Web is left untouched (Vite,
-  // not Metro, bundles it, and it already dedupes). Specifiers
-  // Node cannot resolve from here (for example the bare package
-  // name, which @spudly/ui's exports map does not expose) fall
+  // lockfile installs three physical copies, so App.tsx and
+  // @emindray/client resolve different copies — two VoiceContext
+  // instances, so the root VoiceProvider is invisible to client
+  // consumers and useVoice throws, crashing the app (CI run
+  // 52452110919 on PR #292). Web already dedupes in vite.config.ts
+  // (#205); Metro has no dedupe option, so resolve every
+  // "@spudly/ui" specifier from this package's own copy. Web is
+  // untouched (Vite bundles it); unresolvable specifiers fall
   // through to Metro's normal resolution unchanged.
   if (
     platform !== "web" &&
