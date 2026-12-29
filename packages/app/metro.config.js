@@ -37,6 +37,27 @@ const storybookConfig = withStorybook(config, {
 const innerResolveRequest = storybookConfig.resolver.resolveRequest;
 storybookConfig.resolver.resolveRequest = (context, moduleName, platform) => {
   const resolve = innerResolveRequest ?? context.resolveRequest;
+  // One @spudly/ui copy only on native (memorize #302): the
+  // lockfile installs three physical copies, so App.tsx and
+  // @emindray/client resolve different copies — two VoiceContext
+  // instances, so the root VoiceProvider is invisible to client
+  // consumers and useVoice throws, crashing the app (CI run
+  // 52452110919 on PR #292). Web already dedupes in vite.config.ts
+  // (#205); Metro has no dedupe option, so resolve every
+  // "@spudly/ui" specifier from this package's own copy. Web is
+  // untouched (Vite bundles it); unresolvable specifiers fall
+  // through to Metro's normal resolution unchanged.
+  if (
+    platform !== "web" &&
+    (moduleName === "@spudly/ui" || moduleName.startsWith("@spudly/ui/"))
+  ) {
+    try {
+      const uiFile = require.resolve(moduleName, { paths: [__dirname] });
+      return { type: "sourceFile", filePath: uiFile };
+    } catch {
+      // Fall through to the normal resolver below.
+    }
+  }
   if (platform !== "web" && moduleName.endsWith("nativePicker.js")) {
     const nativeFile = path.resolve(
       path.dirname(context.originModulePath),
